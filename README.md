@@ -58,7 +58,7 @@ forms with rules of their own.
 | [`forms`](src/frontroom/forms.py) | `PublicFormMixin` for forms that strangers send, with a trap for programs, and a limit for each address |
 | [`urls`](src/frontroom/urls.py) | Pages at `/cms/`, data at `/data/`, and one login that takes each person to what they may use |
 | [Theme](src/frontroom/static/frontroom/backroom-theme.css) | Backroom in colours and type close to Wagtail's, light or dark as chosen there |
-| [`admin`](src/frontroom/admin.py) | `OwnedAdmin`, for people who may only see what's theirs |
+| [`admin`](src/frontroom/admin.py) | `OwnedAdmin`, for people who may only see what's theirs. [What it limits and what it doesn't](docs/owners.md) |
 | [Live parts](src/frontroom/static/frontroom/live.js) and [maps](src/frontroom/templates/frontroom/map.html) | Parts of a page that update by themselves, and places on a map with Leaflet |
 | [`seeding`](src/frontroom/seeding.py) | Helpers for commands that fill a site with made-up data and accounts |
 | [`testing`](src/frontroom/testing.py) | Checks for every site: who gets in where, every link and admin page, labels, and texts that may not leak |

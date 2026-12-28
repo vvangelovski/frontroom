@@ -10,3 +10,4 @@ for coding agents and six example sites.
 - New: `{% block_anchor %}`, `accepts_block()` and `get_data_blocks()`.
 - A `ValidationError` from a form's `save()` is shown in the form. It was a server error.
 - After sending a form, the searches on the page are kept.
+- A guide to `OwnedAdmin`, with what it doesn't limit.

@@ -43,7 +43,7 @@ random letters to the slug: two people send the same name.
 
 ## Owners edit their own
 
-`frontroom.admin.OwnedAdmin` limits lists, pages, search and choices to the user's own records:
+`frontroom.admin.OwnedAdmin` limits lists, pages, search and foreign keys to the user's own records:
 
 ```python
 class PlaceAdmin(OwnedAdmin, admin.ModelAdmin):
@@ -53,6 +53,10 @@ class PlaceAdmin(OwnedAdmin, admin.ModelAdmin):
 
 Take away the fields that aren't theirs in `get_fieldsets`, and the slug in
 `get_prepopulated_fields`. Test by posting those fields as an owner: they must not change.
+
+It limits foreign keys only to models that have an `OwnedAdmin` too. Many-to-many fields, inlines, filters
+beside the list and the owner of a new record are up to you:
+<https://github.com/vvangelovski/frontroom/blob/main/docs/owners.md>.
 
 ## A map
 

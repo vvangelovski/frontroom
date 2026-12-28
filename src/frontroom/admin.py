@@ -2,6 +2,10 @@ class OwnedAdmin:
     """
     A mixin for a ``ModelAdmin`` where some people see only what's theirs. ``owner_path`` is the way
     to the user. Those with ``sees_all`` see everything.
+
+    It limits lists, pages and foreign keys to a model with an ``OwnedAdmin`` of its own. It doesn't
+    limit many-to-many fields, filters beside the list, or who owns a new record: docs/owners.md in
+    the repository has those.
     """
 
     owner_path = "owner"
