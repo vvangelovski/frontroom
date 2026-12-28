@@ -133,6 +133,11 @@ skip_install = true
 deps = ["build"]
 commands = [["python", "tests/clean_install.py"]]
 
+# Not in env_list, because it needs the programs of PostgreSQL.
+[tool.tox.env.postgres]
+deps = ["Django~=6.1.0", "Pillow", "psycopg[binary]", "whitenoise~=6.12", "segno>=1.6,<2", "stripe>=17.2,<18"]
+commands = [["python", "tests/postgres.py", { replace = "posargs", extend = true }]]
+
 # Not in env_list, because it needs a browser.
 [tool.tox.env.browser]
 deps = ["playwright>=1.60,<2", "segno>=1.6,<2"]

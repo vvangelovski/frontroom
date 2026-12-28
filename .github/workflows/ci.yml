@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -25,9 +25,14 @@ jobs:
             python: "3.13"
           - env: cleaninstall
             python: "3.13"
+          # The programs of PostgreSQL 16 are on this one. The tests make a server with them.
+          - env: postgres
+            python: "3.13"
+            os: ubuntu-24.04
           - env: browser
             python: "3.13"
     name: ${{ matrix.env }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

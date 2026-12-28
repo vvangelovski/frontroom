@@ -70,6 +70,13 @@ DATABASES = {
         "OPTIONS": {"transaction_mode": "IMMEDIATE"},
     }
 }
+if "PGDATABASE" in os.environ:
+    INSTALLED_APPS += ["django.contrib.postgres"]  # Wagtail's search needs it there.
+    # With psycopg installed. PGHOST, PGUSER and PGPASSWORD count too, as in psql.
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ["PGDATABASE"],
+    }
 
 WAGTAIL_SITE_NAME = "Skopje Mends"
 WAGTAILADMIN_BASE_URL = "http://localhost:8000"

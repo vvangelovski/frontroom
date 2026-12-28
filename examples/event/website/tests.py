@@ -1,12 +1,14 @@
 from datetime import timedelta
+from threading import Barrier, Thread
 
 from django.core.exceptions import ValidationError
+from django.db import connection
 from django.db.models import F
-from django.test import TestCase
+from django.test import Client, TestCase, TransactionTestCase, skipUnlessDBFeature
 from django.utils import timezone
 
 from event.models import Session, Ticket, TicketKind
-from frontroom.testing import GeneralChecks, SiteChecks
+from frontroom.testing import HOST, GeneralChecks, SiteChecks
 
 from .models import ContentPage
 
@@ -99,3 +101,48 @@ class EventTests(SiteChecks, TestCase):
             talk.full_clean()
         talk.start = other.end
         talk.full_clean()
+
+
+@skipUnlessDBFeature("has_select_for_update")
+class LastTicketTests(SiteChecks, TransactionTestCase):
+    """Only with PGDATABASE: in memory, SQLite can't be used by several people at once."""
+
+    seeds = SEEDS
+
+    def test_eight_people_send_the_form_at_once(self):
+        """By the public page, each with a connection and a transaction of their own."""
+        self.setUpTestData()
+        block = ContentPage.objects.get(slug="tickets").body[0].id
+        for number in range(5):
+            kind = TicketKind.objects.create(name=f"Last {number}", price=10, places=1)
+            start, told = Barrier(8), []
+
+            def send(person, kind=kind, start=start, told=told):
+                client = Client(HTTP_HOST=HOST, REMOTE_ADDR=f"10.0.0.{person}")
+                sent = {
+                    "block": block,
+                    "kind": kind.pk,
+                    "name": f"Person {person}",
+                    "email": "p@example.com",
+                }
+                try:
+                    client.get("/tickets/")  # So that all of them are connected.
+                    start.wait(20)
+                    answer = client.post("/tickets/", sent)
+                    told.append((answer.status_code, answer.headers.get("Location")))
+                except Exception as error:
+                    told.append((repr(error), None))
+                finally:
+                    connection.close()
+
+            threads = [Thread(target=send, args=[person]) for person in range(1, 9)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(60)
+            ticket = Ticket.objects.get(kind=kind)  # One, or this is an error.
+            # Later ones see "sold out" on the form, or while it's saved.
+            self.assertEqual(len(told), 8)
+            self.assertEqual(told.count((302, ticket.get_absolute_url())), 1, told)
+            others = {answer for answer in told if answer != (302, ticket.get_absolute_url())}
+            self.assertLessEqual(others, {(422, None), (302, "/sold-out/")})
