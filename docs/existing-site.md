@@ -64,7 +64,7 @@ People log in where they did before. Someone who may use both admins logs in onc
 **1. Install it**, and pin the version you try:
 
 ```sh
-pip install frontroom==0.1.0b2
+pip install frontroom==0.1.0b3
 ```
 
 Then two apps, after your own and before Wagtail's:

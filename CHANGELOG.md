@@ -1,8 +1,8 @@
 # Changelog
 
-## Not released yet
+## 0.1.0b3
 
-One experiment, tests and documentation. There's nothing to migrate in the package.
+2026-12-28. One experiment, tests and documentation. There's nothing to migrate in the package.
 
 - **Experimental:** `frontroom.private`, for a block that shows visitors something of their own. Editors see made-up values in the preview, and the
   page stays out of shared caches. [The guide](docs/self-service.md) says what's left to you, which is most of it.
