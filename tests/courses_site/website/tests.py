@@ -2,11 +2,13 @@ from html.parser import HTMLParser
 from unittest import mock
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from django.core.cache import cache
+from django.template import Context, Template
 from django.test import Client, RequestFactory, TestCase
 from wagtail.models import Page
 
 from courses.models import Course, Enrolment, Topic
-from frontroom.seeding import add_page, make_user, make_website
+from frontroom.seeding import make_user, make_website
 
 from .models import ContentPage
 
@@ -65,6 +67,7 @@ class BlockTests(TestCase):
         cls.home = make_website("Evening Classes", ContentPage(title="Home"))
 
     def setUp(self):
+        cache.clear()  # Of how many forms were sent.
         self.client = Client(HTTP_HOST="localhost:8000")
 
     def publish(self, *body, aside=()):
@@ -251,3 +254,136 @@ class IdentityTests(BlockTests):
         page = self.two_columns()
         html = page.body[0].render({"page": Page(), "block_id": "mine"})
         self.assertIn('value="mine"', html)
+
+
+class SearchTests(BlockTests):
+    SOUTH = ["Drawing", "Etching", "Pottery for two"]
+
+    def test_two_searches_at_once(self):
+        """One after the other, as a browser sends them. The address keeps both."""
+        self.two_columns()
+        address = self.search(self.client.get("/"), LEFT, q="pottery")
+        address = self.search(self.client.get(address), RIGHT, q="drawing")
+        response = self.client.get(address)
+        self.assertEqual(
+            self.names(response),
+            {TOP: ["Glazing", "Pottery"], LEFT: ["Pottery"], RIGHT: ["Drawing"]},
+        )
+        cleared = self.client.get(self.search(response, RIGHT, q=""))
+        self.assertEqual(self.names(cleared)[RIGHT], self.SOUTH)
+        self.assertEqual(self.names(cleared)[LEFT], ["Pottery"])
+
+    def test_every_choice_of_another_search_is_kept(self):
+        self.two_columns()
+        address = self.search(self.client.get("/"), RIGHT, topic=["drawing", "etching"])
+        address = self.search(self.client.get(address), LEFT, q="glaz")
+        names = self.names(self.client.get(address))
+        self.assertEqual((names[LEFT], names[RIGHT]), (["Glazing"], ["Drawing", "Etching"]))
+
+    def test_a_search_that_is_not_valid_changes_no_other(self):
+        self.two_columns()
+        address = self.search(self.client.get("/"), LEFT, topic="nonsense")
+        blocks = self.blocks(self.client.get(address))
+        errors = {i: bool(b["filters"].errors) for i, b in blocks.items()}
+        self.assertEqual(errors, {TOP: False, LEFT: True, RIGHT: False})
+        self.assertEqual(len(blocks[LEFT]["records"]), 2)
+
+    def test_an_error_keeps_the_searches(self):
+        self.two_columns()
+        address = self.search(self.client.get("/"), LEFT, q="pottery")
+        address = self.search(self.client.get(address), RIGHT, q="drawing")
+        response = self.send(RIGHT, address, email="nonsense")
+        self.assertEqual(response.status_code, 422)
+        names = self.names(response)
+        self.assertEqual((names[LEFT], names[RIGHT]), (["Pottery"], ["Drawing"]))
+        self.assertEqual(self.blocks(response)[LEFT]["form"].errors, {})
+
+    def test_the_way_back_keeps_the_searches_and_one_confirmation(self):
+        self.two_columns()
+        address = self.search(self.client.get("/"), LEFT, topic=["pottery", "glazing"])
+        response = self.send(RIGHT, f"{address}&sent={TOP}&utm=mail")
+        parts = urlsplit(response["Location"])
+        self.assertEqual(
+            parse_qs(parts.query), {f"{LEFT}-topic": ["pottery", "glazing"], "sent": [RIGHT]}
+        )
+        self.assertEqual(parts.fragment, f"block-{RIGHT}")
+        # The next search leaves the confirmation behind.
+        self.assertNotIn("sent", self.search(self.client.get(response["Location"]), LEFT, q="a"))
+
+    def test_errors_win_from_an_earlier_confirmation(self):
+        self.publish(courses("south", TOP))
+        response = self.send(TOP, f"/?sent={TOP}", email="nonsense")
+        self.assertFalse(self.blocks(response)[TOP]["is_sent"])
+
+    def test_short_names_for_the_only_search(self):
+        self.publish(courses("north", TOP))
+        response = self.client.get("/?q=pottery")
+        self.assertEqual(self.names(response), {TOP: ["Pottery"]})
+        self.assertEqual(
+            self.search(response, TOP, q="glaz", topic=["glazing"]), "/?q=glaz&topic=glazing"
+        )
+
+    def test_short_names_that_could_be_for_several(self):
+        self.two_columns()
+        names = self.names(self.client.get("/?q=pottery"))
+        self.assertEqual(
+            names, {TOP: ["Glazing", "Pottery"], LEFT: ["Glazing", "Pottery"], RIGHT: self.SOUTH}
+        )
+
+    def test_the_full_name_wins_from_the_short_one(self):
+        """An address from when there were more blocks still works. The next search shortens it."""
+        self.publish(courses("north", TOP))
+        response = self.client.get(f"/?q=glaz&{TOP}-q=pottery")
+        self.assertEqual(self.names(response), {TOP: ["Pottery"]})
+        self.assertEqual(self.search(response, TOP, q="a"), "/?q=a")
+
+    def test_the_query_tag_changes_only_this_block(self):
+        self.two_columns()
+        response = self.client.get(f"/?{LEFT}-q=pottery&{RIGHT}-q=a")
+        context = Context({**self.blocks(response)[RIGHT], "request": response.wsgi_request})
+        found = Template("{% load frontroom %}{% query q='etch' %}").render(context)
+        self.assertEqual(
+            parse_qs(found.replace("&amp;", "&")[1:]),
+            {f"{LEFT}-q": ["pottery"], f"{RIGHT}-q": ["etch"]},
+        )
+
+    def test_the_query_tag_keeps_what_is_not_ours(self):
+        self.publish(courses("north", TOP))
+        for address in [f"/?utm=mail&{TOP}-q=pottery", "/?utm=mail&q=pottery"]:
+            response = self.client.get(address)
+            context = Context({**self.blocks(response)[TOP], "request": response.wsgi_request})
+            found = Template("{% load frontroom %}{% query q='glaz' %}").render(context)
+            self.assertEqual(found, "?utm=mail&amp;q=glaz")
+
+    def test_a_link_fills_in_the_form(self):
+        self.publish(courses("north", TOP))
+        form = self.blocks(self.client.get("/?course=pottery&name=Mira"))[TOP]["form"]
+        self.assertEqual((form["course"].value(), form["name"].value()), ("pottery", "Mira"))
+
+    def test_a_link_fills_in_the_form_of_one_block(self):
+        self.two_columns()
+        blocks = self.blocks(self.client.get(f"/?course=drawing&{RIGHT}-form-course=etching"))
+        values = {i: b["form"]["course"].value() for i, b in blocks.items()}
+        self.assertEqual(values, {TOP: None, LEFT: None, RIGHT: "etching"})
+
+    def test_a_search_does_not_limit_or_widen_what_can_be_sent(self):
+        self.two_columns()
+        address = self.search(self.client.get("/"), RIGHT, q="etching")
+        self.assertEqual(self.send(RIGHT, address, course="drawing").status_code, 302)
+        address = self.search(self.client.get("/"), RIGHT, topic="nonsense")
+        self.assertEqual(self.send(RIGHT, address, course="pottery").status_code, 422)
+        self.assertEqual(self.send(RIGHT, course="pottery").status_code, 422)
+
+    def test_ids_and_labels(self):
+        self.two_columns()
+        for response in [self.client.get("/"), self.send(RIGHT, name="")]:
+            page = Forms(response.content.decode())
+            self.assertEqual(len(page.ids), len(set(page.ids)))
+            self.assertEqual(set(page.labels) - set(page.ids), set())
+            self.assertEqual(len(page.labels), 3 * 6)
+
+    def test_the_same_page_twice_has_the_same_ids(self):
+        """So that a part that updates by itself changes only when something did."""
+        self.two_columns()
+        first, again = (Forms(self.client.get("/").content.decode()).ids for _ in range(2))
+        self.assertEqual(first, again)

@@ -3,7 +3,7 @@ from django.conf import settings
 from django.utils.html import format_html
 
 from ..conf import setting
-from ..datablocks import DataPageMixin
+from ..datablocks import get_queries
 
 register = template.Library()
 
@@ -28,18 +28,24 @@ def block_anchor(context, child):
     ``child`` is an item of a stream, or a field such as ``value.right``.
     """
     value = getattr(child, "value", child)
-    page = context.get("page")
-    if isinstance(page, DataPageMixin):
-        for placed in page.get_data_blocks():
-            if placed.value is value:
-                return f"block-{placed.id}"
-    return f"block-{getattr(child, 'id', None)}"
+    placed = get_queries(context.get("page"), context.get("request")).find(value)
+    return f"block-{getattr(placed or child, 'id', None)}"
 
 
 @register.simple_tag(takes_context=True)
 def query(context, **changes):
-    """The address of this page with other filters, such as {% query kind="bikes" %}."""
+    """
+    The address of this page with other filters, such as {% query kind="bikes" %}. In a data block
+    only its own change, also if the same block is on the page twice.
+    """
     found = context["request"].GET.copy()
+    filters = context.get("filters")
+    if hasattr(filters, "replaces"):
+        for key in filters.replaces:
+            found.pop(key, None)
+        for key, values in filters.data.lists():
+            found.setlist(key, values)
+        changes = {filters.add_prefix(name): value for name, value in changes.items()}
     for name, value in changes.items():
         if value in (None, ""):
             found.pop(name, None)

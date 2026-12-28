@@ -21,13 +21,14 @@ site: docs/blocks.md in the repository says how.
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, QueryDict
 from wagtail import blocks
 from wagtail.blocks.list_block import ListValue
 from wagtail.blocks.stream_block import StreamValue
 from wagtail.fields import StreamField
 
 from .forms import too_many
+from .queries import BlockQueries
 
 
 @dataclass(frozen=True, eq=False)
@@ -60,6 +61,17 @@ def find_placed(block, value, block_id, parents=()):
             yield from find_placed(child.block, child.value, child_id, (*parents, value))
 
 
+def get_queries(page, request):
+    """Made once for each request, so that ``get_form`` can use it too."""
+    queries = getattr(request, "block_queries", None)
+    if queries is None or queries.page is not page:
+        placed = page.get_data_blocks() if isinstance(page, DataPageMixin) else []
+        queries = BlockQueries(page, placed, request.GET if request else QueryDict())
+        if request:
+            request.block_queries = queries
+    return queries
+
+
 class DataBlock(blocks.StructBlock):
     def get_records(self, value, request):
         """Only what the whole world may see. ``request`` can be None."""
@@ -69,17 +81,13 @@ class DataBlock(blocks.StructBlock):
         """``filters`` is the cleaned data of ``filter_class``."""
         return records
 
-    def get_placed(self, value, context):
-        """Where this is on the page that's being shown, if that has a ``DataPageMixin``."""
-        page = context.get("page")
-        placed = page.get_data_blocks() if isinstance(page, DataPageMixin) else []
-        for found in placed:
-            if found.value is value:
-                return found
+    def _get_placed(self, value, queries, block_id):
+        """Where this is on the page that's being shown."""
+        if found := queries.find(value):
+            return found
         # The template shows a copy of the page's value, or this isn't on the page. An id that
         # comes from a layout around it isn't one of a data block, or is one of another kind.
-        block_id = context.get("block_id")
-        for found in placed:
+        for found in queries.placed:
             if found.id and found.id == block_id:
                 return found if found.block is self else PlacedBlock(None, self, value, ())
         return PlacedBlock(block_id, self, value, ())
@@ -88,26 +96,31 @@ class DataBlock(blocks.StructBlock):
         form_class = getattr(self.meta, "form_class", None)
         if form_class is None:
             return None
+        queries = getattr(request, "block_queries", None)
+        placed = queries and queries.find(value)
         # A link such as ?course=bread fills in the form.
         initial = request.GET.dict() if request else None
+        if placed:
+            initial = queries.get_initial(placed)
         return form_class(
             data,
             files,
             initial=initial,
             records=self.get_records(value, request),
             # Two of these blocks can be on one page.
-            auto_id=f"id_%s_{id(value)}",
+            auto_id=f"id_%s_{(placed and placed.id) or id(value)}",
         )
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
         request = context.get("request")
-        block_id = self.get_placed(value, context).id
-        query = request.GET if request else {}
+        queries = get_queries(context.get("page"), request)
+        placed = self._get_placed(value, queries, context.get("block_id"))
+        block_id = placed.id
         records = self.get_records(value, request)
         filters = None
-        if filter_class := getattr(self.meta, "filter_class", None):
-            filters = filter_class(query or None, label_suffix="")
+        if getattr(self.meta, "filter_class", None):
+            filters = queries.get_filters(placed)
             if filters.is_valid():
                 records = self.filter_records(records, filters.cleaned_data)
         sent = getattr(request, "sent_forms", {}).get(block_id)
@@ -115,8 +128,8 @@ class DataBlock(blocks.StructBlock):
             block_id=block_id,
             records=records,
             filters=filters,
-            form=sent or self.get_form(value, request),
-            is_sent=bool(block_id) and query.get("sent") == block_id,
+            form=sent or self.get_form(placed.value, request),
+            is_sent=bool(block_id) and not sent and queries.query.get("sent") == block_id,
             live=getattr(self.meta, "live", None),
         )
         return context
@@ -153,6 +166,7 @@ class DataPageMixin:
         child = self.find_data_block(block_id)
         if child and not self.accepts_block(child, request):
             child = None
+        queries = get_queries(self, request)
         form = child and child.block.get_form(child.value, request, request.POST, request.FILES)
         if not form:
             return super().serve(request, *args, **kwargs)
@@ -162,7 +176,7 @@ class DataPageMixin:
             saved = form.save()
             if hasattr(form, "get_success_url"):
                 return HttpResponseRedirect(form.get_success_url(saved))
-            query = urlencode({"sent": block_id})
+            query = urlencode([*queries.searches(), ("sent", block_id)])
             return HttpResponseRedirect(f"{request.path}?{query}#block-{block_id}")
         request.sent_forms = {block_id: form}
         response = super().serve(request, *args, **kwargs)

@@ -35,6 +35,7 @@ class ReceiptCoursesBlock(CoursesBlock):
 class ColumnBlock(blocks.StreamBlock):
     text = blocks.RichTextBlock()
     courses = CoursesBlock()
+    receipt_courses = ReceiptCoursesBlock()
 
 
 class TwoColumnsBlock(blocks.StructBlock):

@@ -1,5 +1,6 @@
 {# The fields of a form for the website. Around it: <form>, {% csrf_token %} and a button. #}
 {% if form.non_field_errors %}<div class="problem" role="alert">{{ form.non_field_errors }}</div>{% elif form.errors %}<p class="problem" role="alert">Something needs correcting below.</p>{% endif %}
+{% for name, value in form.kept_searches %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
 {% for field in form.visible_fields %}
 <div class="field field-{{ field.name }}">
