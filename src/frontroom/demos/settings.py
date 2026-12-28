@@ -11,6 +11,7 @@ os.environ["DATA_DIR"] = str(FOLDER)
 
 from config.settings import *  # noqa: E402, F403
 
+FRONTROOM_DEMO = True  # "check --deploy" refuses these settings.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
