@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Documentation only. The code is that of 0.1.0b1.
+
+- [A page that leads to every guide](docs/README.md), and new ones: [a tutorial](docs/tutorial.md), [how it works](docs/how-it-works.md),
+  [the examples](docs/examples.md) and [deployment](docs/deployment.md). The settings are listed in [the public API](docs/compatibility.md#settings).
+- The skill's walkthrough is a copy of the tutorial now.
+- Known in 0.1.0b1: in a site made with `frontroom new`, and in the examples, the list of all pages in Wagtail breaks for `admin`. Add `"wagtail.sites"` to
+  `INSTALLED_APPS`, as [the tutorial](docs/tutorial.md#3-give-staff-their-admin) does.
+
 ## 0.1.0b1
 
 2026-12-28. The first version on PyPI: data blocks, public forms, one login, a theme for Backroom, `frontroom new`, a skill

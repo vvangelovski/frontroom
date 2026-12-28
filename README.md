@@ -1,168 +1,137 @@
-# frontroom
+# Frontroom
 
-**Websites where visitors look things up or send something in, and staff look after the records behind them.**
+**Build searchable listings, booking forms and live availability pages with Django and Wagtail.**
 
-[Wagtail](https://wagtail.org/) has the pages, and [Django Backroom](https://github.com/vvangelovski/django-backroom)
-has the data. Frontroom puts the two in one site: blocks that show your own models on a Wagtail page,
-forms for visitors, one login, and an admin for the data that looks like the one for the pages.
+Frontroom lets editors place data from your Django models on [Wagtail](https://wagtail.org/) pages. Visitors can
+search records and submit forms. Staff manage the records through
+[Django Backroom](https://github.com/vvangelovski/django-backroom), while your application handles permissions and
+business rules.
 
-> **This is a beta.** Names and settings can still change, and we know of no site that
-> runs on it in public. Try it, and pin the version you try.
+> **This is a beta.** Names and settings can still change, and we know of no site that runs on it in public. Pin the
+> version you try. [Compatibility and limitations](#compatibility-and-limitations) says what was tested and what wasn't.
 
-## See it in five minutes
+## Try the restaurant
 
-A restaurant on your own computer, in two browser windows: a guest orders in one, and the kitchen gets it in the other.
-It takes Python 3.12 or later, and nothing else:
+Open the guest menu and kitchen dashboard side by side. Place an order as a guest and watch it appear in the kitchen.
+You need Python 3.12 or later, a [fresh virtual environment](https://docs.python.org/3/library/venv.html) and a browser:
 
 ```sh
-pip install "frontroom[demo]"
+python -m pip install "frontroom[demo]"
 frontroom demo restaurant
 ```
 
-It prints both addresses and what to do there. All of it is made up, in a temporary folder that's gone when you press
-Ctrl+C, and it leaves your databases alone. [More about the restaurant](examples/restaurant/README.md).
+[![A guest's phone says that order 4 is at the kitchen. Beside it, the kitchen has a ticket for order 4: table 4, one coffee, and a button to start it](docs/images/restaurant-order.webp)](docs/images/restaurant-order.webp)
 
-## Where to begin
+*Left, the guest at table 4. Right, the kitchen, a few seconds after the guest ordered a coffee.*
 
-| You have | Begin with | What it takes |
-| --- | --- | --- |
-| **A Wagtail site** | [One block](docs/existing-site.md) that shows your records and takes a form | Two apps, a mixin on one page model, and a rule in your styles. Templates, addresses and your function that saves stay. The step with Backroom can wait |
-| **A Wagtail or Django site whose staff need a better admin** | [Backroom at the address of Django's admin](docs/existing-site.md#only-backroom-for-your-staff) | One line in `urls.py`. Your `admin.py` and the permissions in it stay. You may not need Frontroom at all |
-| **Nothing yet** | [`frontroom new`](#start-a-site) with made-up data | A new folder. Later, [what to do before it goes public](docs/checks.md#with---deploy) and [a server](#on-a-server-of-your-own) |
+The command prints these addresses:
 
-After each, `python manage.py check` [says what's missing](docs/checks.md). Taking it out again is [a job of its own](docs/existing-site.md#take-it-out-again):
-if editors have used the block, its content goes first. Deleting the code alone loses it.
+- **Kitchen** needs a staff login: `mill-manager`, password `example`.
+- **Guest** is the menu of table 4, without a login. Open it in a private window, so that it isn't logged in as staff.
+- **Website**, **Pages** and **Records** are the public site, Wagtail and Backroom.
 
-## Pictures
+Add a coffee as the guest and send it. Within four seconds the kitchen has a ticket. Press *Start*, and the guest's page says
+*Being cooked*. All of it is made up and kept in a temporary folder. Ctrl+C stops the site and deletes that folder, and your
+own databases are never used.
 
-| What visitors see | The page, in Wagtail | The records, in Backroom |
-| --- | --- | --- |
-| [![Holiday homes with a search for free nights](docs/images/rentals-website.webp)](docs/images/rentals-website.webp) | [![The same page in Wagtail's editor](docs/images/rentals-pages.webp)](docs/images/rentals-pages.webp) | [![The list of bookings, with a button to confirm a request](docs/images/rentals-data.webp)](docs/images/rentals-data.webp) |
+[The restaurant guide](examples/restaurant) has the setup in detail and more to try, such as a dish that sells out while a
+guest is ordering it.
 
-## Start a site
+[![The kitchen's screen, with orders to start, orders that are cooking, and a button for each dish that can run out](docs/images/restaurant-kitchen.webp)](docs/images/restaurant-kitchen.webp)
 
-It needs Python 3.12 or later.
+*The whole kitchen screen. Pressing a dish marks it as sold out.*
+
+## What it's good for
+
+Say a course has one place left, and somebody is filling in the form when another visitor takes it. The number
+of free places drops to zero by itself, and the text already entered stays. That's a [live part](docs/live.md), and it needs no JavaScript of yours. The
+number on the page reserves nothing: your function that saves still checks for a free place when the form is sent.
+
+<a id="start-a-site"></a>
+
+## Choose a starting point
+
+| You have | Start with |
+| --- | --- |
+| **Nothing yet** | [The tutorial](docs/tutorial.md). You build a small tool library with a search, a form and an admin for staff |
+| **A Wagtail site** | [Integrating with an existing Wagtail site](docs/existing-site.md). You add one block with a form. Addresses and logins stay as they are, and the guide ends with how to remove it safely |
+| **A Django or Wagtail site whose staff need a better admin** | [Django Backroom alone](docs/existing-site.md#only-backroom-for-your-staff). It's one line in `urls.py`, and your `admin.py` stays. You may not need Frontroom at all |
+
+For a new project without the tutorial:
 
 ```sh
-pip install frontroom
+python -m pip install frontroom
 frontroom new mends --name "Town Mends" --data places --data-label "Places"
 ```
 
-That makes a folder with a working site, and prints the commands that run it. `places` is the app for your
-models, still empty. Begin with `SPEC.md`, one page of questions: who may do what, what has to hold when
-two people press at once, and what strangers may never see. Each answer becomes a test.
+That makes a folder with a working site and an empty app `places` for your models, and prints the commands that run it.
 
-## Records on a page
+## How it works
 
-A block says which records to show, how to filter them, and which form visitors can send:
+You write a block. It says which records to show, how to search them, and which form visitors can send. This one is from
+[the tutorial](docs/tutorial.md), which has the rest of the code:
+
+`website/blocks.py`
 
 ```python
-class PlacesBlock(DataBlock):
-    heading = blocks.CharBlock(default="Places")
+from django.db.models import Q
+from wagtail import blocks
+
+from frontroom.datablocks import DataBlock
+from tools.models import Tool
+
+from .forms import LoanForm, ToolFilter
+
+
+class ToolsBlock(DataBlock):
+    heading = blocks.CharBlock(default="Tools", max_length=100)
 
     def get_records(self, value, request):
-        return Place.objects.filter(status="published")
+        return Tool.objects.public().with_lent()
 
     def filter_records(self, records, filters):
-        return records.filter(name__icontains=filters["q"])
+        for word in filters["q"].split()[:8]:
+            records = records.filter(Q(name__icontains=word) | Q(about__icontains=word))
+        return records
 
     class Meta:
-        template = "website/blocks/places.html"
-        filter_class = PlaceFilter  # An ordinary form.
-        form_class = PlaceForm  # What strangers can send.
+        icon = "list-ul"
+        label = "Tools"
+        description = "Every listed tool, with a search and a form to ask for one."
+        template = "website/blocks/tools.html"
+        filter_class = ToolFilter
+        form_class = LoanForm
 ```
 
-Editors put it on any page, also twice, and inside your own layouts. Staff work on the records with an
-ordinary `ModelAdmin`. [The guide to data blocks](docs/blocks.md) has layouts, several searches on a page, and
-forms with rules of their own. [Live parts beside a form](docs/live.md) shows the last place going while somebody
-types, without losing what they typed.
+- **It assumes** a model `Tool` with a name and a text `about`. `public()` and `with_lent()` are methods of its own queryset. The two
+  forms are ordinary Django forms, and `LoanForm` also has Frontroom's `PublicFormMixin`.
+- **The template** is yours, at `website/templates/website/blocks/tools.html`. It gets `records`, `filters` and `form`.
+- **To register it**, add `("tools", ToolsBlock())` to the `StreamField` of a page model that has `DataPageMixin` before `Page`.
+- **Editors** then add the block to a page in Wagtail and write its heading. **Staff** change the tools and answer requests in
+  Backroom, through an ordinary `ModelAdmin`.
 
-## What's in it
+[How the parts fit together](docs/how-it-works.md) follows a form from the page to the database, and says which package does what.
 
-| Part | What it does |
-| --- | --- |
-| [`datablocks`](src/frontroom/datablocks.py) | `DataBlock` and `DataPageMixin`: records, filters and forms on a Wagtail page |
-| [`forms`](src/frontroom/forms.py) | `PublicFormMixin` for forms that strangers send, with a trap for programs, and a limit for each address |
-| [`urls`](src/frontroom/urls.py) | Pages at `/cms/`, data at `/data/`, and one login that takes each person to what they may use |
-| [Theme](src/frontroom/static/frontroom/backroom-theme.css) | Backroom in colours and type close to Wagtail's, light or dark as chosen there. The sidebar is `SIDEBAR_COLOR` in the settings |
-| [`admin`](src/frontroom/admin.py) | `OwnedAdmin`, for people who may only see what's theirs. [What it limits and what it doesn't](docs/owners.md) |
-| [Live parts](src/frontroom/static/frontroom/live.js) and [maps](src/frontroom/templates/frontroom/map.html) | [Parts of a page that update by themselves](docs/live.md), and places on a map with Leaflet |
-| [`seeding`](src/frontroom/seeding.py) | Helpers for commands that fill a site with made-up data and accounts |
-| [`testing`](src/frontroom/testing.py) | Checks for every site: who gets in where, every link and admin page, labels, and texts that may not leak |
-| [`middleware`](src/frontroom/middleware.py) | Off until you turn it on: [two addresses that say how the site is, and a number for each request in the log](docs/health.md) |
-| [Checks](docs/checks.md) | `manage.py check` finds what's missing or in the way, and `check --deploy` what isn't ready for the public |
+## Examples and guides
 
-The settings are in [`conf.py`](src/frontroom/conf.py). [What you can build on](docs/compatibility.md) says which of all
-this is meant for your code, which is still an experiment, and which is ours.
+[![Holiday homes with a search for free nights](docs/images/rentals-website.webp)](docs/images/rentals-website.webp)
 
-## In a Wagtail site that you have
+*One of [six complete example sites](docs/examples.md): a directory, an event, holiday rentals, a restaurant, a salon and a shop.*
 
-[This guide](docs/existing-site.md) adds one block with a form to a site that's running. Its addresses, its templates and
-its login stay as they are, and the guide ends with the way back out. `frontroom new` is only for new sites.
+- [All documentation](docs/README.md), by what you want to do
+- [Tutorial](docs/tutorial.md): from an empty folder to a working application
+- [Blocks, public forms, pagination and maps](docs/blocks.md), and [live parts](docs/live.md)
+- [Integrating with an existing Wagtail site](docs/existing-site.md)
+- [Public API and settings](docs/compatibility.md), and [system checks](docs/checks.md)
+- [Deployment](docs/deployment.md) on a server of your own
 
-## Examples
+**With a coding agent**, such as Claude Code, Codex or Cursor: the package has a skill with the order to build in, patterns and known
+mistakes. Install Frontroom, say what you need, and add: *First read `frontroom/.agents/skills/frontroom/SKILL.md` in the installed
+package.* [More about both skills](docs/README.md#contribute-or-use-a-coding-agent).
 
-Six complete sites, with made-up data and tests. The README of each says how to run it.
+<a id="what-it-doesnt-do"></a>
 
-| Site | Shows |
-| --- | --- |
-| [Directory](examples/directory) | Search and a map, a long list in pages, entries that strangers send and editors publish, owners who change only their own |
-| [Event](examples/event) | A timetable that updates by itself, and tickets where the last one is sold once |
-| [Rentals](examples/rentals) | Search by days, a calendar of free nights, and bookings that can't overlap |
-| [Restaurant](examples/restaurant) | A chain with a QR code on each table: orders from the table or for pickup, calling a waiter, a kitchen screen that updates by itself, and staff who see only their own restaurant |
-| [Salon](examples/salon) | Appointments by the quarter hour, where nobody is booked twice, moving and cancelling, reminders, and a day view that updates by itself |
-| [Shop](examples/shop) | Hot sauce in small batches: limited stock, orders in advance, a basket, Stripe, shipping by weight, and labels made from the recipe |
-
-| The event's website | Its sessions in Backroom |
-| --- | --- |
-| [![A timetable with two rooms side by side](docs/images/event-website.webp)](docs/images/event-website.webp) | [![The sessions, with a notice for each that can be changed in the list](docs/images/event-data.webp)](docs/images/event-data.webp) |
-
-| The restaurant on a guest's phone | Its kitchen |
-| --- | --- |
-| [![The menu of a table, what was chosen, and an order whose pepper turns red when it's ready](docs/images/restaurant-website.webp)](docs/images/restaurant-website.webp) | [![Orders in the kitchen by how far they are, with a button to move each on](docs/images/restaurant-kitchen.webp)](docs/images/restaurant-kitchen.webp) |
-
-| The salon's website | Its day in Backroom |
-| --- | --- |
-| [![The free quarter hours of the day, drawn as the teeth of a comb](docs/images/salon-website.webp)](docs/images/salon-website.webp) | [![The bookings of each stylist side by side, with a button for who has arrived](docs/images/salon-data.webp)](docs/images/salon-data.webp) |
-
-| The shop's website | Its orders and batches in Backroom |
-| --- | --- |
-| [![Seven bottles on a shelf, each as full as what's left of its batch](docs/images/shop-website.webp)](docs/images/shop-website.webp) | [![What to pack today, and how many bottles each batch has left](docs/images/shop-data.webp)](docs/images/shop-data.webp) |
-
-## With a coding agent
-
-The package brings a skill for Claude Code, Codex, Cursor and the like: the order to build in, a small site
-from beginning to end, patterns for the hard parts, and mistakes to avoid. Install the package, then say what
-you need:
-
-> We lend tools to our neighbours. They look for one on the website and ask for it. Two of us say yes or
-> no. Build it with frontroom. First read `frontroom/.agents/skills/frontroom/SKILL.md` in the installed
-> package.
-
-The code in its [walkthrough](src/frontroom/.agents/skills/frontroom/references/walkthrough.md) is run by our
-tests, so it's a tutorial for people too.
-
-## On a server of your own
-
-A second skill, [`frontroom-deploy`](src/frontroom/.agents/skills/frontroom-deploy/SKILL.md), puts a site on
-one server with Ubuntu, such as at Hetzner, with Docker or Podman: PostgreSQL, https, email, nightly backups
-that are tried every week, and the release before if a new one doesn't start. It shows what that costs a month,
-and is told to ask before anything that costs money.
-
-Without an agent, `python src/frontroom/.agents/skills/frontroom-deploy/scripts/add_deploy.py SITE` adds the
-files, and [their README](src/frontroom/.agents/skills/frontroom-deploy/assets/deploy/README.md) has the steps.
-
-> **Tried in virtual machines only**, not yet on a rented server. [What was tried and what
-> wasn't](src/frontroom/.agents/skills/frontroom-deploy/references/tried.md).
-
-## What it doesn't do
-
-- No payments, no email and no accounts for visitors. Add what you need.
-- The website's templates are in English. Override them for another language.
-- In a new site, Wagtail's admin is at `/cms/` and Backroom at `/data/`, with no setting for others. A site that
-  you have [keeps its own addresses](docs/existing-site.md#which-addresses-it-takes), but not one login for both.
-- A new site has settings for your own computer. Its README lists what to change before it goes public,
-  and `frontroom-deploy` does much of it.
+## Compatibility and limitations
 
 | | Works with | Tested for each change | Tried by hand |
 | --- | --- | --- | --- |
@@ -173,23 +142,26 @@ files, and [their README](src/frontroom/.agents/skills/frontroom-deploy/assets/d
 | Database | SQLite, PostgreSQL | SQLite, PostgreSQL 16 | PostgreSQL 18 |
 | Browser | Chromium, Firefox, WebKit | Chromium, and a short round in Firefox and WebKit | Nobody tried Safari itself, or a phone |
 
-Only the newest version gets corrections. Names can change from one to the next, and [the changelog](CHANGELOG.md) says which did.
+- **Payments, emails to visitors and visitor accounts aren't included.** Two examples show payments with Stripe and reminders by email.
+  That code belongs to the examples.
+- The website's templates are in English. Override them for another language.
+- A new site has Wagtail at `/cms/` and Backroom at `/data/`, with one login. There's no setting for other addresses. An existing site
+  keeps its own addresses, and doesn't get that shared login.
+- <a id="on-a-server-of-your-own"></a>A new site has settings for your own computer. The files for a server
+  [were tried in virtual machines and containers](docs/deployment.md#what-was-tried), not yet on a rented server.
+- Only the newest version gets corrections. [What can change](docs/compatibility.md) is listed for each part, and
+  [the changelog](CHANGELOG.md) says what did.
 
 Found a security hole? [Report it privately](SECURITY.md), not in an issue.
 
-## Work on it
+## Contributing and license
 
 ```sh
-pip install tox
+python -m pip install tox
 tox -e django61,lint
-tox -e postgres   # Needs the programs of PostgreSQL, such as from "apt install postgresql". Makes its own server
-tox -e browser    # Needs a browser: playwright install chromium, or CHROMIUM=/path/to/it
-E2E_BROWSER=firefox tox -e browser    # A short round. Also with webkit, after playwright install --with-deps webkit
 ```
 
-With `E2E_TRACES=traces`, a browser test that fails leaves a recording there, for `playwright show-trace`.
-
-[The lab](lab/README.md) has what takes longer: many people at once, and drills for a server that fails.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the other tests and what they need.
 
 Frontroom is under the [MIT license](LICENSE). What comes with it from others keeps its own:
 
