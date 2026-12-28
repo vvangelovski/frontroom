@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
+from django.db.models import F
 from django.test import TestCase
 from django.utils import timezone
 
@@ -81,6 +82,8 @@ class EventTests(SiteChecks, TestCase):
 
     def test_the_timetable(self):
         talk = Session.objects.get(slug="words-before-boxes")
+        # The seeds are for today, so another one may be on while this runs.
+        Session.objects.exclude(pk=talk.pk).update(start=F("start") + timedelta(days=7))
         Session.objects.filter(pk=talk.pk).update(
             start=timezone.now() - timedelta(minutes=5), notice="In the garden"
         )
