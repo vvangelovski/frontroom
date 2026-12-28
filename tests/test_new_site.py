@@ -30,6 +30,14 @@ class NewSiteTests(unittest.TestCase):
         manage(self.folder, "check")
         manage(self.folder, "test", "website")
 
+    def test_the_settings_for_postgresql(self):
+        """Needs psycopg, but no server: ``check`` doesn't connect."""
+        self.new()
+        manage(self.folder, "check", PGDATABASE="site")
+        code = "from django.db import connection; print(connection.vendor)"
+        found = manage(self.folder, "shell", "-v0", "-c", code, PGDATABASE="site")
+        self.assertIn("postgresql", found)
+
     def test_the_walkthrough(self):
         self.new()
         files = follow_walkthrough(self.folder)

@@ -63,7 +63,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["frontroom", "website", "places", "event", "homes"]
+known-first-party = ["frontroom", "website", "places", "event", "homes", "salon"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
@@ -83,15 +83,15 @@ ignore = "D018,H015,H020,H021,H043"
 env_list = ["lint", "django52", "django60", "django61", "cleaninstall"]
 
 [tool.tox.env_run_base]
-deps = ["Pillow"]
+deps = ["Pillow", "psycopg[binary]"]
 commands = [["python", "-m", "unittest", "discover", "-s", "tests", { replace = "posargs", extend = true }]]
 
 [tool.tox.env.django52]
-deps = ["Django~=5.2.0", "Pillow"]
+deps = ["Django~=5.2.0", "Pillow", "psycopg[binary]"]
 [tool.tox.env.django60]
-deps = ["Django~=6.0.0", "Pillow"]
+deps = ["Django~=6.0.0", "Pillow", "psycopg[binary]"]
 [tool.tox.env.django61]
-deps = ["Django~=6.1.0", "Pillow"]
+deps = ["Django~=6.1.0", "Pillow", "psycopg[binary]"]
 
 # The wheel in an empty environment, and a site made with it.
 [tool.tox.env.cleaninstall]

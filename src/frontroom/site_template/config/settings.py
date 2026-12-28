@@ -62,14 +62,24 @@ TEMPLATES = [
         },
     }
 ]
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-        # Two people saving at once wait for each other, instead of getting an error.
-        "OPTIONS": {"transaction_mode": "IMMEDIATE"},
+if "PGDATABASE" in os.environ:
+    INSTALLED_APPS += ["django.contrib.postgres"]  # Wagtail's search needs it there.
+    # PGHOST, PGUSER and PGPASSWORD count too, as in psql.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ["PGDATABASE"],
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            # Two people saving at once wait for each other, instead of getting an error.
+            "OPTIONS": {"transaction_mode": "IMMEDIATE"},
+        }
+    }
 
 WAGTAIL_SITE_NAME = "__NAME__"
 WAGTAILADMIN_BASE_URL = "http://localhost:8000"

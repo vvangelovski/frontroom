@@ -337,7 +337,7 @@ def loan(request, code):
 ```html
 {% extends "frontroom/base.html" %}
 {% block title %}Your request{% endblock %}
-{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
 {% block content %}
 <div class="opening">
   <h1>{{ loan.tool }}: {{ loan.get_status_display|lower }}</h1>

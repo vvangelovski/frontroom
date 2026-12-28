@@ -89,7 +89,7 @@ status 422 for errors and a redirect after saving.
 
 People come back to see the answer. With a random `code` on the model, that's the address. With a model that
 you may not change, sign its number: `signing.dumps(pk, salt=...)`, and 404 for `BadSignature`. Either way
-`never_cache`, `noindex` and `no-referrer`. Whoever has the address sees the page, so it shows no more than
+`never_cache`, `noindex`, and `same-origin` for the referrer: with `no-referrer`, a form on the page gets a 403. Whoever has the address sees the page, so it shows no more than
 needed.
 
 ## Parts that update by themselves

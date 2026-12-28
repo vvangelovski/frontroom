@@ -7,6 +7,7 @@ A new site avoids those marked (done). They're here for when you change it, or b
 | Symptom | Cause and cure |
 | --- | --- |
 | Saving or deleting a page: "Multiple instances of the modelsearch app". `check` finds nothing | `INSTALLED_APPS` has `modelsearch` beside `wagtail.search`. List only `wagtail.search` (done) |
+| On PostgreSQL, `check` stops with "'django.contrib.postgres' must be in INSTALLED_APPS" | Wagtail's search needs it there, and only there: it can't be loaded without psycopg. The settings add it when `PGDATABASE` is set (done) |
 | Images, documents and tags show in Backroom | They register with Django's admin. Unregister them before `site_urls()` (done) |
 | Logging in goes round in circles | Somebody with only one admin is sent to the other. One login view for both (done) |
 | Own pages give 404 | Wagtail answers everything that's left. Put your URLs above `site_patterns` |
@@ -24,6 +25,7 @@ A new site avoids those marked (done). They're here for when you change it, or b
 | A contract in a `FileField` is open to anyone with the address | `MEDIA_ROOT` is public. Private files go elsewhere, behind a view that checks |
 | A list with owner, exact address or lock code in it | Go through each field of a copied model and decide. Put seeded values in `hidden` |
 | A public form with `fields = "__all__"` or an editable status | Name the fields. Test by posting a status and a price |
+| `no-referrer` on a page with a secret address and a form: the browser hides where the form came from, and Django answers 403 | `same-origin`. Other sites don't get the address either |
 | Tests of a form only with good data | Also: the honeypot filled in, yesterday, the year 9999, 10^20, a hidden record's number |
 | "karpos" doesn't find "Karpoš" | SQLite doesn't know accents. On PostgreSQL, `unaccent`. Otherwise say so |
 

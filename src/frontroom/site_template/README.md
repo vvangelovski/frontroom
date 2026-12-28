@@ -45,7 +45,9 @@ The settings and the passwords are for your own computer. At least:
 - `DEBUG=0`, a long random `SECRET_KEY`, `ALLOWED_HOSTS`, https with secure cookies, and no accounts
   from the seeds. `python manage.py check --deploy` finds more.
 - `CSRF_TRUSTED_ORIGINS`, `WAGTAILADMIN_BASE_URL` and the site's address under Settings, Sites in Wagtail.
-- PostgreSQL, and a cache that all processes share: the limit on public forms counts in it.
+- PostgreSQL: `pip install "psycopg[binary]"`, and put the name of the database in `PGDATABASE`. `PGHOST`, `PGUSER`
+  and `PGPASSWORD` work too.
+- A cache that all processes share: the limit on public forms counts in it.
 - The address of visitors, if there's a proxy in front. Without it all visitors share one limit.
 - Everything in `media` is public to anyone who has its address. Private files need a folder of their
   own and a view that checks who's asking.
