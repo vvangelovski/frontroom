@@ -26,6 +26,7 @@ A new site avoids those marked (done). They're here for when you change it, or b
 | A list with owner, exact address or lock code in it | Go through each field of a copied model and decide. Put seeded values in `hidden` |
 | A public form with `fields = "__all__"` or an editable status | Name the fields. Test by posting a status and a price |
 | `no-referrer` on a page with a secret address and a form: the browser hides where the form came from, and Django answers 403 | `same-origin`. Other sites don't get the address either |
+| The limit on public forms with a cache of one process, or behind a proxy | `check --deploy` says so: `frontroom.W101` and `W102` |
 | Tests of a form only with good data | Also: the honeypot filled in, yesterday, the year 9999, 10^20, a hidden record's number |
 | "karpos" doesn't find "Karpoš" | SQLite doesn't know accents. On PostgreSQL, `unaccent`. Otherwise say so |
 

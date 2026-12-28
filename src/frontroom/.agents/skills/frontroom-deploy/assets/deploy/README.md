@@ -65,8 +65,30 @@ minutes, so send releases when few people are there. The command ends with an er
 database it made before.
 
 **Only the code goes back. The database keeps the changes of the new release.** Look whether the old one can live with
-them: open both admins, and save something. If it can't, `site restore-dump FILE` with the file that it named puts the
-database back too, and what was entered since is lost.
+them: open both admins, and add something. The website alone doesn't tell: in a drill it showed every page and took orders, and
+only a new dish was refused.
+
+- **It can?** Then leave the database alone.
+- **It can't?** `site restore-dump FILE` with the file that it named puts the database back too. **Everything that people
+  entered since the release began is lost**, also what worked. Look what that is first. It's still in the database called
+  `replaced`, until the next restore.
+
+A release that starts and turns out wrong later goes back by hand: `site release NAME`, with the name that `site status` shows
+as *Before*. The same goes for the database there.
+
+## Change the database in steps
+
+So that the release before can always run with the new database, one release does one of these:
+
+| Release | The model | The migration |
+| --- | --- | --- |
+| 1. Add | A new field with `db_default=`, or `null=True`. With only `default=`, the old code can't add a record any more | As `makemigrations` writes it |
+| 2. Use | Old data copied over, and the code reads the new field | Your own `RunPython` |
+| 3. Forget | The old field is gone from the code, and its column stays. It needs a `db_default` or `null=True` before that | `SeparateDatabaseAndState(state_operations=[RemoveField(...)])` |
+| 4. Drop | | `RunSQL("ALTER TABLE ... DROP COLUMN ...")` |
+
+Between two of them the site has to run for a while: you can go back one step, not two. While 4 changes the database, the
+release from before is still answering visitors, so if that one still reads the column, they get errors.
 
 ## The server is gone
 

@@ -4,6 +4,8 @@
 | --- | --- |
 | The browser warns about the certificate | `CERTIFICATE=tls internal` is still in `site.env`, or the domain doesn't lead here yet. `site logs caddy` says which. The ports 80 and 443 must be open, also in a firewall at the provider |
 | `site logs caddy` says "too many certificates" or "rate limited" | Let's Encrypt has a limit for each week. Stop trying, use `tls internal` until the domain leads here, then empty it once |
+| `site status` says DOESN'T ANSWER, and `site-web` is up | It answers `/healthz`, so something that it needs is gone. `site logs web` has the line: "The database doesn't answer" |
+| A visitor saw an error page | `X-Request-ID` in the headers of the answer. `docker logs site-web 2>&1 \| grep NUMBER`, or `podman`, finds its lines |
 | The page says "Bad Request (400)" | The address isn't `DOMAIN` in `site.env`. Others go in `OTHER_DOMAINS` |
 | "CSRF verification failed" when logging in | Something else is in front, such as Cloudflare, and talks http to the server. Let it use https ("Full (strict)") |
 | All visitors have the same address, so public forms say "that's a lot at once" | Something else is in front. Add its addresses as `trusted_proxies` to the `Caddyfile`, and pass on the address that Caddy worked out: `header_up X-Forwarded-For {client_ip}` |

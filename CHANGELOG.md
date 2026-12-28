@@ -24,3 +24,18 @@ for coding agents and six example sites.
 - The source distribution has only what belongs in it, and links in the README work on PyPI.
 - A guide for a Wagtail site that exists: it keeps its addresses, and can take Frontroom out again without losing
   content. The skill said to use `site_patterns()` there, which moves Wagtail's admin to `/cms/`.
+- `frontroom demo restaurant` shows the restaurant without a checkout. It needs the extra `demo`, and never uses a
+  database of yours.
+- `manage.py check` finds a missing mixin, a missing address for Backroom, and addresses that are taken twice. With
+  `--deploy` also the settings of the demo, a cache that processes don't share, and a proxy that hides visitors' addresses.
+  A site with its own checks that count warnings may see new ones. [Each has a page](docs/checks.md).
+- The limit on public forms is strict in a cache that all processes share. Before, forms that came at the same moment
+  could all get through with `DatabaseCache`, and each one started the ten minutes again.
+- New middleware, off until you add it: `frontroom.middleware.health` with `/livez` and `/readyz`, and `request_id` for the
+  log. The settings of `frontroom-deploy` have both, and `health` isn't in `config/server.py` any more.
+- `frontroom-deploy` without a mail server: Wagtail's page to log in doesn't offer a mail for a forgotten password.
+- `frontroom-deploy`: `site check-backup` said that a backup with damaged uploads can be restored, and `site restore` stopped
+  halfway with one and left the site off. Now the check fails, and restoring puts back what can be read and says so.
+- `frontroom-deploy` keeps the release to go back to, also after several that failed, and `site status` names it.
+- `frontroom-deploy` without a mail server: the log had a mail of hundreds of lines for each error, beside the error itself.
+- `lab/`, in the repository only: many people at once, and drills for what fails.

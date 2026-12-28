@@ -5,10 +5,12 @@ There's no way to name a server that exists: each of these is made here, in a ne
 127.0.0.1 only, and is gone afterwards. So nothing here can send traffic to somebody else's site.
 """
 
+import atexit
 import contextlib
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -27,6 +29,9 @@ SHELL = {
     for name, value in os.environ.items()
     if not name.startswith(("PG", "DJANGO", "DATABASE")) and name != "PYTHONPATH"
 }
+# So that everything is gone after "kill" too, as after Ctrl+C.
+for how in (signal.SIGTERM, signal.SIGINT):
+    signal.signal(how, signal.default_int_handler)
 direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -62,6 +67,7 @@ class Postgres:
             raise SystemExit("This needs the programs of PostgreSQL, such as from postgresql-16.")
         self.programs = Path(found).parent
         self.folder = Path(tempfile.mkdtemp(prefix="frontroom-lab-pg-"))
+        atexit.register(shutil.rmtree, self.folder, ignore_errors=True)
         self.port = free_port()
         # PostgreSQL refuses to run as root.
         self.as_user = []
@@ -148,6 +154,7 @@ class Site:
                  middleware=(), settings="config.settings"):  # fmt: skip
         self.source, self.postgres = Path(source), postgres
         self.folder = Path(tempfile.mkdtemp(prefix="frontroom-lab-site-"))
+        atexit.register(shutil.rmtree, self.folder, ignore_errors=True)
         self.workers, self.threads = workers, threads
         self.port = free_port()
         self.address = f"http://127.0.0.1:{self.port}"

@@ -166,6 +166,7 @@ cmd_release() { # NAME: builds and starts what's in releases/NAME
   manage createcachetable
   say "Starting it"
   if compose up -d --no-deps web && wait_for "The site" 90 web_answers; then
+    if [ -n "$old" ] && [ "$old" != "$new" ]; then echo "$old" >"$SITE_HOME/before"; fi
     echo "$new" >"$SITE_HOME/running"
     ln -sfn "$folder" "$SITE_HOME/current"
   else
@@ -187,11 +188,12 @@ set_address() { # Wagtail makes its links from this one
           WHERE is_default_site" 2>/dev/null || true
 }
 
-tidy() { # Keeps the last three releases
+tidy() { # Keeps the last three releases, and the one to go back to: those that failed count too
   local name
   find "$SITE_HOME/releases" -mindepth 1 -maxdepth 1 -printf '%T@ %f\n' | sort -rn |
     tail -n +4 | cut -d' ' -f2 | while read -r name; do
     [ "$name" != "$(cat "$SITE_HOME/running")" ] || continue
+    [ "$name" != "$(cat "$SITE_HOME/before" 2>/dev/null)" ] || continue
     rm -rf "${SITE_HOME:?}/releases/$name"
     "$ENGINE" rmi "localhost/site:$name" >/dev/null 2>&1 || true
   done
@@ -225,6 +227,7 @@ cmd_status() { # what runs, and how old the last backup is
   local running
   running=$(cat "$SITE_HOME/running" 2>/dev/null || echo none)
   echo "Release:  $running"
+  echo "Before:   $(cat "$SITE_HOME/before" 2>/dev/null || echo none)"
   "$ENGINE" ps --filter name=site- --format '{{.Names}}  {{.Status}}'
   if web_answers; then echo "Site:     answers"; else echo "Site:     DOESN'T ANSWER"; fi
   echo "Backup:   $(cat "$SITE_HOME/last-backup" 2>/dev/null || echo NEVER)"
@@ -296,7 +299,9 @@ cmd_check_backup() { # restores the last backup into a database beside the real 
   users=$(sql -d trial -c 'SELECT count(*) FROM auth_user')
   pages=$(sql -d trial -c 'SELECT count(*) FROM wagtailcore_page')
   sql -c 'DROP DATABASE trial'
-  files=$(restic dump --path /media.tar latest /media.tar | tar -t | grep -vcE '/$|/[.]keep$' || true)
+  # Into a variable first: a backup that can't be read to its end has to stop this.
+  files=$(restic dump --path /media.tar latest /media.tar | tar -t) || fail "The uploads in the last backup can't be read."
+  files=$(grep -vcE '/$|/[.]keep$' <<<"$files" || true)
   [ "$users" -gt 0 ] && [ "$pages" -gt 0 ] || fail "The backup is empty: $users accounts, $pages pages."
   date '+%Y-%m-%d %H:%M %Z' >"$SITE_HOME/last-backup-check"
   say "The last backup can be restored: $users accounts, $pages pages, $files uploaded files."
@@ -329,7 +334,7 @@ cmd_restore_dump() { # FILE: the database from a dump on this server
 
 cmd_restore() { # [DATE]: database and uploads from the last backup, or the last one of a day (2027-01-31)
   repository
-  local dump_id media_id
+  local dump_id media_id keep=() whole=yes
   local pick='import json,sys
 day = sys.argv[1]
 found = [s for s in json.load(sys.stdin) if s["time"].startswith(day)]
@@ -337,12 +342,21 @@ print(max(found, key=lambda s: s["time"])["id"] if found else "")'
   dump_id=$(restic snapshots --json --tag site --path /site.dump | python3 -c "$pick" "${1:-}")
   media_id=$(restic snapshots --json --tag site --path /media.tar | python3 -c "$pick" "${1:-}")
   [ -n "$dump_id" ] && [ -n "$media_id" ] || fail "There's no backup ${1:+of $1}. See: site snapshots"
+  # Read to its end before anything is replaced.
+  if ! restic dump "$media_id" /media.tar >/dev/null; then
+    whole=no
+    keep=(--skip-old-files)
+    say "The uploads in this backup are damaged. Those before the damage can be put back. Files that are
+   on the server stay as they are. An older backup may be whole: site snapshots"
+  fi
   start_db
   sure "the backup $(restic snapshots --json "$dump_id" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["time"][:16])')"
   restic dump "$dump_id" /site.dump | put_back
   # Files that are there now and not in the backup stay.
-  restic dump "$media_id" /media.tar | compose run --rm -T web tar -x -C /srv/media
+  restic dump "$media_id" /media.tar | compose run --rm -T web tar -x "${keep[@]}" -C /srv/media || [ $whole = no ]
   cmd_up
+  [ $whole = yes ] || fail "The database is restored, but not all uploads. The database from before is still
+there, called replaced."
   say "Restored. The database from before is still there, called replaced."
 }
 

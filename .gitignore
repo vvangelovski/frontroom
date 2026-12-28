@@ -8,3 +8,5 @@ examples/*/media/
 staticfiles/
 checks/
 lab-results/
+# While the tests of an example run.
+test.sqlite3*

@@ -125,7 +125,12 @@ LOGGING = {
     },
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
-        "django": {"handlers": ["console", "mail"], "level": "WARNING", "propagate": False},
+        # Without a mail server, the mail would be in the log too, hundreds of lines for each error.
+        "django": {
+            "handlers": ["console", "mail"] if ENV.get("EMAIL_HOST") else ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
         # Programs that look for holes ask for wrong hosts all day.
         "django.security.DisallowedHost": {"handlers": [], "propagate": False},
     },

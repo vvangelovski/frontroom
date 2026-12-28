@@ -23,7 +23,8 @@ record.
 Paths are from this skill's folder. Do them in this order.
 
 0. **Install.** Python 3.12 or later. Not on PyPI yet:
-   `pip install "frontroom @ git+https://github.com/vvangelovski/frontroom"`.
+   `pip install "frontroom @ git+https://github.com/vvangelovski/frontroom"`. Somebody who wants to see what comes out
+   first can run a finished site: `frontroom demo restaurant`. It's made up, and touches no database of theirs.
 1. **Spec.** Fill in a copy of `../../../site_template/SPEC.md` with what the person said. Ask only about what you
    can't undo later or can't guess: who may do what, what strangers may never see. Guess the rest and
    say so in the spec.
@@ -44,7 +45,7 @@ Paths are from this skill's folder. Do them in this order.
 7. **Check**, all of it, before saying it's done:
 
    ```sh
-   python manage.py check && python manage.py makemigrations --check
+   python manage.py check && python manage.py makemigrations --check    # frontroom.E… and W… : docs/checks.md
    python manage.py test website
    python manage.py runserver &    # after migrate and the seeds
    python SKILL/scripts/check_browser.py http://localhost:8000 --log-in admin --admin /data/APP/MODEL/

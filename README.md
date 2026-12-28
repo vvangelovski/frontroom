@@ -163,7 +163,16 @@ files, and [their README](src/frontroom/.agents/skills/frontroom-deploy/assets/d
 - A new site has settings for your own computer. Its README lists what to change before it goes public,
   and `frontroom-deploy` does much of it.
 
-It's tested on Django 5.2 and 6.1, with Wagtail 8.1 and Backroom 0.1.0b9.
+| | Works with | Tested for each change | Tried by hand |
+| --- | --- | --- | --- |
+| Python | 3.12 and later | 3.12, 3.13 | |
+| Django | 5.2, 6.0, 6.1 | 5.2, 6.1 | 6.0 |
+| Wagtail | 8.1 | 8.1 | |
+| Backroom | 0.1.0b9 | 0.1.0b9 | |
+| Database | SQLite, PostgreSQL | SQLite | PostgreSQL 16 and 18 |
+| Browser | Nobody tried Firefox or Safari | Chromium | |
+
+Only the newest commit gets corrections. Names can change from one to the next, and [the changelog](CHANGELOG.md) says which did.
 
 ## Work on it
 
@@ -172,5 +181,7 @@ pip install tox
 tox -e django61,lint
 tox -e browser    # Needs a browser: playwright install chromium, or CHROMIUM=/path/to/it
 ```
+
+[The lab](lab/README.md) has what takes longer: many people at once, and drills for a server that fails.
 
 [MIT license](LICENSE). Leaflet, which comes with it, has [its own](src/frontroom/static/frontroom/vendor/leaflet/LICENSE).
