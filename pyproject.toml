@@ -21,10 +21,10 @@ authors = [{ name = "Vasil Vangelovski" }]
 dependencies = [
   "Django>=5.2",
   "wagtail>=8.1",
-  "django-backroom>=0.1.0b9",
+  "django-backroom>=0.1.0b10",
 ]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 4 - Beta",
   "Framework :: Django",
   "Framework :: Django :: 5.2",
   "Framework :: Django :: 6.0",

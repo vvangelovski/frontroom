@@ -95,6 +95,7 @@ FRONTROOM = {
 BACKROOM = {
     "HOME": "homes.dashboard.home",
     "ACCENT": "#0a7c78",
+    "SIDEBAR_COLOR": "#302161",
     "LOGO": "website/logo.svg",
     "STYLES": [
         "homes/homes.css",

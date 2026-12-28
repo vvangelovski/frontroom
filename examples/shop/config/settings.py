@@ -107,6 +107,7 @@ FRONTROOM = {
 }
 BACKROOM = {
     "ACCENT": "#9c1f4f",
+    "SIDEBAR_COLOR": "#3a0a20",
     "LOGO": "website/logo.svg",
     "STYLES": [
         "frontroom/backroom-theme.css",

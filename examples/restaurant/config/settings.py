@@ -104,6 +104,7 @@ RESTAURANT = {
 }
 BACKROOM = {
     "ACCENT": "#1d6b45",
+    "SIDEBAR_COLOR": "accent",
     "HOME": "dining.dashboard.home",
     "LOGO": "website/logo.svg",
     "STYLES": [

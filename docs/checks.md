@@ -25,7 +25,7 @@ A command of Django can't tell you yet. This shows what you have, and what pip w
 
 ```sh
 python -c "import sys, django, wagtail; print(sys.version.split()[0], django.__version__, wagtail.__version__)"
-pip install --dry-run "frontroom @ git+https://github.com/vvangelovski/frontroom"
+pip install --dry-run frontroom
 python manage.py check
 ```
 

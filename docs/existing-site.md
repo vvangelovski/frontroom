@@ -38,10 +38,10 @@ People log in where they did before. Someone who may use both admins logs in onc
 
 ## Add it
 
-**1. Install it**, and pin the commit you try:
+**1. Install it**, and pin the version you try:
 
 ```sh
-pip install "frontroom @ git+https://github.com/vvangelovski/frontroom@COMMIT"
+pip install frontroom==0.1.0b1
 ```
 
 Then two apps, after your own and before Wagtail's:

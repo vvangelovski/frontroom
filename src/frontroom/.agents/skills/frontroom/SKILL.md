@@ -22,8 +22,7 @@ record.
 
 Paths are from this skill's folder. Do them in this order.
 
-0. **Install.** Python 3.12 or later. Not on PyPI yet:
-   `pip install "frontroom @ git+https://github.com/vvangelovski/frontroom"`. Somebody who wants to see what comes out
+0. **Install.** Python 3.12 or later. `pip install frontroom`. Somebody who wants to see what comes out
    first can run a finished site: `frontroom demo restaurant`. It's made up, and touches no database of theirs.
 1. **Spec.** Fill in a copy of `../../../site_template/SPEC.md` with what the person said. Ask only about what you
    can't undo later or can't guess: who may do what, what strangers may never see. Guess the rest and
@@ -40,6 +39,7 @@ Paths are from this skill's folder. Do them in this order.
 5. **Look**: `website/static/website/site.css` sets the variables from the top of the package's
    `static/frontroom/site.css`. Choose a colour,
    a typeface and a first page that fit this subject. Change `logo.svg`, `mark.svg` and `icon.svg`.
+   For Backroom, `ACCENT` and `SIDEBAR_COLOR` in the settings: the logo is on that sidebar.
 6. **Tests**: every line under "Must hold" and "Must never show" in the spec is a test. Give `Checks` the
    roles, and in `hidden` texts from the seeds that strangers may not see.
 7. **Check**, all of it, before saying it's done:

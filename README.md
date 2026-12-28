@@ -6,8 +6,8 @@
 has the data. Frontroom puts the two in one site: blocks that show your own models on a Wagtail page,
 forms for visitors, one login, and an admin for the data that looks like the one for the pages.
 
-> **This is early.** Names and settings will change, it isn't on PyPI yet, and we know of no site that
-> runs on it in public. Try it, and pin the commit you try.
+> **This is a beta.** Names and settings can still change, and we know of no site that
+> runs on it in public. Try it, and pin the version you try.
 
 ## See it in five minutes
 
@@ -15,7 +15,7 @@ A restaurant on your own computer, in two browser windows: a guest orders in one
 It takes Python 3.12 or later, and nothing else:
 
 ```sh
-pip install "frontroom[demo] @ git+https://github.com/vvangelovski/frontroom"
+pip install "frontroom[demo]"
 frontroom demo restaurant
 ```
 
@@ -44,7 +44,7 @@ if editors have used the block, its content goes first. Deleting the code alone 
 It needs Python 3.12 or later.
 
 ```sh
-pip install "frontroom @ git+https://github.com/vvangelovski/frontroom"
+pip install frontroom
 frontroom new mends --name "Town Mends" --data places --data-label "Places"
 ```
 
@@ -84,7 +84,7 @@ types, without losing what they typed.
 | [`datablocks`](src/frontroom/datablocks.py) | `DataBlock` and `DataPageMixin`: records, filters and forms on a Wagtail page |
 | [`forms`](src/frontroom/forms.py) | `PublicFormMixin` for forms that strangers send, with a trap for programs, and a limit for each address |
 | [`urls`](src/frontroom/urls.py) | Pages at `/cms/`, data at `/data/`, and one login that takes each person to what they may use |
-| [Theme](src/frontroom/static/frontroom/backroom-theme.css) | Backroom in colours and type close to Wagtail's, light or dark as chosen there |
+| [Theme](src/frontroom/static/frontroom/backroom-theme.css) | Backroom in colours and type close to Wagtail's, light or dark as chosen there. The sidebar is `SIDEBAR_COLOR` in the settings |
 | [`admin`](src/frontroom/admin.py) | `OwnedAdmin`, for people who may only see what's theirs. [What it limits and what it doesn't](docs/owners.md) |
 | [Live parts](src/frontroom/static/frontroom/live.js) and [maps](src/frontroom/templates/frontroom/map.html) | [Parts of a page that update by themselves](docs/live.md), and places on a map with Leaflet |
 | [`seeding`](src/frontroom/seeding.py) | Helpers for commands that fill a site with made-up data and accounts |
@@ -169,11 +169,11 @@ files, and [their README](src/frontroom/.agents/skills/frontroom-deploy/assets/d
 | Python | 3.12 and later | 3.12, 3.13 | |
 | Django | 5.2, 6.0, 6.1 | 5.2, 6.1 | 6.0 |
 | Wagtail | 8.1 | 8.1 | |
-| Backroom | 0.1.0b9 | 0.1.0b9 | |
+| Backroom | 0.1.0b10 and later | 0.1.0b10 | |
 | Database | SQLite, PostgreSQL | SQLite, PostgreSQL 16 | PostgreSQL 18 |
 | Browser | Chromium, Firefox, WebKit | Chromium, and a short round in Firefox and WebKit | Nobody tried Safari itself, or a phone |
 
-Only the newest commit gets corrections. Names can change from one to the next, and [the changelog](CHANGELOG.md) says which did.
+Only the newest version gets corrections. Names can change from one to the next, and [the changelog](CHANGELOG.md) says which did.
 
 Found a security hole? [Report it privately](SECURITY.md), not in an issue.
 

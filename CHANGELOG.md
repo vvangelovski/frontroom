@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0b1
 
-The first version: data blocks, public forms, one login, a theme for Backroom, `frontroom new`, a skill
+2026-12-28. The first version on PyPI: data blocks, public forms, one login, a theme for Backroom, `frontroom new`, a skill
 for coding agents and six example sites.
 
 - Data blocks work inside layouts, and more than once on a page. Each keeps its own search, errors and
@@ -45,3 +45,8 @@ for coding agents and six example sites.
 - [What you can build on](docs/compatibility.md): what's supported, what's an experiment and what's private.
 - For each change, CI also runs the tests on PostgreSQL, and a short round in Firefox and WebKit.
 - The package names the licenses of what comes with it from others, beside MIT: BSD-2-Clause, 0BSD and OFL-1.1.
+- Backroom 0.1.0b10 or later is needed. The theme uses only what Backroom promises to keep, and the strip behind the title is
+  on forms too.
+- The theme has no colour for the sidebar any more. **If you tried an earlier commit**, add `"SIDEBAR_COLOR": "#302161"` to
+  `BACKROOM` for the purple it had, or [another colour](https://django-backroom.readthedocs.io/en/latest/guides/look.html#a-coloured-sidebar),
+  and take colours of your own off `.br-sidebar`.

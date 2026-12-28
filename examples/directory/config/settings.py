@@ -95,6 +95,7 @@ FRONTROOM = {
 BACKROOM = {
     "HOME": "places.dashboard.home",
     "ACCENT": "#0a7c78",
+    "SIDEBAR_COLOR": "#302161",
     "LOGO": "website/logo.svg",
     "STYLES": [
         "frontroom/backroom-theme.css",

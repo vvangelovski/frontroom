@@ -2,8 +2,9 @@
  * Backroom beside Wagtail: colours, type and spacing close to those of Wagtail's admin. All of
  * the values are ours, and nothing here comes from Wagtail's files.
  *
- * The first two parts use only the variables and classes that Backroom promises to keep, see
- * https://django-backroom.readthedocs.io/en/latest/guides/styling.html. The last part doesn't.
+ * It uses only the variables and classes that Backroom promises to keep, see
+ * https://django-backroom.readthedocs.io/en/latest/guides/styling.html. The colour of the sidebar is
+ * SIDEBAR_COLOR in the settings.
  */
 
 /* 1. Variables */
@@ -28,19 +29,6 @@
 }
 
 /* 2. Classes */
-/* Pairs, and not "color-scheme: dark", so that it's purple in the light theme and grey in the dark
-   one, whichever way somebody chose that. */
-.br-sidebar {
-  --br-panel: light-dark(#302161, #1b1b1b);
-  --br-surface: light-dark(#241849, #272727);
-  --br-hover: light-dark(#3f2e78, #333);
-  --br-chosen: light-dark(#4b3a88, #3a3a3a);
-  --br-text: #fff;
-  --br-muted: light-dark(#cfcade, #c4c4c4);
-  --br-line: light-dark(#4b3d7c, #3a3a3a);
-  --br-control: light-dark(#8c80b8, #7a7a7a);
-  --br-accent: #35c4bb;
-}
 /* Entries run from edge to edge, and the current one has a stripe at the edge. */
 .br-sidebar nav {
   padding-inline: 0;
@@ -114,27 +102,22 @@ h1 {
   border-radius: var(--br-radius);
 }
 
-/* 3. Not promised. Look at these after an upgrade. A strip across the top, for the title of a
-   list and for the way back from a form. */
-#main > div:first-child:has(> h1),
-#main > p:has(> .br-up) {
-  margin-inline: -2rem;
-  padding: 0.9rem 2rem;
+/* 3. A strip behind the title of each page, with the way back and the buttons */
+#main:has(> .br-page-header) {
+  --side: 2rem;
+  padding: 0 var(--side) 4rem;
+}
+.br-page-header {
+  margin: 0 calc(-1 * var(--side)) 1.25rem;
+  padding: 0.9rem var(--side);
   background: var(--br-panel);
   border-bottom: 1px solid var(--br-line);
 }
+.br-message:has(~ .br-page-header) {
+  margin-top: 1.25rem;
+}
 @media (width < 48rem) {
-  #main > div:first-child:has(> h1),
-  #main > p:has(> .br-up) {
-    margin-inline: -1rem;
-    padding-inline: 1rem;
+  #main:has(> .br-page-header) {
+    --side: 1rem;
   }
-}
-#main:has(> div:first-child > h1),
-#main:has(> p > .br-up) {
-  padding-top: 0;
-}
-#main > p:has(> .br-up) {
-  margin-bottom: 1.25rem;
-  font-size: 0.875rem;
 }

@@ -5,7 +5,7 @@ Only the maintainer sees the report. Please don't open an issue for it, because 
 
 What helps:
 
-- The commit of Frontroom, and the versions of Django, Wagtail and Backroom.
+- The versions of Frontroom, Django, Wagtail and Backroom.
 - What somebody can do with it, and what they need for that: nothing, a login, or a certain permission.
 - The steps, or a small site that shows it. Use made-up data and a site of your own.
 
@@ -13,7 +13,7 @@ One person looks after Frontroom, so there's no promise about how fast an answer
 
 ## Which versions get corrections
 
-Only the newest commit on `main`. When there's a correction, [the changelog](CHANGELOG.md) says so.
+Only the newest version on PyPI. When there's a correction, [the changelog](CHANGELOG.md) says so.
 
 ## What belongs here
 

@@ -37,11 +37,10 @@ A new site avoids those marked (done). They're here for when you change it, or b
 | The logo is missing in Backroom on a phone | An SVG with only a `viewBox`. Add `width` and `height` |
 | Borders or colours are wrong inside one part | An inline variable has a name that `frontroom/site.css` uses, such as `--line` or `--mark`. Choose another name |
 | Backroom stays light when dark was chosen by hand | Use `light-dark()` in the theme, not a media query (done) |
-| A white button in the purple sidebar | Set `--br-hover` and `--br-chosen` there too (done) |
+| Colours in the sidebar can't be read | Don't choose them one by one: `"SIDEBAR_COLOR"` in `BACKROOM`, as `#rrggbb` or `"accent"`, works them all out. With it, `light-dark()` on `.br-sidebar` always gives the dark one |
 | "9 a.m." in Backroom, "09:00" on the website | Backroom follows the language. The templates here say `H:i`. Choose one for both |
 
-Backroom's theme here uses its variables and promised classes. The last part of `backroom-theme.css` uses
-selectors that aren't promised: look at that part after each Backroom upgrade.
+Backroom's theme here, `backroom-theme.css`, uses only variables and classes that Backroom promises to keep.
 
 ## Tests and tools
 

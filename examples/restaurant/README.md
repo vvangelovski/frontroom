@@ -11,7 +11,7 @@ It needs Python 3.12 or later and a browser. No git clone, no Node, no Docker an
 [an environment of its own](https://docs.python.org/3/library/venv.html):
 
 ```sh
-pip install "frontroom[demo] @ git+https://github.com/vvangelovski/frontroom"
+pip install "frontroom[demo]"
 frontroom demo restaurant
 ```
 

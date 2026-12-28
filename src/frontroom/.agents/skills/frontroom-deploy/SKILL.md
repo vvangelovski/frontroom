@@ -34,9 +34,8 @@ Paths are from this skill's folder.
    But with each release its visitors see errors for up to twelve seconds, and with Docker they don't.
 2. **Costs.** `python scripts/costs.py`, or `references/costs.md` with its date. Show the table with the
    total before anything is made. The cheapest sizes are often sold out, so have a second choice.
-3. **Add the files**: `python scripts/add_deploy.py SITE`. The site has to be in git. In its
-   `requirements.txt`, put a commit in the place of `@main` after `frontroom`, or each build may bring
-   another one. Run its tests as its README says. Then build it here with
+3. **Add the files**: `python scripts/add_deploy.py SITE`. The site has to be in git, and
+   its `requirements.txt` has to name the exact version of `frontroom`, or a build may bring another one. Run its tests as its README says. Then build it here with
    `docker build -f deploy/Containerfile .` (or `podman`). With neither, install
    `deploy/requirements.txt` in its environment too and run `BUILDING=1
    DJANGO_SETTINGS_MODULE=config.production python manage.py collectstatic --noinput --dry-run`.

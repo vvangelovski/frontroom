@@ -1,8 +1,8 @@
 # What you can build on
 
-Frontroom is early. **Any name here can still change from one commit to the next**, and only the newest commit gets
-corrections. So pin the commit you use, and read [the changelog](../CHANGELOG.md) before you take a newer one. There's no
-date for a first release, and no promise of long support.
+Frontroom is a beta. **Any name here can still change from one version to the next**, and only the newest version gets
+corrections. So pin the version you use, and read [the changelog](../CHANGELOG.md) before you take a newer one. There's no
+date for a final 0.1.0, and no promise of long support.
 
 What this page adds is what kind of change to expect:
 
