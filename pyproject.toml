@@ -62,6 +62,9 @@ path = "README.md"
 pattern = '!\[(.*?)\]\((?!https?:)(.+?)\)'
 replacement = '![\1](https://raw.githubusercontent.com/vvangelovski/frontroom/v$HFPR_VERSION/\2)'
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(src|srcset)="(?!https?:)(.+?)"'
+replacement = '\1="https://raw.githubusercontent.com/vvangelovski/frontroom/v$HFPR_VERSION/\2"'
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((?!https?:|#)(.+?)\)'
 replacement = '](https://github.com/vvangelovski/frontroom/blob/v$HFPR_VERSION/\1)'
 

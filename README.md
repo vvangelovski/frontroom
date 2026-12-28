@@ -1,4 +1,9 @@
-# Frontroom
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img alt="Frontroom" src="docs/images/logo.svg" width="284" height="70">
+  </picture>
+</h1>
 
 **Build searchable listings, booking forms and live availability pages with Django and Wagtail.**
 
