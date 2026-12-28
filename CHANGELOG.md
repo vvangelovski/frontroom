@@ -19,5 +19,8 @@ for coding agents and six example sites.
   `{% if live %} data-live="{{ live }}"{% endif %}`.
 - A guide to live parts beside a form, and browser tests in CI.
 - The restaurant example can be tried in two windows, step by step, and started again with `DATA_DIR`.
+- `frontroom-deploy` with Podman: every release after the first was refused. A failed release and a rebuild from the
+  backup alone were tried with it.
+- The source distribution has only what belongs in it, and links in the README work on PyPI.
 - A guide for a Wagtail site that exists: it keeps its addresses, and can take Frontroom out again without losing
   content. The skill said to use `site_patterns()` there, which moves Wagtail's admin to `/cms/`.

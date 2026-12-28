@@ -13,6 +13,7 @@
 | The build is killed, or the server hangs meanwhile | Not enough memory. `free -m`, and a look whether `/swapfile` is on |
 | "permission denied" for the Docker socket | `site` was run by another user. `ssh site@...`, or `sudo -iu site` |
 | Podman: it says it can't use port 80 | `sysctl net.ipv4.ip_unprivileged_port_start` has to say 80. First-boot sets it in `/etc/sysctl.d/80-site.conf` |
+| "Another release is on its way", and none is | With Podman and a `deploy/site` from before 2026-12-28, the first release keeps the lock. Take over the new files with `add_deploy.py --replace`, commit, and push |
 | Podman: everything stops when you log out | `loginctl enable-linger site` |
 | `site backup` says the repository is locked | A backup was cut off. If none is running: `restic unlock`, with the lines of `backup.env` in the environment |
 | The disk is full | `site status`. Old releases and dumps go by themselves; `docker system df` or `podman system df` shows the rest. The database called `replaced`, from the last restore, can go too |

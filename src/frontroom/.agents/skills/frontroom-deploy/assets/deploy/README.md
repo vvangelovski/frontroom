@@ -58,12 +58,27 @@ Each night at about 2:15 the database, the uploads and the settings go to the ba
 days, 5 weeks and 6 months. Every Sunday the server restores the last one beside the real database, to
 see that it can.
 
+## A release that doesn't start
+
+`site release` waits 90 seconds for it, and then runs the one before again. Visitors see an error for two to three
+minutes, so send releases when few people are there. The command ends with an error, and says which copy of the
+database it made before.
+
+**Only the code goes back. The database keeps the changes of the new release.** Look whether the old one can live with
+them: open both admins, and save something. If it can't, `site restore-dump FILE` with the file that it named puts the
+database back too, and what was entered since is lost.
+
 ## The server is gone
 
 Make a new one, as in step 1 to 3. Before the second push, put the old `RESTIC_REPOSITORY` and
 `RESTIC_PASSWORD` into the new `backup.env`, and give the new server's key to the Storage Box. After it,
-run `site restore`. The settings from before are in the backup too:
-`restic dump latest /srv/site/secrets/web/site.env --path /srv/site/secrets/db,/srv/site/secrets/web`.
+run `site restore`. It asks for a yes, and the accounts and passwords are those from before. What was entered after the
+last backup is lost. The settings from before are in the backup too. As the user `site`:
+
+```sh
+( set -a; . /srv/site/secrets/backup.env
+  restic dump latest /srv/site/secrets/web/site.env --path /srv/site/secrets/web )
+```
 
 ## A new PostgreSQL
 

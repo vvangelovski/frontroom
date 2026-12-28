@@ -82,8 +82,10 @@ Paths are from this skill's folder.
 - Without a backup somewhere else that was restored once, it isn't finished. The provider's own copies of
   the server are extra: they vanish with the account.
 - The seeds make accounts with a known password. On a server use only `site seed`, which shuts them.
-- Migrations that delete or rename a column break the release before, and going back with it. Make them in
-  two releases: first stop using it, then delete it.
+- Going back after a release that doesn't start takes back the code, never a migration. So the release before has
+  to run with the new database. Deleting or renaming a column breaks it: first stop using it, then delete it in
+  the next release. A new field with only `default=` breaks it too, as soon as somebody adds a record, because the
+  old code doesn't fill it in. Give it `db_default=` as well (Django 5.0), or `null=True`.
 
 ## When not to
 

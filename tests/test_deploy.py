@@ -3,6 +3,7 @@
 import contextlib
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -81,6 +82,43 @@ print(visitor_address(lambda r: r.META["REMOTE_ADDR"])(request))
                 script = self.folder / "deploy" / name
                 self.assertTrue(os.access(script, os.X_OK))
                 subprocess.run(["bash", "-n", script], check=True)
+
+    @unittest.skipIf(os.name == "nt", "They run on Linux")
+    def test_one_release_after_another(self):
+        """
+        Podman leaves a process running for each container, and that one keeps every file open
+        that it was given. The lock on releases can't be one of those.
+        """
+        self.add()
+        programs, home = self.folder.parent / "programs", self.folder.parent / "home"
+        programs.mkdir()
+        for name, code in {
+            "id": "echo 1000",
+            "curl": "echo ok",
+            "podman": "exit 0",
+            "podman-compose": 'case "$*" in *" up "*) sleep 60 >/dev/null 2>&1 & ;; esac',
+        }.items():
+            (programs / name).write_text(f"#!/bin/bash\n{code}\n")
+            (programs / name).chmod(0o755)
+        (home / "secrets/web").mkdir(parents=True)
+        (home / "secrets/web/site.env").write_text(SETTINGS)
+        environment = {
+            **os.environ,
+            "PATH": f"{programs}:{os.environ['PATH']}",
+            "SITE_HOME": str(home),
+            "SITE_ENGINE": "podman",
+        }
+        for name in ["first", "second"]:
+            release = home / "releases" / name
+            shutil.copytree(self.folder / "deploy", release / "deploy")
+            done = subprocess.run(
+                ["bash", release / "deploy/site", "release", name],
+                env=environment,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual((home / "running").read_text().strip(), name)
 
 
 if __name__ == "__main__":

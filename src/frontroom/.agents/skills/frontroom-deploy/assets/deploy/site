@@ -141,8 +141,14 @@ cmd_release() { # NAME: builds and starts what's in releases/NAME
   local folder=$SITE_HOME/releases/$new
   [ -d "$folder" ] || fail "There's no $folder."
   [ "$here" = "$(readlink -f "$folder")/deploy" ] || exec "$folder/deploy/site" release "$new"
-  exec 9>"$SITE_HOME/lock"
-  flock -n 9 || fail "Another release is on its way."
+  if [ -z "${SITE_LOCKED:-}" ]; then
+    # With -o only flock itself has the lock. What Podman leaves running for each container would
+    # keep it as well, and there could never be another release.
+    local code=0
+    SITE_LOCKED=1 flock -n -o -E 75 "$SITE_HOME/releasing" bash "$here/site" release "$new" || code=$?
+    [ $code != 75 ] || fail "Another release is on its way."
+    exit $code
+  fi
   old=$(cat "$SITE_HOME/running" 2>/dev/null || true)
 
   say "Building $new"
