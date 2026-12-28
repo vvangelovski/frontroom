@@ -1,6 +1,6 @@
 {% load sauces %}
 <h2 class="unseen">Our sauces</h2>
-<div id="shelf-{{ block_id }}" data-live="{{ live }}">
+<div id="shelf-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
 <ul class="shelf">
   {% for product, offer in records %}
   <li>

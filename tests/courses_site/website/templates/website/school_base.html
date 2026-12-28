@@ -1,0 +1,14 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }}</title>
+  <style>body { font-family: serif; margin: 2rem; }</style>
+  <script src="{% static 'frontroom/live.js' %}" defer></script>
+</head>
+<body>
+  <header><a href="/">Evening Classes</a></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

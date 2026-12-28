@@ -6,12 +6,13 @@ from wagtail.models import Page
 
 from frontroom.datablocks import DataPageMixin
 
-from .blocks import CoursesBlock, PairBlock, ReceiptCoursesBlock, TwoColumnsBlock
+from .blocks import CoursesBlock, PairBlock, ReceiptCoursesBlock, SeatsBlock, TwoColumnsBlock
 
 BLOCKS = [
     ("text", blocks.RichTextBlock()),
     ("courses", CoursesBlock()),
     ("receipt_courses", ReceiptCoursesBlock()),
+    ("seats", SeatsBlock()),
     ("columns", TwoColumnsBlock()),
     ("pair", PairBlock()),
     ("list", blocks.ListBlock(CoursesBlock())),
@@ -40,3 +41,12 @@ class ContentPage(DataPageMixin, NewsletterPage):
     def accepts_block(self, placed, request):
         members_only = any(value.get("members_only") for value in placed.parents)
         return request.user.is_authenticated or not members_only
+
+
+class SchoolPage(DataPageMixin, Page):
+    """In a site with a look of its own, which doesn't use the base template of frontroom."""
+
+    body = StreamField([("seats", SeatsBlock()), ("columns", TwoColumnsBlock())], blank=True)
+
+    content_panels = [*Page.content_panels, FieldPanel("body")]
+    template = "website/school_page.html"

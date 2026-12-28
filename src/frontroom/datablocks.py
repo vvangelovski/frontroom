@@ -13,7 +13,7 @@ Data from the project's own models in a Wagtail page, declared in Python::
             filter_class = CourseFilter  # What they can narrow the list with. Optional.
             live = 20                    # Look for changes every 20 seconds. Optional.
 
-The template gets ``records``, ``form``, ``filters``, ``block_id`` and ``is_sent``. The model of the
+The template gets ``records``, ``form``, ``filters``, ``block_id``, ``is_sent`` and ``live``. The model of the
 page needs ``DataPageMixin``. A block can be on a page more than once, also inside the layouts of a
 site: docs/blocks.md in the repository says how.
 """
@@ -125,13 +125,15 @@ class DataBlock(blocks.StructBlock):
             if filters.is_valid():
                 records = self.filter_records(records, filters.cleaned_data)
         sent = getattr(request, "sent_forms", {}).get(block_id)
+        can_look = bool(block_id) and not getattr(request, "is_preview", False)
         context.update(
             block_id=block_id,
             records=records,
             filters=filters,
             form=sent or self.get_form(placed.value, request),
             is_sent=bool(block_id) and not sent and queries.query.get("sent") == block_id,
-            live=getattr(self.meta, "live", None),
+            # A part is found again by its id. The preview shows what isn't at this address.
+            live=getattr(self.meta, "live", None) if can_look else None,
         )
         return context
 

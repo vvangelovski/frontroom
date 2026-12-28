@@ -1,0 +1,7 @@
+{% extends "website/school_base.html" %}{% load wagtailcore_tags %}
+{% block content %}
+<h1>{{ page.title }}</h1>
+{% for block in page.body %}
+<section id="block-{{ block.id }}">{% include_block block %}</section>
+{% endfor %}
+{% endblock %}

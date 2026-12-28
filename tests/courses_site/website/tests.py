@@ -1,3 +1,4 @@
+import re
 from html.parser import HTMLParser
 from unittest import mock
 from urllib.parse import parse_qs, urlencode, urlsplit
@@ -387,6 +388,37 @@ class SearchTests(BlockTests):
         self.two_columns()
         first, again = (Forms(self.client.get("/").content.decode()).ids for _ in range(2))
         self.assertEqual(first, again)
+
+
+class LiveTests(BlockTests):
+    """What of a page looks for changes. How it does is in test_browser.py."""
+
+    def live(self, html):
+        return {i for i, tail in re.findall(r'id="([^"]+)"([^>]*)', html) if "data-live" in tail}
+
+    def test_each_placement_has_parts_of_its_own(self):
+        self.publish(
+            courses("north", TOP, "seats"), columns([], [courses("south", RIGHT, "seats")])
+        )
+        response = self.client.get("/")
+        self.assertEqual(
+            self.live(response.content.decode()),
+            {f"{name}-{i}" for name in ["list", "availability"] for i in [TOP, RIGHT]},
+        )
+        self.assertContains(response, "Drawing: 10 left")
+
+    def test_the_preview_does_not_look_for_changes(self):
+        page = self.publish(courses("south", TOP, "seats"))
+        response = page.make_preview_request(preview_mode=page.default_preview_mode)
+        self.assertContains(response, "Drawing: 10 left")
+        self.assertEqual(self.live(response.content.decode()), set())
+
+    def test_a_block_without_an_id_that_lasts(self):
+        """Such as one that a template shows by itself. The script couldn't find it again."""
+        page = self.publish(courses("south", TOP, "seats"))
+        html = page.body[0].value.render_as_block({})
+        self.assertIn("Drawing: 10 left", html)
+        self.assertEqual(self.live(html), set())
 
 
 class SaveTests(BlockTests):

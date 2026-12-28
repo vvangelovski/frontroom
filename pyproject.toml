@@ -99,6 +99,14 @@ skip_install = true
 deps = ["build"]
 commands = [["python", "tests/clean_install.py"]]
 
+# Not in env_list, because it needs a browser.
+[tool.tox.env.browser]
+deps = ["playwright>=1.60,<2", "segno>=1.6,<2"]
+pass_env = ["CHROMIUM", "PLAYWRIGHT_BROWSERS_PATH"]
+commands = [
+  ["python", "tests/browser.py"],
+]
+
 [tool.tox.env.lint]
 skip_install = true
 deps = []

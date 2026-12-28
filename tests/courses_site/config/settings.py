@@ -1,5 +1,7 @@
 """A site for the tests only: two enrolment blocks on one page, in different places."""
 
+import os
+import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -60,8 +62,16 @@ DATABASES = {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
         "OPTIONS": {"transaction_mode": "IMMEDIATE"},
+        # A file, because in memory a reader and a writer at the same time fail instead of waiting.
+        "TEST": {"NAME": Path(tempfile.gettempdir()) / f"courses-{os.getpid()}.sqlite3"},
     }
 }
+if "PGDATABASE" in os.environ:  # Courses are locked for real there. See courses/tests.py.
+    INSTALLED_APPS += ["django.contrib.postgres"]
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ["PGDATABASE"],
+    }
 WAGTAIL_SITE_NAME = "Evening Classes"
 WAGTAILADMIN_BASE_URL = "http://localhost:8000"
 BACKROOM = {"SIDEBAR": []}

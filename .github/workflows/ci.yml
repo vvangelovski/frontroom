@@ -25,6 +25,8 @@ jobs:
             python: "3.13"
           - env: cleaninstall
             python: "3.13"
+          - env: browser
+            python: "3.13"
     name: ${{ matrix.env }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,4 +36,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install "tox>=4.22"
+      - if: matrix.env == 'browser'
+        run: |
+          tox -e browser --notest
+          .tox/browser/bin/playwright install --with-deps chromium
       - run: tox -e ${{ matrix.env }}

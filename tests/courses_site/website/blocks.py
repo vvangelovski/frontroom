@@ -1,3 +1,4 @@
+from django.db.models import Count, F, IntegerField
 from wagtail import blocks
 
 from courses.models import Course
@@ -32,10 +33,23 @@ class ReceiptCoursesBlock(CoursesBlock):
         form_class = ReceiptForm
 
 
+class SeatsBlock(CoursesBlock):
+    """Shows how many places are left, and keeps that up to date."""
+
+    def get_records(self, value, request):
+        left = F("places") - Count("enrolments", distinct=True, output_field=IntegerField())
+        return super().get_records(value, request).annotate(left=left).order_by("name")
+
+    class Meta:
+        template = "website/blocks/seats.html"
+        live = 20
+
+
 class ColumnBlock(blocks.StreamBlock):
     text = blocks.RichTextBlock()
     courses = CoursesBlock()
     receipt_courses = ReceiptCoursesBlock()
+    seats = SeatsBlock()
 
 
 class TwoColumnsBlock(blocks.StructBlock):

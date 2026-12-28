@@ -1,0 +1,11 @@
+<h2>{{ value.school }}</h2>
+{% if is_sent %}<p class="thanks" role="status">You’re in.</p>{% endif %}
+<form class="filters" action="#block-{{ block_id }}">
+  {% include "frontroom/fields.html" with form=filters %}
+  <button>Search</button>
+</form>
+<ul id="list-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>{% for course in records %}<li>{{ course }}</li>{% endfor %}</ul>
+<div id="availability-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
+  {% include "courses/availability.html" with courses=form.records %}
+</div>
+{% include "frontroom/form.html" with title="Enrol" button="Enrol" %}

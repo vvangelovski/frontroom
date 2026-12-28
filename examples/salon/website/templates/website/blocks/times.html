@@ -1,4 +1,4 @@
-<div id="times-{{ block_id }}" data-live="{{ live }}">
+<div id="times-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
   {% if records %}
   <h2>{% if records.is_today %}Free today{% else %}Free on {{ records.day|date:"l j F" }}{% endif %}</h2>
   <div class="comb" aria-hidden="true">

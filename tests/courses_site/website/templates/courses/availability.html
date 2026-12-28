@@ -1,0 +1,5 @@
+<ul class="seats">
+  {% for course in courses %}
+  <li>{{ course }}: {% if course.left > 0 %}{{ course.left }} left{% else %}<strong>full, choose another one</strong>{% endif %}</li>
+  {% endfor %}
+</ul>
