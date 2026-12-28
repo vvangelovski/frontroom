@@ -39,3 +39,8 @@ for coding agents and six example sites.
 - `frontroom-deploy` keeps the release to go back to, also after several that failed, and `site status` names it.
 - `frontroom-deploy` without a mail server: the log had a mail of hundreds of lines for each error, beside the error itself.
 - `lab/`, in the repository only: many people at once, and drills for what fails.
+- The directory example shows 25 places at a time, on its map too. It showed all that it found: a page of 30 MB with 100,000
+  places. A second list on the page keeps its own page and search, and *Show all* changes only its own.
+- The directory, event and rentals examples run on PostgreSQL with `PGDATABASE`, as the others did.
+- [What you can build on](docs/compatibility.md): what's supported, what's an experiment and what's private.
+- For each change, CI also runs the tests on PostgreSQL, and a short round in Firefox and WebKit.

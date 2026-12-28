@@ -28,5 +28,8 @@ The website is at <http://localhost:8000/>, the login at <http://localhost:8000/
 | `owner` | The data, but only their own entry |
 | `writer` | Only the pages |
 
+The list shows 25 places at a time, and the map shows those same 25. Two of these lists can be on one page: each keeps its own
+search and its own page in the address. `ON_A_PAGE` in [`website/blocks.py`](website/blocks.py) is the number.
+
 To start again, delete `db.sqlite3` and `media`, and go on from `migrate`.
-`python manage.py test website` runs the tests.
+`python manage.py test website` runs the tests. With `psycopg[binary]` installed and `PGDATABASE` set, all of this uses PostgreSQL.

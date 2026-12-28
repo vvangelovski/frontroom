@@ -92,7 +92,8 @@ types, without losing what they typed.
 | [`middleware`](src/frontroom/middleware.py) | Off until you turn it on: [two addresses that say how the site is, and a number for each request in the log](docs/health.md) |
 | [Checks](docs/checks.md) | `manage.py check` finds what's missing or in the way, and `check --deploy` what isn't ready for the public |
 
-The settings are in [`conf.py`](src/frontroom/conf.py).
+The settings are in [`conf.py`](src/frontroom/conf.py). [What you can build on](docs/compatibility.md) says which of all
+this is meant for your code, which is still an experiment, and which is ours.
 
 ## In a Wagtail site that you have
 
@@ -105,7 +106,7 @@ Six complete sites, with made-up data and tests. The README of each says how to 
 
 | Site | Shows |
 | --- | --- |
-| [Directory](examples/directory) | Search and a map, entries that strangers send and editors publish, owners who change only their own |
+| [Directory](examples/directory) | Search and a map, a long list in pages, entries that strangers send and editors publish, owners who change only their own |
 | [Event](examples/event) | A timetable that updates by itself, and tickets where the last one is sold once |
 | [Rentals](examples/rentals) | Search by days, a calendar of free nights, and bookings that can't overlap |
 | [Restaurant](examples/restaurant) | A chain with a QR code on each table: orders from the table or for pickup, calling a waiter, a kitchen screen that updates by itself, and staff who see only their own restaurant |
@@ -169,8 +170,8 @@ files, and [their README](src/frontroom/.agents/skills/frontroom-deploy/assets/d
 | Django | 5.2, 6.0, 6.1 | 5.2, 6.1 | 6.0 |
 | Wagtail | 8.1 | 8.1 | |
 | Backroom | 0.1.0b9 | 0.1.0b9 | |
-| Database | SQLite, PostgreSQL | SQLite | PostgreSQL 16 and 18 |
-| Browser | Nobody tried Firefox or Safari | Chromium | |
+| Database | SQLite, PostgreSQL | SQLite, PostgreSQL 16 | PostgreSQL 18 |
+| Browser | Chromium, Firefox, WebKit | Chromium, and a short round in Firefox and WebKit | Nobody tried Safari itself, or a phone |
 
 Only the newest commit gets corrections. Names can change from one to the next, and [the changelog](CHANGELOG.md) says which did.
 
@@ -181,8 +182,12 @@ Found a security hole? [Report it privately](SECURITY.md), not in an issue.
 ```sh
 pip install tox
 tox -e django61,lint
+tox -e postgres   # Needs the programs of PostgreSQL, such as from "apt install postgresql". Makes its own server
 tox -e browser    # Needs a browser: playwright install chromium, or CHROMIUM=/path/to/it
+E2E_BROWSER=firefox tox -e browser    # A short round. Also with webkit, after playwright install --with-deps webkit
 ```
+
+With `E2E_TRACES=traces`, a browser test that fails leaves a recording there, for `playwright show-trace`.
 
 [The lab](lab/README.md) has what takes longer: many people at once, and drills for a server that fails.
 

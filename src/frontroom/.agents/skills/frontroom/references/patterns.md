@@ -27,7 +27,8 @@ Q(name__icontains=word) | Q(pk__in=Place.objects.filter(kinds__name__icontains=w
 ```
 
 The page shows every record that's found. That's fine for a few hundred. With 10,000, "everything" was a page of 1.6 MB that
-took a second, and anybody can ask for it. Show the first hundred, and say on the page that there are more:
+took a second, and anybody can ask for it. The directory example shows pages of 25, with links between them: copy `PageField`,
+`get_page()` and the `<nav>` of its template. If nobody looks further, show the first hundred, and say that there are more:
 
 ```python
 def get_context(self, value, parent_context=None):

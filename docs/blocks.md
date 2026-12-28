@@ -112,6 +112,19 @@ not by the address or the search.
 Fields that a form adds in `__init__` work in the block itself, but we can't see them from another one. Declare
 them on the class if two searches share a page.
 
+## More records than fit on a page
+
+The template shows all that `get_records` gives it. That's fine for a few hundred, but anybody can ask for everything.
+[The directory](../examples/directory/website/blocks.py) shows 25 at a time, with Django's `Paginator`. To do the same:
+
+- Make the number a field of your `filter_class`. Then it's kept like a search: `?page=2`, or `?3f2a…-page=2` beside
+  another list. Leave it out of the form on the page, so that a new search begins at the first one.
+- Cut in `get_context`, not in `filter_records`: a search that isn't valid doesn't get there.
+- Order by something that no two records share, such as `order_by("name", "pk")`. Otherwise one can be on two pages, and
+  another on none.
+- Give the map and anything else in the page the same 25.
+- Links with `{% query page=2 %}` keep the search, the other lists and the rest of the address.
+
 ## Your own way to send something in
 
 This block enrols people through a function of the application that knows nothing about forms, and shows a
