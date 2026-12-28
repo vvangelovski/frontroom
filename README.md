@@ -22,6 +22,19 @@ frontroom demo restaurant
 It prints both addresses and what to do there. All of it is made up, in a temporary folder that's gone when you press
 Ctrl+C, and it leaves your databases alone. [More about the restaurant](examples/restaurant/README.md).
 
+## Where to begin
+
+| You have | Begin with | What it takes |
+| --- | --- | --- |
+| **A Wagtail site** | [One block](docs/existing-site.md) that shows your records and takes a form | Two apps, a mixin on one page model, and a rule in your styles. Templates, addresses and your function that saves stay. The step with Backroom can wait |
+| **A Wagtail or Django site whose staff need a better admin** | [Backroom at the address of Django's admin](docs/existing-site.md#only-backroom-for-your-staff) | One line in `urls.py`. Your `admin.py` and the permissions in it stay. You may not need Frontroom at all |
+| **Nothing yet** | [`frontroom new`](#start-a-site) with made-up data | A new folder. Later, [what to do before it goes public](docs/checks.md#with---deploy) and [a server](#on-a-server-of-your-own) |
+
+After each, `python manage.py check` [says what's missing](docs/checks.md). Taking it out again is [a job of its own](docs/existing-site.md#take-it-out-again):
+if editors have used the block, its content goes first. Deleting the code alone loses it.
+
+## Pictures
+
 | What visitors see | The page, in Wagtail | The records, in Backroom |
 | --- | --- | --- |
 | [![Holiday homes with a search for free nights](docs/images/rentals-website.webp)](docs/images/rentals-website.webp) | [![The same page in Wagtail's editor](docs/images/rentals-pages.webp)](docs/images/rentals-pages.webp) | [![The list of bookings, with a button to confirm a request](docs/images/rentals-data.webp)](docs/images/rentals-data.webp) |
@@ -76,6 +89,8 @@ types, without losing what they typed.
 | [Live parts](src/frontroom/static/frontroom/live.js) and [maps](src/frontroom/templates/frontroom/map.html) | [Parts of a page that update by themselves](docs/live.md), and places on a map with Leaflet |
 | [`seeding`](src/frontroom/seeding.py) | Helpers for commands that fill a site with made-up data and accounts |
 | [`testing`](src/frontroom/testing.py) | Checks for every site: who gets in where, every link and admin page, labels, and texts that may not leak |
+| [`middleware`](src/frontroom/middleware.py) | Off until you turn it on: [two addresses that say how the site is, and a number for each request in the log](docs/health.md) |
+| [Checks](docs/checks.md) | `manage.py check` finds what's missing or in the way, and `check --deploy` what isn't ready for the public |
 
 The settings are in [`conf.py`](src/frontroom/conf.py).
 

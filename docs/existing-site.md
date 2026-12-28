@@ -17,6 +17,8 @@ Is there no site yet? Then [`frontroom new`](../README.md#start-a-site) makes on
   itself. Otherwise pip upgrades it together with this.
 - `django.contrib.admin` is installed, `APP_DIRS` or its loader is on, and so is the context processor
   `django.template.context_processors.request`. `wagtail start` does all three.
+- What you have is right: `python manage.py check` has no errors. [Before you install it](checks.md#before-you-install-it)
+  shows how to look at the versions and at what pip would change.
 - A copy of the database, and a branch. Try it on your own computer first.
 
 ## Which addresses it takes
@@ -217,7 +219,26 @@ python manage.py migrate
 python manage.py check
 ```
 
+`check` finds the usual slips, such as the mixin after `Page`: [what it says and what to do](checks.md).
+
 On a server, also run `python manage.py collectstatic`.
+
+## Only Backroom, for your staff
+
+That's step 2 alone, and it needs [Django Backroom](https://django-backroom.readthedocs.io/) without Frontroom:
+
+```sh
+pip install django-backroom
+```
+
+`"backroom"` above `"django.contrib.admin"` in `INSTALLED_APPS`, the line in `urls.py` from step 2, then `migrate`.
+
+- **Who gets in** stays as it is: *staff status* opens Backroom, and the permission *Can access Wagtail admin* opens Wagtail.
+  They're separate, so give people one or both. A group for the data and another for the pages keeps them apart.
+- **What they see in it** comes from the permissions of each model, as in Django's admin. For people who may see only their own
+  records, Frontroom has [`OwnedAdmin`](owners.md).
+- **The menu** is `BACKROOM["SIDEBAR"]` in the settings, and links to Wagtail can be in it. With Frontroom installed too, Wagtail's
+  menu has a link back.
 
 ## See that it worked
 
