@@ -1,0 +1,40 @@
+# The web server in front. It gets the certificates for https by itself, and renews them.
+{
+	# Its own control page would be open to every program on the server.
+	admin off
+}
+
+{$DOMAIN} {
+	{$CERTIFICATE}
+	encode zstd gzip
+
+	# What people uploaded. Documents go through Wagtail, which checks who's asking.
+	handle_path /media/* {
+		@documents path /documents/*
+		respond @documents 404
+		root * /srv/media
+		header {
+			X-Content-Type-Options nosniff
+			# An uploaded page or drawing can't run scripts as if it were the site.
+			Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+			Cache-Control "public, max-age=86400"
+		}
+		file_server
+	}
+
+	handle {
+		request_body {
+			max_size 50MB
+		}
+		reverse_proxy 127.0.0.1:8000 {
+			# While a new release starts, visitors wait a moment instead of seeing an error.
+			lb_try_duration 20s
+		}
+	}
+}
+
+# Such as www.example.org: goes to the one real address.
+{$OTHER_DOMAINS} {
+	{$CERTIFICATE}
+	redir https://{$DOMAIN}{uri} permanent
+}

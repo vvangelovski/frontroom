@@ -108,12 +108,26 @@ you need:
 The code in its [walkthrough](src/frontroom/.agents/skills/frontroom/references/walkthrough.md) is run by our
 tests, so it's a tutorial for people too.
 
+## On a server of your own
+
+A second skill, [`frontroom-deploy`](src/frontroom/.agents/skills/frontroom-deploy/SKILL.md), puts a site on
+one server with Ubuntu, such as at Hetzner, with Docker or Podman: PostgreSQL, https, email, nightly backups
+that are tried every week, and the release before if a new one doesn't start. It shows what that costs a month,
+and is told to ask before anything that costs money.
+
+Without an agent, `python src/frontroom/.agents/skills/frontroom-deploy/scripts/add_deploy.py SITE` adds the
+files, and [their README](src/frontroom/.agents/skills/frontroom-deploy/assets/deploy/README.md) has the steps.
+
+> **Tried in virtual machines only**, not yet on a rented server. [What was tried and what
+> wasn't](src/frontroom/.agents/skills/frontroom-deploy/references/tried.md).
+
 ## What it doesn't do
 
 - No payments, no email and no accounts for visitors. Add what you need.
 - The website's templates are in English. Override them for another language.
 - Wagtail's admin has to be at `/cms/`, and Backroom at `/data/`.
-- A new site has settings for your own computer. Its README lists what to change before it goes public.
+- A new site has settings for your own computer. Its README lists what to change before it goes public,
+  and `frontroom-deploy` does much of it.
 
 It's tested on Django 5.2 and 6.1, with Wagtail 8.1 and Backroom 0.1.0b9.
 

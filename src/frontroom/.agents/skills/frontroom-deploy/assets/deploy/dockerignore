@@ -1,0 +1,9 @@
+# For Docker and Podman: what never goes into the image.
+.git
+.venv
+**/__pycache__
+db.sqlite3*
+media
+staticfiles
+checks
+*.env

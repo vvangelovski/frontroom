@@ -1,0 +1,363 @@
+#!/usr/bin/env bash
+# Runs the site on the server: "site help" lists what it can do. Works the same with Docker and
+# with Podman. Run it as the user "site", never as root.
+set -euo pipefail
+
+SITE_HOME=${SITE_HOME:-/srv/site}
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+export SITE_HOME
+
+say() { echo "== $*"; }
+fail() { echo "$*" >&2; exit 1; }
+[ "$(id -u)" != 0 ] || fail "Run this as the user site, not as root: sudo -iu site site ${*:-help}"
+# For systemctl and Podman, when this comes by way of ssh or sudo.
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+ENGINE=${SITE_ENGINE:-$(cat /etc/site-engine 2>/dev/null || echo docker)}
+case $ENGINE in
+  docker) COMPOSE=(docker compose) ;;
+  podman) COMPOSE=(podman-compose) ;;
+  *) fail "The engine is docker or podman, not $ENGINE." ;;
+esac
+
+settings=$SITE_HOME/secrets/web/site.env
+backups=$SITE_HOME/secrets/backup.env
+
+setting() { sed -n "s/^$1=//p" "$settings" | tail -1; }
+
+compose() {
+  # From the folder of the release that is running, unless a new one is being tried.
+  RELEASE=${RELEASE:-$(cat "$SITE_HOME/running" 2>/dev/null || echo none)}
+  DOMAIN=$(setting DOMAIN)
+  OTHER_DOMAINS=$(setting OTHER_DOMAINS)
+  OTHER_DOMAINS=${OTHER_DOMAINS:-http://unused.invalid}
+  CERTIFICATE=$(setting CERTIFICATE)
+  export RELEASE DOMAIN OTHER_DOMAINS CERTIFICATE
+  "${COMPOSE[@]}" -f "$here/compose.yaml" "$@"
+}
+
+manage() { compose run --rm -T web python manage.py "$@"; }
+
+# Quiet about things that aren't there yet.
+sql() { "$ENGINE" exec -e PGOPTIONS="-c client_min_messages=warning" site-db psql -U site -v ON_ERROR_STOP=1 -qAt "$@"; }
+
+wait_for() {
+  local what=$1 seconds=$2
+  shift 2
+  for _ in $(seq "$seconds"); do
+    if "$@" >/dev/null 2>&1; then return 0; fi
+    sleep 1
+  done
+  echo "$what didn't answer for $seconds seconds." >&2
+  return 1
+}
+# Over TCP: while a new database is being made, it only answers on its socket.
+db_answers() { "$ENGINE" exec site-db pg_isready -q -h 127.0.0.1 -U site -d site; }
+web_answers() { [ "$(curl -s -m 5 http://127.0.0.1:8000/healthz)" = ok ]; }
+
+start_db() {
+  compose up -d db
+  wait_for "The database" 120 db_answers
+}
+
+start_caddy() {
+  mkdir -p "$SITE_HOME/caddy"
+  local changed=no
+  if ! cmp -s "$here/Caddyfile" "$SITE_HOME/caddy/Caddyfile"; then
+    cp "$here/Caddyfile" "$SITE_HOME/caddy/Caddyfile"
+    changed=yes
+  fi
+  compose up -d --no-deps caddy
+  if [ $changed = yes ]; then "$ENGINE" restart site-caddy >/dev/null; fi
+}
+
+random() { head -c 256 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c "$1"; }
+
+cmd_init() { # DOMAIN ADMIN_EMAIL: writes the settings and secrets, once
+  [ $# = 2 ] || fail "site init DOMAIN ADMIN_EMAIL"
+  [ ! -e "$settings" ] || fail "There are settings already, in $settings."
+  # Containers read these as other users. Nobody else on the server gets through SITE_HOME.
+  chmod 700 "$SITE_HOME"
+  mkdir -p "$SITE_HOME"/secrets/{web,db} "$SITE_HOME"/{releases,dumps}
+  local password
+  password=$(random 40)
+  printf %s "$password" >"$SITE_HOME/secrets/db/password"
+  cat >"$settings" <<END
+# After a change: site up
+DOMAIN=$1
+# Others that lead there, with a comma and a space between: www.example.org, example.com
+OTHER_DOMAINS=
+# Empty for a real certificate. "tls internal" for a try before the domain leads here.
+CERTIFICATE=
+SECRET_KEY=$(random 64)
+DB_PASSWORD=$password
+HSTS_SECONDS=3600
+# Gets a mail for each error on the site.
+ADMIN_EMAIL=$2
+# From whoever sends your mail. Hetzner blocks the ports 25 and 465, so use 587.
+EMAIL_HOST=
+EMAIL_PORT=587
+EMAIL_USER=
+EMAIL_PASSWORD=
+EMAIL_FROM=
+END
+  (
+    umask 077
+    cat >"$backups" <<END
+# Where the backups go, for restic. For a Storage Box at Hetzner:
+#   sftp://u123456@u123456.your-storagebox.de:23/site
+# For S3, "s3:https://fsn1.your-objectstorage.com/BUCKET", and the two keys.
+RESTIC_REPOSITORY=
+# Without this password nobody can read the backups, you neither. Keep a copy somewhere else.
+RESTIC_PASSWORD=$(random 40)
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+# Asked after each good backup, such as an address from healthchecks.io, which mails you
+# when it stops hearing from here.
+PING_URL=
+END
+  )
+  chmod 644 "$settings" "$SITE_HOME/secrets/db/password"
+  say "Wrote $settings and $backups."
+  # For backups over ssh, such as to a Storage Box.
+  [ -e "$HOME/.ssh/id_ed25519" ] || ssh-keygen -q -t ed25519 -N "" -C "site@$1" -f "$HOME/.ssh/id_ed25519"
+  say "The key of this server, for the place that keeps the backups:"
+  cat "$HOME/.ssh/id_ed25519.pub"
+}
+
+dump() { # Keeps the last five on the server, against a release that goes wrong
+  local file
+  file=$SITE_HOME/dumps/$(date +%Y-%m-%d-%H%M%S)-$1.dump
+  "$ENGINE" exec site-db pg_dump -U site -Fc site >"$file.part"
+  mv "$file.part" "$file"
+  find "$SITE_HOME/dumps" -name '*.dump' | sort -r | tail -n +6 | xargs -r rm --
+  echo "$file"
+}
+
+cmd_release() { # NAME: builds and starts what's in releases/NAME
+  [ $# = 1 ] || fail "site release NAME"
+  [ -e "$settings" ] || fail "No settings yet. First: site init DOMAIN ADMIN_EMAIL"
+  local new=$1 old file
+  local folder=$SITE_HOME/releases/$new
+  [ -d "$folder" ] || fail "There's no $folder."
+  [ "$here" = "$(readlink -f "$folder")/deploy" ] || exec "$folder/deploy/site" release "$new"
+  exec 9>"$SITE_HOME/lock"
+  flock -n 9 || fail "Another release is on its way."
+  old=$(cat "$SITE_HOME/running" 2>/dev/null || true)
+
+  say "Building $new"
+  # shellcheck disable=SC2086 # Several options, on purpose.
+  "$ENGINE" build ${SITE_BUILD_OPTIONS---pull} -t "localhost/site:$new" -f "$here/Containerfile" "$folder"
+  export RELEASE=$new
+  start_db
+  manage check --deploy --fail-level ERROR
+  if [ -n "$old" ]; then
+    file=$(dump "before-$new")
+    say "The database before this release: $file"
+  fi
+  say "Changing the database"
+  manage migrate --noinput
+  manage createcachetable
+  say "Starting it"
+  if compose up -d --no-deps web && wait_for "The site" 90 web_answers; then
+    echo "$new" >"$SITE_HOME/running"
+    ln -sfn "$folder" "$SITE_HOME/current"
+  else
+    "$ENGINE" logs --tail 40 site-web >&2 || true
+    [ -n "$old" ] || fail "It doesn't start. The log is above."
+    say "Going back to $old"
+    RELEASE=$old "$SITE_HOME/releases/$old/deploy/site" up || true
+    fail "$new doesn't start, so $old runs again. The log is above. The database keeps the changes
+of $new. If $old can't live with them: site restore-dump $file"
+  fi
+  start_caddy
+  set_address
+  tidy
+  say "$new runs at https://$(setting DOMAIN)"
+}
+
+set_address() { # Wagtail makes its links from this one
+  sql -c "UPDATE wagtailcore_site SET hostname = '$(setting DOMAIN)', port = 443
+          WHERE is_default_site" 2>/dev/null || true
+}
+
+tidy() { # Keeps the last three releases
+  local name
+  find "$SITE_HOME/releases" -mindepth 1 -maxdepth 1 -printf '%T@ %f\n' | sort -rn |
+    tail -n +4 | cut -d' ' -f2 | while read -r name; do
+    [ "$name" != "$(cat "$SITE_HOME/running")" ] || continue
+    rm -rf "${SITE_HOME:?}/releases/$name"
+    "$ENGINE" rmi "localhost/site:$name" >/dev/null 2>&1 || true
+  done
+  # The newer ones save the next build from installing everything again.
+  "$ENGINE" image prune -f --filter until=336h >/dev/null
+}
+
+cmd_up() { # starts everything, and takes over changed settings
+  start_db
+  # Settings are read only when it starts.
+  compose up -d --no-deps web
+  "$ENGINE" restart site-web >/dev/null
+  start_caddy
+  set_address
+  wait_for "The site" 90 web_answers
+}
+
+cmd_down() { # stops everything. The data stays
+  compose down
+}
+
+cmd_refresh() { # builds the running release again, with the security fixes of its parts
+  local running
+  running=$(cat "$SITE_HOME/running")
+  "$ENGINE" pull docker.io/library/caddy:2
+  "$ENGINE" pull docker.io/library/postgres:18-alpine
+  cmd_release "$running"
+}
+
+cmd_status() { # what runs, and how old the last backup is
+  local running
+  running=$(cat "$SITE_HOME/running" 2>/dev/null || echo none)
+  echo "Release:  $running"
+  "$ENGINE" ps --filter name=site- --format '{{.Names}}  {{.Status}}'
+  if web_answers; then echo "Site:     answers"; else echo "Site:     DOESN'T ANSWER"; fi
+  echo "Backup:   $(cat "$SITE_HOME/last-backup" 2>/dev/null || echo NEVER)"
+  echo "Tried:    $(cat "$SITE_HOME/last-backup-check" 2>/dev/null || echo NEVER)"
+  df -h --output=pcent,avail "$SITE_HOME" | tail -1 | awk '{print "Disk:     " $1 " used, " $2 " free"}'
+  free -m | awk '/^Mem/{print "Memory:   " $3 " of " $2 " MB used"}'
+}
+
+cmd_logs() { # [web|db|caddy]: what they said, and say from now on
+  "$ENGINE" logs --tail 100 -f "site-${1:-web}"
+}
+
+cmd_manage() { # COMMAND...: python manage.py COMMAND, such as createsuperuser
+  local tty=(-i)
+  if [ -t 0 ]; then tty=(-it); fi
+  "$ENGINE" exec "${tty[@]}" site-web python manage.py "$@"
+}
+
+cmd_seed() { # COMMAND...: first content from the site's own seed commands, on an empty site
+  [ $# != 0 ] || fail "site seed COMMAND..., in the order of the README"
+  [ "$(sql -c 'SELECT count(*) FROM auth_user')" = 0 ] ||
+    fail "There are accounts already. This is only for a new site."
+  local command
+  for command in "$@"; do SEEDING=1 compose run --rm -T web python manage.py "$command"; done
+  # Everybody knows the password of these accounts.
+  sql -c "UPDATE auth_user SET is_active = false, is_staff = false, is_superuser = false, password = '!'"
+  set_address
+  say "The accounts of the examples are shut. Make your own: site manage createsuperuser"
+}
+
+cmd_test_email() { # ADDRESS: sends one mail
+  [ $# = 1 ] || fail "site test-email ADDRESS"
+  [ -n "$(setting EMAIL_HOST)" ] || fail "There's no EMAIL_HOST in $settings."
+  cmd_manage sendtestemail "$1"
+}
+
+repository() {
+  set -a
+  # shellcheck disable=SC1090
+  . "$backups"
+  set +a
+  [ -n "${RESTIC_REPOSITORY:-}" ] || fail "There's no RESTIC_REPOSITORY in $backups, so NOTHING is backed up."
+}
+
+cmd_backup() { # the database, the uploads and the settings, to somewhere else
+  repository
+  restic cat config >/dev/null 2>&1 || restic init
+  say "The database"
+  restic backup --quiet --tag site --stdin-filename site.dump --stdin-from-command -- \
+    "$ENGINE" exec site-db pg_dump -U site -Fc -Z 0 site
+  say "The uploads"
+  restic backup --quiet --tag site --stdin-filename media.tar --stdin-from-command -- \
+    "$ENGINE" exec site-web tar -c --sort=name -C /srv/media .
+  say "The settings"
+  restic backup --quiet --tag site "$SITE_HOME/secrets/web" "$SITE_HOME/secrets/db"
+  restic forget --quiet --tag site --group-by paths --keep-daily 7 --keep-weekly 5 --keep-monthly 6 --prune
+  date '+%Y-%m-%d %H:%M %Z' >"$SITE_HOME/last-backup"
+  if [ -n "${PING_URL:-}" ]; then curl -fsS -m 10 --retry 3 -o /dev/null "$PING_URL"; fi
+  say "Done"
+}
+
+cmd_check_backup() { # restores the last backup into a database beside the real one, and counts
+  repository
+  restic check --quiet --read-data-subset 5%
+  sql -c 'DROP DATABASE IF EXISTS trial' -c 'CREATE DATABASE trial'
+  restic dump --path /site.dump latest /site.dump |
+    "$ENGINE" exec -i site-db pg_restore -U site -d trial --no-owner --exit-on-error
+  local users pages files
+  users=$(sql -d trial -c 'SELECT count(*) FROM auth_user')
+  pages=$(sql -d trial -c 'SELECT count(*) FROM wagtailcore_page')
+  sql -c 'DROP DATABASE trial'
+  files=$(restic dump --path /media.tar latest /media.tar | tar -t | grep -vcE '/$|/[.]keep$' || true)
+  [ "$users" -gt 0 ] && [ "$pages" -gt 0 ] || fail "The backup is empty: $users accounts, $pages pages."
+  date '+%Y-%m-%d %H:%M %Z' >"$SITE_HOME/last-backup-check"
+  say "The last backup can be restored: $users accounts, $pages pages, $files uploaded files."
+}
+
+sure() {
+  echo "This replaces what the site has now with $1."
+  [ "${SITE_YES:-}" = 1 ] || { read -rp "Type yes to go on: " answer && [ "$answer" = yes ]; } || fail "Nothing changed."
+}
+
+put_back() { # reads a dump, puts it in the place of the database in one step
+  sql -c "DROP DATABASE IF EXISTS incoming" -c "CREATE DATABASE incoming"
+  "$ENGINE" exec -i site-db pg_restore -U site -d incoming --no-owner --exit-on-error
+  # Only now, so that the site goes on as it was if the dump is no good.
+  "$ENGINE" stop site-web >/dev/null 2>&1 || true
+  sql -d postgres -c "DROP DATABASE IF EXISTS replaced" \
+    -c "ALTER DATABASE site RENAME TO replaced" -c "ALTER DATABASE incoming RENAME TO site"
+  # The release may be newer than the dump.
+  manage migrate --noinput </dev/null
+}
+
+cmd_restore_dump() { # FILE: the database from a dump on this server
+  [ -s "${1:-}" ] || fail "site restore-dump FILE. There are: $(ls "$SITE_HOME/dumps")"
+  start_db
+  sure "$1"
+  put_back <"$1"
+  cmd_up
+  say "Restored. What was there before is in the database called replaced."
+}
+
+cmd_restore() { # [DATE]: database and uploads from the last backup, or the last one of a day (2027-01-31)
+  repository
+  local dump_id media_id
+  local pick='import json,sys
+day = sys.argv[1]
+found = [s for s in json.load(sys.stdin) if s["time"].startswith(day)]
+print(max(found, key=lambda s: s["time"])["id"] if found else "")'
+  dump_id=$(restic snapshots --json --tag site --path /site.dump | python3 -c "$pick" "${1:-}")
+  media_id=$(restic snapshots --json --tag site --path /media.tar | python3 -c "$pick" "${1:-}")
+  [ -n "$dump_id" ] && [ -n "$media_id" ] || fail "There's no backup ${1:+of $1}. See: site snapshots"
+  start_db
+  sure "the backup $(restic snapshots --json "$dump_id" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["time"][:16])')"
+  restic dump "$dump_id" /site.dump | put_back
+  # Files that are there now and not in the backup stay.
+  restic dump "$media_id" /media.tar | compose run --rm -T web tar -x -C /srv/media
+  cmd_up
+  say "Restored. The database from before is still there, called replaced."
+}
+
+cmd_snapshots() { # which backups there are
+  repository
+  restic snapshots --tag site
+}
+
+cmd_tasks() { # what has to happen every hour. A timer calls it
+  local command
+  for command in publish_scheduled clearsessions; do cmd_manage "$command" </dev/null; done
+}
+
+cmd_help() { # this list
+  sed -n 's/^cmd_\([a-z_]*\)() { # \(.*\)/\1|\2/p' "$here/site" | while IFS='|' read -r name text; do
+    printf '  site %-13s %s\n' "${name//_/-}" "$text"
+  done
+}
+
+name=${1:-help}
+[ $# = 0 ] || shift
+function=cmd_${name//-/_}
+declare -F "$function" >/dev/null || { cmd_help >&2; fail "There's no \"site $name\"."; }
+"$function" "$@"

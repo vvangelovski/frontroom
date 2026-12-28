@@ -1,0 +1,4 @@
+# What the server needs besides the site's own requirements.txt.
+gunicorn~=27.0
+psycopg[binary]~=3.3
+whitenoise~=6.12

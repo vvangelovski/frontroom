@@ -11,3 +11,5 @@ for coding agents and six example sites.
 - A `ValidationError` from a form's `save()` is shown in the form. It was a server error.
 - After sending a form, the searches on the page are kept.
 - A guide to `OwnedAdmin`, with what it doesn't limit.
+- A second skill, `frontroom-deploy`: a site on a server of its own, with Docker or Podman. Tried in
+  virtual machines, not yet on a rented server.

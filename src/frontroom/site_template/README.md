@@ -40,7 +40,10 @@ What every such site needs comes from the package
 
 ## Before it goes public
 
-The settings and the passwords are for your own computer. At least:
+For a server of your own, the skill `frontroom/.agents/skills/frontroom-deploy` in the installed package does
+the first five points below, and backups.
+
+The settings and the passwords here are for your own computer. At least:
 
 - `DEBUG=0`, a long random `SECRET_KEY`, `ALLOWED_HOSTS`, https with secure cookies, and no accounts
   from the seeds. `python manage.py check --deploy` finds more.

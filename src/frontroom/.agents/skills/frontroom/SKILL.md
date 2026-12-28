@@ -53,7 +53,7 @@ Paths are from this skill's folder. Do them in this order.
    Then look at the pictures in `checks/` yourself, phone ones too. The script finds what's broken, not
    what's ugly or wrong.
 8. **Hand over**: update the README (accounts, seeds, what's not in), and say which points of "Before it
-   goes public" are open.
+   goes public" are open. To put it on a server, go on with `../frontroom-deploy/SKILL.md`.
 
 ## In a site that exists
 

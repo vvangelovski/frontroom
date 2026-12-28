@@ -1,0 +1,28 @@
+# The image of the site, for Docker and Podman. "deploy/site release" builds it on the server.
+
+# The bigger one of the two has git, which requirements from GitHub need. Only what it installs
+# goes on.
+FROM docker.io/library/python:3.13-trixie AS packages
+# First only these, so that a change in the code doesn't install everything again.
+COPY requirements.txt /requirements/site.txt
+COPY deploy/requirements.txt /requirements/server.txt
+RUN python -m venv /srv/venv && /srv/venv/bin/pip install --no-cache-dir --disable-pip-version-check \
+  -r /requirements/site.txt -r /requirements/server.txt
+
+FROM docker.io/library/python:3.13-slim-trixie
+ENV PATH=/srv/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+  DJANGO_SETTINGS_MODULE=config.production
+COPY --from=packages /srv/venv /srv/venv
+WORKDIR /srv/app
+COPY . .
+RUN BUILDING=1 python manage.py collectstatic --noinput --verbosity 0 \
+  && python -m compileall -q . \
+  && mkdir /srv/media && touch /srv/media/.keep && chown -R 10001:10001 /srv/media
+# The .keep matters: Podman gives an empty volume to whichever container saw it last, and then
+# the site can't write to it.
+
+USER 10001:10001
+# More processes for more visitors at once: each takes about 100 MB.
+CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "4", \
+  "--timeout", "60", "--max-requests", "2000", "--max-requests-jitter", "200", \
+  "--worker-tmp-dir", "/dev/shm", "--no-control-socket"]

@@ -31,6 +31,8 @@ with tempfile.TemporaryDirectory() as place:
     for name in [
         ".agents/skills/frontroom/SKILL.md",
         ".agents/skills/frontroom/scripts/check_browser.py",
+        ".agents/skills/frontroom-deploy/SKILL.md",
+        ".agents/skills/frontroom-deploy/assets/deploy/site",
         "site_template/.gitignore",
         "static/frontroom/vendor/leaflet/leaflet.js",
     ]:
