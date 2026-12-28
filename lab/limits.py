@@ -9,15 +9,15 @@ Prints one line of JSON for each question. It takes about half a minute.
 
 import argparse
 import json
-import threading
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlencode
 
 from servers import ROOT, Postgres, Redis, Site
+from visitors import Visitor, together
 
 # Runs in the processes of the site, so that nothing else than the limit is measured.
-PROBE = "limit_probe.probe"
+PROBE = ["lab_middleware.visitor_address", "lab_middleware.limit_probe"]
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
     postgres, cache, site = Postgres(), None, None
     try:
         cache = Redis() if given.redis else None
-        site = Site(ROOT / "tests/courses_site", postgres, cache=cache, middleware=[PROBE]).start()
+        site = Site(ROOT / "tests/courses_site", postgres, cache=cache, middleware=PROBE).start()
         measure(site, postgres, cache, given.rounds)
     finally:
         for one in (site, cache, postgres):
@@ -36,28 +36,11 @@ def main():
                 one.close()
 
 
-def send(site, **query):
-    import http.client
-
-    connection = http.client.HTTPConnection("127.0.0.1", site.port, timeout=30)
-    path = "/limit-probe?" + "&".join(f"{name}={value}" for name, value in query.items())
-    connection.request("POST", path)
-    answer = connection.getresponse()
-    said = answer.read().decode()
-    connection.close()
-    return answer.status, said
-
-
-def together(count, work):
-    """All of them wait for the last one, and then begin."""
-    gate = threading.Barrier(count)
-
-    def one(number):
-        gate.wait()
-        return work(number)
-
-    with ThreadPoolExecutor(count) as pool:
-        return list(pool.map(one, range(count)))
+def send(site, who, **query):
+    person = Visitor(site, who)
+    answer = person.get("/limit-probe?" + urlencode(query))
+    person.close()
+    return answer.status, answer.text
 
 
 def say(question, **found):
@@ -77,7 +60,7 @@ def measure(site, postgres, cache, rounds):
 
     taken = []
     for number in range(rounds):
-        found = together(40, lambda _, n=number: send(site, who=f"crowd{n}", limit=20))
+        found = together(lambda _, n=number: send(site, who=f"crowd{n}", limit=20), range(40))
         taken.append(sum(said.startswith("taken") for _, said in found))
     say("40 at the same moment, limit 20", cache=kind, taken_in_each_round=taken)
 

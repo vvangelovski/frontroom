@@ -26,6 +26,17 @@ To search through a many-to-many field, use a subquery. A join shows records twi
 Q(name__icontains=word) | Q(pk__in=Place.objects.filter(kinds__name__icontains=word))
 ```
 
+The page shows every record that's found. That's fine for a few hundred. With 10,000, "everything" was a page of 1.6 MB that
+took a second, and anybody can ask for it. Show the first hundred, and say on the page that there are more:
+
+```python
+def get_context(self, value, parent_context=None):
+    context = super().get_context(value, parent_context)
+    # Not in filter_records: a search that isn't valid doesn't get there.
+    context["records"] = context["records"][:100]
+    return context
+```
+
 ## Two on a page, and layouts
 
 A data block works inside a `StructBlock`, `StreamBlock` or `ListBlock`, and more than once on a page. Around each,
