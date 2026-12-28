@@ -1,0 +1,3 @@
+
+INSTALLED_APPS = ["people", *INSTALLED_APPS]
+AUTH_USER_MODEL = "people.Person"

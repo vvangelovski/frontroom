@@ -153,7 +153,7 @@ last seat:
 +  {% for talk in records %}<li>{{ talk }}</li>{% empty %}<li>None at the moment.</li>{% endfor %}
 +</ul>
 +{% if is_sent %}<p role="status">See you there.</p>{% endif %}
-+{% include "frontroom/form.html" with button="Book" %}
++{% if form %}{% include "frontroom/form.html" with button="Book" %}{% endif %}
 ```
 
 **5. The page** can have the block, and takes its form:

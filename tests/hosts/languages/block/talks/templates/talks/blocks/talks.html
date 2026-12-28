@@ -1,0 +1,6 @@
+<h2>{{ value.heading }}</h2>
+<ul>
+  {% for talk in records %}<li>{{ talk }}</li>{% endfor %}
+</ul>
+{% if is_sent %}<p role="status">{{ value.thanks }}</p>{% endif %}
+{% if form %}{% include "frontroom/form.html" with button=value.button %}{% endif %}

@@ -119,7 +119,7 @@ ignore = "D018,H015,H020,H021,H043"
 # H021: the timetable places its sessions with inline variables.
 
 [tool.tox]
-env_list = ["lint", "django52", "django60", "django61", "cleaninstall"]
+env_list = ["lint", "django52", "django60", "django61", "cleaninstall", "starter"]
 
 [tool.tox.env_run_base]
 deps = ["Pillow", "psycopg[binary]", "whitenoise~=6.12", "segno>=1.6,<2", "stripe>=17.2,<18"]
@@ -137,6 +137,12 @@ deps = ["Django~=6.1.0", "Pillow", "psycopg[binary]", "whitenoise~=6.12", "segno
 skip_install = true
 deps = ["build"]
 commands = [["python", "tests/clean_install.py"]]
+
+# What "wagtail start" makes, in an environment of its own: the wheel goes in, and pip takes it out again.
+[tool.tox.env.starter]
+skip_install = true
+deps = ["build"]
+commands = [["python", "tests/starter.py", { replace = "posargs", extend = true }]]
 
 # Not in env_list, because it needs the programs of PostgreSQL.
 [tool.tox.env.postgres]

@@ -1,5 +1,6 @@
 """What ``wagtail start`` makes, in one file and without what doesn't matter here."""
 
+import os
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -61,6 +62,12 @@ TEMPLATES = [
 DATABASES = {
     "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"},
 }
+if "PGDATABASE" in os.environ:
+    INSTALLED_APPS += ["django.contrib.postgres"]
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ["PGDATABASE"],
+    }
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_TZ = True

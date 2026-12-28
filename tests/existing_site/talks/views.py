@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 
 from .forms import BookingForm
+from .models import Talk
 from .services import TalkFull, book
 
 
@@ -15,4 +16,6 @@ def book_talk(request):
         else:
             messages.success(request, "See you there.")
             return redirect("talks")
-    return render(request, "talks/book.html", {"form": form})
+    wanted = request.GET.get("q", "")
+    talks = Talk.objects.filter(is_public=True, title__icontains=wanted)
+    return render(request, "talks/book.html", {"form": form, "talks": talks, "wanted": wanted})

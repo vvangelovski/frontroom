@@ -1,0 +1,14 @@
+{% load static wagtailuserbar %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page.title }}{% endblock %} - Evening School</title>
+  <link rel="stylesheet" href="{% static 'css/school.css' %}">
+</head>
+<body>
+  {% wagtailuserbar %}
+  <header>Call {{ settings.contact.Contact.phone }} <a href="/">Evening School</a> <a href="{% url 'talks' %}">Book a talk</a></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

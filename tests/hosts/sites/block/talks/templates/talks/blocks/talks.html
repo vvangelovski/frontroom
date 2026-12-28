@@ -1,0 +1,7 @@
+<h2>{{ value.heading }}</h2>
+<form action="#block-{{ block_id }}">{% include "frontroom/fields.html" with form=filters %}<button>Search</button></form>
+<ul id="seats-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
+  {% for talk in records %}<li>{{ talk }}: {{ talk.left }} left</li>{% empty %}<li>None at the moment.</li>{% endfor %}
+</ul>
+{% if is_sent %}<p role="status">See you there.</p>{% endif %}
+{% if form %}{% include "frontroom/form.html" with button="Book" %}{% endif %}

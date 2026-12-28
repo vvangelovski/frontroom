@@ -3,5 +3,7 @@
 {% block content %}
 <h1>Book a talk</h1>
 {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form><label>Search <input name="q" value="{{ wanted }}"></label> <button>Search</button></form>
+<ul>{% for talk in talks %}<li>{{ talk }}</li>{% endfor %}</ul>
 <form method="post">{% csrf_token %}{{ form.as_p }}<button>Book</button></form>
 {% endblock %}

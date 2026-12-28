@@ -1,0 +1,5 @@
+
+LANGUAGES = WAGTAIL_CONTENT_LANGUAGES = [("en", "English"), ("de", "Deutsch")]
+LANGUAGE_CODE = "en"
+WAGTAIL_I18N_ENABLED = True
+MIDDLEWARE.insert(2, "django.middleware.locale.LocaleMiddleware")

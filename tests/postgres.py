@@ -28,6 +28,7 @@ SITES = {
     "restaurant": ("examples/restaurant", ["website.tests"]),
     "salon": ("examples/salon", ["website", "salon"]),
     "shop": ("examples/shop", ["website", "shop"]),
+    "hosts": ("tests", None),
 }
 
 
@@ -40,6 +41,14 @@ def main():
         print(f"Made for this run: PostgreSQL {postgres.sql('SHOW server_version')}", flush=True)
         for name in names:
             folder, tests = SITES[name]
+            if tests is None:  # Makes its own sites, with a database each.
+                print(f"\n{name}", flush=True)
+                own = {**SHELL, "PGHOST": "127.0.0.1", "PGPORT": str(postgres.port)}
+                own |= {"PGUSER": "lab", "PGDATABASE": "postgres"}
+                command = [sys.executable, "test_hosts.py"]
+                if subprocess.run(command, cwd=ROOT / folder, env=own).returncode:
+                    failed.append(name)
+                continue
             with tempfile.TemporaryDirectory() as place:
                 report = Path(place) / "report.json"
                 own = {
@@ -66,7 +75,9 @@ def main():
                         print(f"  skipped: {test}: {reason}", flush=True)
     finally:
         postgres.close()
-    print(f"\n{total} tests on PostgreSQL. {'Failed: ' + ', '.join(failed) if failed else 'OK'}")
+    print(
+        f"\n{total} tests on PostgreSQL, beside those of the hosts. {'Failed: ' + ', '.join(failed) if failed else 'OK'}"
+    )
     sys.exit(bool(failed))
 
 
