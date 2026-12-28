@@ -11,3 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 for site in ["tests/courses_site", "examples/restaurant"]:
     command = [sys.executable, "manage.py", "test", "website.test_browser"]
     subprocess.run(command, cwd=ROOT / site, check=True)
+
+command = [sys.executable, "-m", "unittest", "test_demo.BrowserTests"]
+subprocess.run(command, cwd=ROOT / "tests", check=True)

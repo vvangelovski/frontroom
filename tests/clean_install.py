@@ -1,6 +1,6 @@
 """
 The wheel in an empty environment, and a site made with it. Then the same with a wheel from the
-source distribution. Needs ``build`` and a network. Arguments go on to pip, such as "Django~=5.2.0".
+source distribution, and "frontroom demo" with both. Needs ``build`` and a network. Arguments go on to pip, such as "Django~=5.2.0".
 """
 
 import os
@@ -15,10 +15,18 @@ import urllib.error
 import urllib.request
 import venv
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from http.cookiejar import CookieJar
 from pathlib import Path
+from urllib.parse import urlencode, urljoin
+
+from demo import Demo
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/frontroom"
+RESTAURANT = ROOT / "examples/restaurant"
+# For people who work on it, and what a run in the checkout leaves.
+NOT_IN_THE_DEMO = {"README.md", "SPEC.md", "manage.py", "db.sqlite3", "media", "staticfiles"}
 # Nothing of the checkout may help.
 CLEAN = {name: value for name, value in os.environ.items() if not name.startswith("PYTHON")}
 CLUTTER = re.compile(
@@ -49,23 +57,30 @@ def look_inside(names):
         sys.exit("The license of Frontroom or of Leaflet is missing.")
 
 
+def compare(source, target, leave_out=()):
+    """What isn't Python has to be in the wheel too: templates, styles, both skills and their files."""
+    for path in source.rglob("*"):
+        name = path.relative_to(source)
+        if not path.is_file() or "__pycache__" in name.parts or name.parts[0] in leave_out:
+            continue
+        if not (target / name).is_file() or (target / name).read_bytes() != path.read_bytes():
+            sys.exit(f"The wheel has no {name}, or another one")
+
+
 def install(wheel, place):
     venv.create(place / "env", with_pip=True)
+    begun = time.monotonic()
     programs = place / "env" / ("Scripts" if os.name == "nt" else "bin")
     run(programs / "pip", "install", "--quiet", wheel, *sys.argv[1:], folder=place)
+    print(f"Installed in {time.monotonic() - begun:.0f} s.")
     package = run(
         programs / "python", "-c", "import frontroom; print(frontroom.__path__[0])", folder=place
     )
     package = Path(package.strip())
     if not package.is_relative_to(place.resolve()):
         sys.exit(f"That's another one: {package}")
-    # What isn't Python has to be in the wheel too: templates, styles, both skills and their files.
-    for path in SOURCE.rglob("*"):
-        name = path.relative_to(SOURCE)
-        if not path.is_file() or "__pycache__" in name.parts:
-            continue
-        if not (package / name).is_file() or (package / name).read_bytes() != path.read_bytes():
-            sys.exit(f"The wheel has no {name}, or another one")
+    compare(SOURCE, package)
+    compare(RESTAURANT, package / "demos/restaurant", NOT_IN_THE_DEMO)
     version = run(programs / "frontroom", "--version", folder=place).strip()
     if f"-{version}-" not in wheel.name:
         sys.exit(f"{wheel.name} says that it's {version}")
@@ -83,9 +98,7 @@ def make_site(programs, place):
 
 def start(python, site):
     """The way the README says, and a look at the first page and both admins."""
-    with socket.socket() as free:
-        free.bind(("127.0.0.1", 0))
-        port = free.getsockname()[1]
+    port = free_port()
     server = subprocess.Popen(
         [python, "manage.py", "runserver", "--noreload", str(port)],
         cwd=site,
@@ -109,6 +122,62 @@ def start(python, site):
     finally:
         server.terminate()
         server.wait()
+
+
+def free_port():
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        return free.getsockname()[1]
+
+
+def try_demo(programs, place):
+    """First without what it needs besides Frontroom, then with the command that it prints."""
+    command = [programs / "frontroom", "demo", "restaurant", "--port", str(free_port())]
+    said = run(*command, folder=place, code=1)
+    needed = re.search(r'^ +"(.+)" -m pip install "(.+)"$', said, re.M)
+    if not needed or Path(needed[1]).parent != programs:
+        sys.exit(f"It doesn't say what's missing: {said}")
+    run(needed[1], "-m", "pip", "install", "--quiet", needed[2], folder=place)
+
+    begun = time.monotonic()
+    demo = Demo(*command, folder=place, env=CLEAN)
+    try:
+        demo.wait_until_open()
+        print(f"The demo opened in {time.monotonic() - begun:.0f} s.")
+        look_at_demo(demo)
+    finally:
+        code = demo.stop()
+    if code or Path(demo.folder).exists():
+        sys.exit(f"The demo left something behind, or ended with {code}:\n{demo.said}")
+
+
+def look_at_demo(demo):
+    """Both windows, with what's from the seeds, and every file that they load."""
+    browser = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(CookieJar())
+    )
+
+    def get(address, data=None):
+        with browser.open(address, data, timeout=30) as answer:
+            return answer.read().decode("utf-8", errors="replace")
+
+    guest, login = get(demo.guest), get(demo.kitchen)
+    token = re.search(r'name="csrfmiddlewaretoken" value="(\w+)"', login)[1]
+    form = {"username": "mill-manager", "password": "example", "csrfmiddlewaretoken": token}
+    form["next"] = demo.kitchen.removeprefix(demo.address)
+    kitchen = get(f"{demo.address}/cms/login/", urlencode(form).encode())
+    for page, text in [(guest, "Shopska"), (kitchen, "What we’re out of"), (kitchen, "Ten kebapi")]:
+        if text not in page:
+            sys.exit(f"A page of the demo has no {text!r}:\n{page}")
+    files = set(re.findall(r'(?:href|src)="(/static/[^"]+)"', guest + kitchen))
+    if len(files) < 5:
+        sys.exit(f"The pages load only {files}")
+    for file in files:
+        text = get(demo.address + file)
+        if file.endswith(".css"):
+            for inside in re.findall(r"url\(['\"]?([^'\")]+)", text):
+                if not inside.startswith("data:"):
+                    get(urljoin(demo.address + file, inside))
 
 
 def add_deploy(python, package, site):
@@ -158,12 +227,20 @@ with tempfile.TemporaryDirectory() as place:
         }:
             sys.exit("The wheel from the source distribution is another one.")
 
-    programs, package = install(first, place / "a")
-    site = make_site(programs, place / "a")
-    start(programs / "python", site)
-    add_deploy(programs / "python", package, site)
-    print(f"{first.name} works by itself.")
+    def try_first():
+        programs, package = install(first, place / "a")
+        try_demo(programs, place / "a")
+        site = make_site(programs, place / "a")
+        start(programs / "python", site)
+        add_deploy(programs / "python", package, site)
+        print(f"{first.name} works by itself.")
 
-    programs, _ = install(second, place / "b")
-    make_site(programs, place / "b")
-    print(f"So does the one from {sdist.name}.")
+    def try_second():
+        programs, _ = install(second, place / "b")
+        try_demo(programs, place / "b")
+        make_site(programs, place / "b")
+        print(f"So does the one from {sdist.name}.")
+
+    with ThreadPoolExecutor() as both:
+        for part in [both.submit(try_first), both.submit(try_second)]:
+            part.result()

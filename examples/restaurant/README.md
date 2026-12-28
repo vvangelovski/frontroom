@@ -5,26 +5,45 @@ or order for pickup. There are two restaurants, until you ask for more. Wagtail 
 Django Backroom has the data, at `/data/`. Staff have screens of their own, at `/service/`. All three use one
 login. What the site has to do is in [SPEC.md](SPEC.md).
 
-## Run it
+## See it
 
-It needs git, Python 3.12 or later, and a browser. On Debian and Ubuntu, `venv` is a package of its own, such as
-`python3.12-venv`. No Node, no Docker and no database server.
+It needs Python 3.12 or later and a browser. No git clone, no Node, no Docker and no database server. In
+[an environment of its own](https://docs.python.org/3/library/venv.html):
+
+```sh
+pip install "frontroom[demo] @ git+https://github.com/vvangelovski/frontroom"
+frontroom demo restaurant
+```
+
+After about half a minute it prints two addresses, one for the kitchen and one for a guest, and what to do in each. Open
+the guest's in a private window. Ctrl+C stops it and deletes what it made.
+
+Everything it writes is in a new temporary folder. Settings of another project in your shell, such as `PGDATABASE` or
+`DJANGO_SETTINGS_MODULE`, don't reach it, and only this computer can open it. `--port 8010` takes another port, and `--open`
+opens the kitchen in your browser.
+
+[Try it with two windows](#try-it-with-two-windows) goes through the same in more detail.
+
+## Work on it
+
+> **Is `PGDATABASE` set in your shell? `unset` it before any of these commands.** They would use that database. The seeds are
+> for an empty one, and `seed_website` replaces the pages that are there. `echo $PGDATABASE` shows it. `frontroom demo` above
+> doesn't have this problem.
+
+This needs git too. On Debian and Ubuntu, `venv` is a package of its own, such as `python3.12-venv`.
 
 ```sh
 git clone https://github.com/vvangelovski/frontroom
 cd frontroom
 python3 -m venv .venv
 . .venv/bin/activate             # on Windows: py -m venv .venv, then .venv\Scripts\activate
-pip install -e . Pillow segno    # segno draws the QR codes
+pip install -e ".[demo]"         # with segno, which draws the QR codes
 cd examples/restaurant
 python manage.py migrate
 python manage.py seed_dining
 python manage.py seed_website
 python manage.py runserver
 ```
-
-If `PGDATABASE` is set in your shell, `unset` it first: the site would use that database. The seeds are for an
-empty one, and `seed_website` replaces the pages that are there.
 
 The website is at <http://localhost:8000/>. Is that port taken? Add another one, as in `runserver 8010`, and use it in
 the addresses below. The password is `example` for everyone:

@@ -9,8 +9,18 @@ forms for visitors, one login, and an admin for the data that looks like the one
 > **This is early.** Names and settings will change, it isn't on PyPI yet, and we know of no site that
 > runs on it in public. Try it, and pin the commit you try.
 
-**[Try the restaurant](examples/restaurant/README.md#run-it)** on your own computer, in two windows: a guest orders in
-one, and the kitchen gets it in the other. It takes Python, and a few minutes.
+## See it in five minutes
+
+A restaurant on your own computer, in two browser windows: a guest orders in one, and the kitchen gets it in the other.
+It takes Python 3.12 or later, and nothing else:
+
+```sh
+pip install "frontroom[demo] @ git+https://github.com/vvangelovski/frontroom"
+frontroom demo restaurant
+```
+
+It prints both addresses and what to do there. All of it is made up, in a temporary folder that's gone when you press
+Ctrl+C, and it leaves your databases alone. [More about the restaurant](examples/restaurant/README.md).
 
 | What visitors see | The page, in Wagtail | The records, in Backroom |
 | --- | --- | --- |

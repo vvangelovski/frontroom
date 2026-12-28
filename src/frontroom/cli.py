@@ -1,6 +1,7 @@
 """
-Start a site::
+Look at an example, or start a site::
 
+    frontroom demo restaurant
     frontroom new ~/sites/mends --name "Town Mends" --data places --data-label "Places"
 
 With --copy-app, the data app is a copy of one that exists, admin.py included.
@@ -13,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__
+from . import __version__, demos
 
 TEMPLATE = Path(__file__).resolve().parent / "site_template"
 # What the template has names in. Anything else is copied as it is.
@@ -27,7 +28,7 @@ def main(args=None):
         prog="frontroom", description="Websites with Wagtail and Django Backroom."
     )
     parser.add_argument("--version", action="version", version=__version__)
-    commands = parser.add_subparsers(required=True, metavar="COMMAND")
+    commands = parser.add_subparsers(required=True, metavar="COMMAND", dest="command")
     new = commands.add_parser("new", help="start a site in a new folder")
     new.add_argument("folder", type=Path, help="a folder that's new or empty")
     new.add_argument("--name", required=True, help="what the site is called")
@@ -35,8 +36,31 @@ def main(args=None):
     new.add_argument("--data-label", default="Data", help="the link in Wagtail's menu")
     new.add_argument("--time-zone", default="UTC", help="such as Europe/Lisbon")
     new.add_argument("--copy-app", type=Path, help="an app to copy, instead of a new one")
+    new.set_defaults(run=start_site)
+    demo = commands.add_parser(
+        "demo",
+        help="try an example on this computer",
+        description="Runs an example until you press Ctrl+C. It's made in a new folder and deleted "
+        "with it, whatever database is set in your shell.",
+    )
+    demo.add_argument("name", choices=list(demos.NEEDS), help="which one")
+    demo.add_argument("--port", type=int, help="instead of the first free one from 8000 on")
+    demo.add_argument("--open", action="store_true", help="also open its first page in a browser")
+    demo.set_defaults(run=show_demo)
     given = parser.parse_args(args)
+    given.run(given, commands.choices[given.command])
 
+
+def show_demo(given, demo):
+    if given.port is not None and not 1 <= given.port <= 65535:
+        demo.error("--port goes from 1 to 65535")
+    try:
+        demos.run(given.name, given.port, given.open)
+    except demos.Trouble as trouble:
+        sys.exit(str(trouble))
+
+
+def start_site(given, new):
     if not re.fullmatch(r"[a-z][a-z0-9_]*", given.data):
         new.error("--data has to be a Python name in lower case")
     if given.data in TAKEN | sys.stdlib_module_names or keyword.iskeyword(given.data):

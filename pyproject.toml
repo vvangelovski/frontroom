@@ -8,7 +8,13 @@ dynamic = ["version", "readme"]
 description = "Data-driven websites with Wagtail for the pages and Django Backroom for the data"
 requires-python = ">=3.12"
 license = "MIT"
-license-files = ["LICENSE", "src/frontroom/static/frontroom/vendor/leaflet/LICENSE"]
+license-files = [
+  "LICENSE",
+  "src/frontroom/static/frontroom/vendor/leaflet/LICENSE",
+  # Of the restaurant, which "frontroom demo" runs.
+  "examples/restaurant/live/static/live/vendor/*.LICENSE",
+  "examples/restaurant/website/static/website/fonts/*.OFL.txt",
+]
 authors = [{ name = "Vasil Vangelovski" }]
 dependencies = [
   "Django>=5.2",
@@ -27,6 +33,10 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
 ]
+
+# For "frontroom demo". The restaurant draws QR codes.
+[project.optional-dependencies]
+demo = ["segno>=1.6,<2"]
 
 [project.scripts]
 frontroom = "frontroom.cli:main"
@@ -56,10 +66,19 @@ replacement = '](https://github.com/vvangelovski/frontroom/blob/v$HFPR_VERSION/\
 [tool.hatch.build.targets.wheel]
 packages = ["src/frontroom"]
 
-# Without the slash, each README.md of the examples comes along. The tests need those examples, so
-# they're only in the repository.
+# "frontroom demo" runs the example itself. These are named one by one, because hatchling takes all of a
+# folder named here, also a database or uploads. tests/clean_install.py looks for what's missing.
+[tool.hatch.build.targets.wheel.force-include]
+"examples/restaurant/demo.py" = "frontroom/demos/restaurant/demo.py"
+"examples/restaurant/config" = "frontroom/demos/restaurant/config"
+"examples/restaurant/dining" = "frontroom/demos/restaurant/dining"
+"examples/restaurant/live" = "frontroom/demos/restaurant/live"
+"examples/restaurant/website" = "frontroom/demos/restaurant/website"
+
+# Without the slash, each README.md of the examples comes along. The tests need all examples, so they're
+# only in the repository. The restaurant is here for the wheel.
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/README.md", "/CHANGELOG.md", "/LICENSE"]
+include = ["/src", "/examples/restaurant", "/README.md", "/CHANGELOG.md", "/LICENSE"]
 
 [tool.ruff]
 target-version = "py312"
