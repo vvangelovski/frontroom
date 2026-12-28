@@ -19,6 +19,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import Client, override_settings
 from django.urls import NoReverseMatch, reverse
+from wagtail.models import Page as WagtailPage
 
 from .seeding import PASSWORD
 
@@ -171,6 +172,21 @@ class GeneralChecks(SiteChecks):
                         rest = f"?{parts.query}" if parts.query else ""
                         waiting.append(f"{parts.path}{rest}")
         self.assertGreater(len(seen), 1)
+
+    def test_the_pages_in_wagtail(self):
+        """The list of all pages, and for each page its own list and its form, for each role."""
+        root = WagtailPage.get_first_root_node()
+        for name, admins in self.roles.items():
+            if "/cms/" not in admins:
+                continue
+            self.log_in(name)
+            addresses = ["/cms/", reverse("wagtailadmin_explore_root")]
+            for page in root.get_descendants():
+                addresses.append(reverse("wagtailadmin_explore", args=[page.pk]))
+                addresses.append(reverse("wagtailadmin_pages:edit", args=[page.pk]))
+            for address in addresses:
+                with self.subTest(name=name, address=address):
+                    self.assertEqual(self.client.get(address, follow=True).status_code, 200)
 
     def test_the_data_pages(self):
         """Each list and form opens for each role, or is refused. Nothing breaks."""

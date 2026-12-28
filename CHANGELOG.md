@@ -2,13 +2,13 @@
 
 ## Unreleased
 
-Documentation only. The code is that of 0.1.0b1.
-
 - [A page that leads to every guide](docs/README.md), and new ones: [a tutorial](docs/tutorial.md), [how it works](docs/how-it-works.md),
   [the examples](docs/examples.md) and [deployment](docs/deployment.md). The settings are listed in [the public API](docs/compatibility.md#settings).
 - The skill's walkthrough is a copy of the tutorial now.
-- Known in 0.1.0b1: in a site made with `frontroom new`, and in the examples, the list of all pages in Wagtail breaks for `admin`. Add `"wagtail.sites"` to
-  `INSTALLED_APPS`, as [the tutorial](docs/tutorial.md#3-give-staff-their-admin) does.
+- In a site made with `frontroom new`, and in the examples, the list of all pages in Wagtail was a server error for `admin`, and the menu had no
+  *Settings, Sites*. **A site made with 0.1.0b1** needs one line: add `"wagtail.sites"` above `"wagtail.users"` in `INSTALLED_APPS`. There's nothing to
+  migrate.
+- `frontroom.testing.GeneralChecks` opens the list and the form of each page in Wagtail, for each role. In a site without that line, the new check fails.
 
 ## 0.1.0b1
 
