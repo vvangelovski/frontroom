@@ -69,7 +69,10 @@ SECURE_HSTS_SECONDS = int(ENV.get("HSTS_SECONDS") or 3600)
 SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W008", "security.W021"]
 
 MIDDLEWARE = [
-    "config.server.health",
+    # /readyz and /livez, for any host name and before everything else.
+    "frontroom.middleware.health",
+    # A number for each request, in every line of the log and in the answer.
+    "frontroom.middleware.request_id",
     "config.server.visitor_address",
     MIDDLEWARE[0],
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -108,8 +111,16 @@ if address := ENV.get("ADMIN_EMAIL"):
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {"request_id": {"()": "frontroom.middleware.RequestId"}},
+    "formatters": {
+        "line": {"format": "{levelname} [{request_id}] {name}: {message}", "style": "{"},
+    },
     "handlers": {
-        "console": {"class": "logging.StreamHandler"},
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["request_id"],
+            "formatter": "line",
+        },
         "mail": {"class": "django.utils.log.AdminEmailHandler", "level": "ERROR"},
     },
     "root": {"handlers": ["console"], "level": "WARNING"},

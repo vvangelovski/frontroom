@@ -1,24 +1,6 @@
 """What only the server needs. See production.py."""
 
-from django.db import connection
-from django.http import HttpResponse
 from whitenoise.storage import CompressedManifestStaticFilesStorage
-
-
-def health(get_response):
-    """Answers /healthz, for any host name: "ok" if the database answers too."""
-
-    def middleware(request):
-        if request.path != "/healthz":
-            return get_response(request)
-        try:
-            with connection.cursor() as cursor:
-                cursor.execute("SELECT 1")
-        except Exception:
-            return HttpResponse("no database", status=503, content_type="text/plain")
-        return HttpResponse("ok", content_type="text/plain")
-
-    return middleware
 
 
 def visitor_address(get_response):

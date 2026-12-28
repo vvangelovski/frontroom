@@ -8,6 +8,8 @@ The settings, all optional::
         "MARK": "website/mark.svg",        # In Wagtail's sidebar, on a dark colour.
         "TILES": "https://…/{z}/{x}/{y}.png",
         "TILES_CREDIT": "© …",             # HTML, on the map.
+        "READY_NEEDS": ["database", "cache"],  # What /readyz asks, with frontroom.middleware.health.
+        "READY_SECONDS": 2,                # How long it waits for each.
     }
 """
 
@@ -20,6 +22,9 @@ DEFAULTS = {
     "MARK": "",
     "TILES": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     "TILES_CREDIT": '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    # Wagtail keeps the addresses of its pages in the cache, so no page works without it.
+    "READY_NEEDS": ["database", "cache"],
+    "READY_SECONDS": 2,
 }
 
 

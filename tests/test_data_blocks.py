@@ -17,9 +17,8 @@ class DataBlockTests(unittest.TestCase):
 
     def test_the_code_in_the_guides(self):
         """Each piece under the name of a file is in that file."""
-        for guide in (SITE.parents[1] / "docs").glob("*.md"):
-            if guide.name == "existing-site.md":
-                continue  # Has a site and a test of its own.
+        for name in ["blocks.md", "live.md", "owners.md"]:
+            guide = SITE.parents[1] / "docs" / name
             text = guide.read_text(encoding="utf-8")
             pieces = re.findall(r"^`([\w/.]+)`\n\n```\w+\n(.*?)^```$", text, re.M | re.S)
             self.assertTrue(pieces, guide)

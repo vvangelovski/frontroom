@@ -211,7 +211,7 @@ class Site:
                 "--threads",
                 str(self.threads),
                 "--no-control-socket",
-            ],  # fmt: skip
+            ],
             cwd=self.folder,
             env=self.environment(False),
             stdout=self.log,
