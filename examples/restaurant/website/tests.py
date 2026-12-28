@@ -7,10 +7,10 @@ from io import StringIO
 from threading import Barrier, Thread
 from unittest.mock import patch
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AnonymousUser, User
 from django.core.management import call_command
 from django.db import connection
-from django.test import Client, TestCase, TransactionTestCase, skipUnlessDBFeature
+from django.test import Client, RequestFactory, TestCase, TransactionTestCase, skipUnlessDBFeature
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -18,6 +18,8 @@ from django.utils import timezone
 from dining import service
 from dining.models import BasketLine, Branch, Call, Dish, MenuItem, Order, Sitting, Table
 from frontroom.testing import HOST, GeneralChecks, SiteChecks
+
+from .models import ContentPage
 
 SEEDS = ["seed_dining", "seed_website"]
 
@@ -248,6 +250,40 @@ class PickupTests(DiningChecks, TestCase):
             self.do(step, order, self.station)
         order.refresh_from_db()
         self.assertEqual(order.status, "done")
+
+    def test_a_guests_own_orders(self):
+        """The block in a page that editors write, beside the page of each order."""
+        self.pick_up()
+        first = self.newest()
+        self.add(self.table, "Coffee")
+        self.send(self.table)
+        second = self.newest()
+        self.assertNotEqual(first, second)
+        page = self.client.get("/how-it-works/")
+        for order in [first, second]:
+            self.assertContains(page, order.get_absolute_url())
+        self.assertContains(page, "In line at the kitchen", 2)
+        for secret in ["Gita", "070 123", first.owner]:
+            self.assertNotContains(page, secret)
+        self.assertIn("no-store", page["Cache-Control"])
+        # Somebody else at the same table has a list of their own, as before with the baskets.
+        stranger = Client(HTTP_HOST=HOST)
+        stranger.get(first.get_absolute_url())
+        self.assertNotContains(stranger.get("/how-it-works/"), first.get_absolute_url())
+        # Orders without a mark, such as those of the seeds, are nobody's.
+        Order.objects.filter(pk=first.pk).update(owner="")
+        self.assertNotContains(stranger.get("/how-it-works/"), first.get_absolute_url())
+        Order.objects.filter(pk=second.pk).update(created=timezone.now() - timedelta(days=2))
+        self.assertContains(self.client.get("/how-it-works/"), "Nothing in the last day")
+
+    def test_the_preview_has_no_orders(self):
+        self.pick_up()
+        page = ContentPage.objects.get(slug="how-it-works")
+        request = RequestFactory().get("/how-it-works/", headers={"host": HOST})
+        request.user, request.session = AnonymousUser(), self.client.session
+        shown = page.make_preview_request(request, page.default_preview_mode).render().content
+        self.assertIn(b"An example. Each guest sees their own.", shown)
+        self.assertNotIn(self.newest().code.encode(), shown)
 
     def test_a_chosen_time(self):
         # At noon, because there aren't four left late in the evening.

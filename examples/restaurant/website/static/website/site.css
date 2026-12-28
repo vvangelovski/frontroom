@@ -101,6 +101,11 @@ summary { min-height: 1.75rem; cursor: pointer; }
 .progress .pepper { width: min(100%, 34rem); margin: 1.5rem 0; }
 .progress .lines { margin-top: 2rem; }
 .lines h2 { font-size: 1.65rem; }
+.own-order { max-width: 34rem; padding-block: 1.25rem; }
+.own-order h3 { margin-top: 0.75rem; font-size: 1.7rem; }
+.own-order > p { margin: 0; }
+.own-order .lines li { padding-block: 0.6rem; }
+.own-order .lines h2 { font-size: 1.3rem; }
 
 /* Before sending */
 .review { max-width: 40rem; margin-top: 1.5rem; }

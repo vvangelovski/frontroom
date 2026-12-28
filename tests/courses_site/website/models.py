@@ -5,8 +5,16 @@ from wagtail.fields import StreamField
 from wagtail.models import Page
 
 from frontroom.datablocks import DataPageMixin
+from frontroom.private import PrivatePageMixin
 
-from .blocks import CoursesBlock, PairBlock, ReceiptCoursesBlock, SeatsBlock, TwoColumnsBlock
+from .blocks import (
+    CoursesBlock,
+    OwnPlacesBlock,
+    PairBlock,
+    ReceiptCoursesBlock,
+    SeatsBlock,
+    TwoColumnsBlock,
+)
 
 BLOCKS = [
     ("text", blocks.RichTextBlock()),
@@ -50,3 +58,17 @@ class SchoolPage(DataPageMixin, Page):
 
     content_panels = [*Page.content_panels, FieldPanel("body")]
     template = "website/school_page.html"
+
+
+class OwnPage(PrivatePageMixin, Page):
+    body = StreamField(
+        [
+            ("text", blocks.RichTextBlock()),
+            ("own_places", OwnPlacesBlock()),
+            ("list", blocks.ListBlock(OwnPlacesBlock())),
+        ],
+        blank=True,
+    )
+
+    content_panels = [*Page.content_panels, FieldPanel("body")]
+    template = "frontroom/page.html"

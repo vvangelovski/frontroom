@@ -1,0 +1,9 @@
+<h2>{{ value.heading }}</h2>
+{% if is_sample %}<p>An example. Each visitor sees their own.</p>{% endif %}
+<ul id="places-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
+  {% for place in records %}
+  <li>{{ place.course }}, for {{ place.name }}</li>
+  {% empty %}
+  <li>Nothing yet, or you’re not signed in.</li>
+  {% endfor %}
+</ul>

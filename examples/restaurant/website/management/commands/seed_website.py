@@ -44,7 +44,8 @@ class Command(BaseCommand):
                         "<h2>Paying</h2><p>At the counter, when you leave or when you collect.</p>"
                         "<h2>Allergies</h2><p>The menu says what each dish contains. Our kitchens are "
                         "small, so please tell us too.</p>",
-                    )
+                    ),
+                    ("orders", {"heading": "What you ordered"}),
                 ],
             ),
         )

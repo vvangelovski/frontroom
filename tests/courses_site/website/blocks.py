@@ -1,8 +1,9 @@
 from django.db.models import Count, F, IntegerField
 from wagtail import blocks
 
-from courses.models import Course
+from courses.models import Course, Enrolment
 from frontroom.datablocks import DataBlock
+from frontroom.private import PrivateDataBlock
 
 from .forms import CourseFilter, EnrolmentForm, ReceiptForm
 
@@ -42,6 +43,28 @@ class SeatsBlock(CoursesBlock):
 
     class Meta:
         template = "website/blocks/seats.html"
+        live = 20
+
+
+def shown(enrolment):
+    """All that somebody sees of their own place. What isn't named here can't get on the page."""
+    return {"course": enrolment.course.name, "name": enrolment.name}
+
+
+class OwnPlacesBlock(PrivateDataBlock):
+    heading = blocks.CharBlock(default="Your courses")
+
+    def get_own(self, value, request):
+        if not request.user.is_authenticated:
+            return None
+        mine = Enrolment.objects.filter(account=request.user).select_related("course")
+        return [shown(enrolment) for enrolment in mine.order_by("pk")]
+
+    def get_sample(self, value):
+        return [{"course": "Pottery", "name": "A visitor"}]
+
+    class Meta:
+        template = "website/blocks/own_places.html"
         live = 20
 
 

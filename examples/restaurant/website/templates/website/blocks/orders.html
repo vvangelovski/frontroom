@@ -1,0 +1,14 @@
+<h2>{{ value.heading }}</h2>
+{% if is_sample %}<p class="help">An example. Each guest sees their own.</p>{% endif %}
+<div id="orders-{{ block_id }}" class="sent"{% if live %} data-live="{{ live }}"{% endif %}>
+  {% for order in records %}
+  <article class="own-order">
+    {% include "website/pepper.html" with status=order.status id=order.number %}
+    <h3><a href="{{ order.url }}">Order {{ order.number }}</a>: {{ order.guest_status }}</h3>
+    <p class="quiet">{{ order.branch }}{% if order.pickup_at %}, around {{ order.pickup_at|time:"H:i" }}{% endif %}</p>
+    {% include "website/_lines.html" %}
+  </article>
+  {% empty %}
+  <p>{{ value.nothing|linebreaksbr }}</p>
+  {% endfor %}
+</div>

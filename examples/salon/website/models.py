@@ -7,6 +7,7 @@ from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageBlock
 from wagtail.models import Page, Site
 
+from frontroom.private import PrivatePageMixin
 from salon import access
 
 from .blocks import (
@@ -16,7 +17,6 @@ from .blocks import (
     ServicesBlock,
     StylistsBlock,
 )
-from .private import PrivatePageMixin
 
 
 class ContentPage(PrivatePageMixin, Page):

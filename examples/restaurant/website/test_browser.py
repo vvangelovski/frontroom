@@ -6,11 +6,15 @@ one: "firefox" or "webkit". Those with the tag "browsers" run in all three in CI
 
 import os
 import re
+from io import StringIO
 from unittest import skipUnless
 
+from django.contrib.auth.models import Group
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.core.management import call_command
 from django.test import tag
 from django.urls import reverse
+from wagtail.models import Locale, Page
 
 from dining.models import Branch, MenuItem, Order
 from frontroom.browsers import close_after, connect_again, cut_off, launch_browser
@@ -91,6 +95,42 @@ class BrowserTests(SiteChecks, StaticLiveServerTestCase):
         expect(mine).to_contain_text("Ready")
         floor.get_by_role("button", name=f"Served order {order.number}", exact=True).click()
         expect(mine).to_contain_text("Served")
+
+    @tag("browsers")
+    def test_a_guests_own_orders(self):
+        """In a page that editors write, for the phone that ordered and for no other."""
+        if not Page.objects.exists():
+            # The test before this one emptied the database, also of what Wagtail's migrations put there.
+            Locale.objects.get_or_create(language_code="en-gb")
+            Page.add_root(title="Root", slug="root")
+            Group.objects.get_or_create(name="Editors")
+        call_command("seed_website", stdout=StringIO())
+        phone = self.open(self.table.get_absolute_url())
+        phone.get_by_role("button", name="Add Coffee").click()
+        phone.get_by_role("link", name="Check and send").click()
+        phone.get_by_role("button", name="Send to the kitchen").click()
+        expect(phone.locator("#messages")).to_contain_text("is at the kitchen")
+        order = Order.objects.latest("pk")
+        phone.goto(f"{self.live_server_url}/how-it-works/")
+        mine = phone.locator(".own-order")
+        expect(mine).to_contain_text(f"Order {order.number}: In line at the kitchen")
+        stranger = self.open("/how-it-works/")
+        expect(stranger.locator(".own-order")).to_have_count(0)
+        expect(stranger.get_by_text("Nothing in the last day.")).to_be_visible()
+
+        # Nobody reloads.
+        link = mine.get_by_role("link", name=f"Order {order.number}")
+        phone.evaluate("window.isTheSame = true")
+        kitchen = self.open(reverse("kitchen", args=["old-mill"]), "mill-cook", (1280, 800))
+        kitchen.locator(f"#order-{order.pk}").get_by_role("button", name="Start").click()
+        expect(mine).to_contain_text("Being cooked")
+        self.assertTrue(phone.evaluate("window.isTheSame"))
+        width = "document.documentElement.scrollWidth <= document.documentElement.clientWidth"
+        self.assertTrue(phone.evaluate(width))
+        link.focus()
+        phone.keyboard.press("Enter")
+        expect(phone).to_have_url(self.live_server_url + order.get_absolute_url())
+        expect(phone.locator(".lines")).to_contain_text("Coffee")
 
     @tag("browsers")
     def test_a_guest_presses_twice(self):

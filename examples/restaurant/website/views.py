@@ -13,7 +13,7 @@ from dining.models import BasketLine, Branch, Call, MenuItem, Order, Table
 from frontroom.forms import too_many
 from live.pages import live_page
 
-from .blocks import with_hours
+from .blocks import shown, with_hours
 from .forms import PickupForm
 
 PICKUP = "pickup"
@@ -245,7 +245,7 @@ def progress(request, code):
 
     def get_context():
         return {
-            "order": orders.with_total().prefetch_related("lines").get(pk=found.pk),
+            "order": shown(orders.with_total().prefetch_related("lines").get(pk=found.pk)),
             "branch": found.branch,
             "is_mine": bool(found.owner) and found.owner == guest(request),
         }

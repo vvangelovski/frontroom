@@ -5,13 +5,13 @@ from django.utils import timezone
 from wagtail import blocks
 
 from frontroom.datablocks import DataBlock
+from frontroom.private import PrivateDataBlock
 from salon import access
 from salon.booking import can_change
 from salon.models import QUARTER, Service, Stylist
 from salon.times import NOTICE, Plan
 
 from .forms import ACTIONS, DayForm
-from .private import PrivateDataBlock
 
 
 class FreeTimesBlock(DataBlock):

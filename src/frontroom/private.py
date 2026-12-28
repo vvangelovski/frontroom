@@ -1,9 +1,12 @@
-"""Blocks that show visitors something of their own."""
+"""
+Blocks that show visitors something of their own, such as an order or an appointment. An experiment:
+docs/self-service.md in the repository says how to use it, and what it leaves to you.
+"""
 
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.cache import add_never_cache_headers
 
-from frontroom.datablocks import DataBlock, DataPageMixin
+from .datablocks import DataBlock, DataPageMixin
 
 
 class PrivateDataBlock(DataBlock):
@@ -43,9 +46,12 @@ class PrivatePageMixin(DataPageMixin):
     """In the place of ``DataPageMixin``. Keeps a page with such a block out of shared caches."""
 
     def serve(self, request, *args, **kwargs):
-        request.is_private_page = True
+        # Only what's found here. A block that a template takes from elsewhere is refused, as above.
+        request.is_private_page = any(
+            isinstance(placed.block, PrivateDataBlock) for placed in self.get_data_blocks()
+        )
         response = super().serve(request, *args, **kwargs)
-        if any(isinstance(placed.block, PrivateDataBlock) for placed in self.get_data_blocks()):
+        if request.is_private_page:
             add_never_cache_headers(response)
             response["Referrer-Policy"] = "same-origin"
         return response

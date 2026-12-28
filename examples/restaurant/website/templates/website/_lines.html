@@ -1,0 +1,6 @@
+{# Of the page of one order, and of the block with all of a guest. Needs order, as shown() in blocks.py makes it. #}
+{% load restaurant %}
+<ul class="lines">
+  {% for line in order.lines %}<li><div class="what"><h2>{{ line.text }}</h2>{% if line.remark %}<p class="quiet">{{ line.remark }}</p>{% endif %}</div><p class="price">{{ line.total|money }}</p></li>{% endfor %}
+</ul>
+<p class="bill">Together <strong>{{ order.total|money }}</strong></p>
