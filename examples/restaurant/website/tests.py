@@ -250,8 +250,11 @@ class PickupTests(DiningChecks, TestCase):
         self.assertEqual(order.status, "done")
 
     def test_a_chosen_time(self):
-        at = self.station.pickup_times()[3]
-        self.pick_up(at=at.isoformat())
+        # At noon, because there aren't four left late in the evening.
+        noon = timezone.localtime().replace(hour=12, minute=0)
+        with patch("django.utils.timezone.now", return_value=noon):
+            at = self.station.pickup_times()[3]
+            self.pick_up(at=at.isoformat())
         order = self.newest()
         self.assertEqual(order.pickup_at, at)
         self.assertEqual(order.start_by, at - timedelta(minutes=15))
