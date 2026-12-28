@@ -1,6 +1,8 @@
-# How the site is doing
+# Health and logs
 
-Two small pieces for whoever looks after a site on a server. Both are off until you put them in `MIDDLEWARE`. Sites that
+For whoever looks after a site on a server. Everything here goes into the settings.
+
+Two small pieces help with that. Both are off until you put them in `MIDDLEWARE`. Sites that
 [`frontroom-deploy`](../src/frontroom/.agents/skills/frontroom-deploy/SKILL.md) puts on a server have them on.
 
 ```python
@@ -85,3 +87,12 @@ ERROR [3f9c0a62d1b74e58] django.request: Internal Server Error: /
 
 A number that the visitor sends is ignored, since it could be anything. It's ordinary logging: a service that collects logs or
 errors reads it from there, and none is needed.
+
+## See that it works
+
+With the site running, `curl http://localhost:8000/readyz` answers `ok`. Any other page, such as `curl -I http://localhost:8000/cms/login/`, has a
+header `X-Request-ID`.
+
+## Next
+
+[Deployment](deployment.md), with backups and what was tried.

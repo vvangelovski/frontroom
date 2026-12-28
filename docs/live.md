@@ -3,6 +3,9 @@
 Somebody is filling in your form when another visitor takes the last place. The count changes to zero, the
 cursor stays where it was, and they choose another course without typing anything again.
 
+For developers who have a data block with a form. It assumes the block from [the guide to those](blocks.md), and changes that block, its template
+and the base template. No model changes.
+
 That takes no JavaScript of your own. The rule is: **what changes and what people fill in are in different
 elements**. This guide adds it to one page of a Wagtail site that exists. The code is from
 [a small site](../tests/courses_site) that our tests run, also in a browser.
@@ -174,6 +177,11 @@ or a list.
 
 ## Try it
 
+To see that yours works, open the page in two windows. Take the last place in one. In the other, begin to fill in the form, and wait for the interval: the
+number changes, and your text stays.
+
+Our own test of that needs a checkout of the repository. From its root:
+
 ```sh
 pip install -e . playwright && playwright install chromium
 cd tests/courses_site
@@ -181,3 +189,7 @@ python manage.py test website.test_browser
 ```
 
 `test_the_last_place_goes_while_somebody_types` is the story from the top.
+
+## Next
+
+[What happens to a site with many open pages](../lab/README.md#what-we-saw), or [what's supported and what's an experiment](compatibility.md#live-parts).

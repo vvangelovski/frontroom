@@ -1,4 +1,6 @@
-# What you can build on
+# Public API and compatibility
+
+For developers who want to know which names they can use, and what an upgrade may change.
 
 Frontroom is a beta. **Any name here can still change from one version to the next**, and only the newest version gets
 corrections. So pin the version you use, and read [the changelog](../CHANGELOG.md) before you take a newer one. There's no
@@ -29,13 +31,13 @@ and `?sent=ID` after a form. Links that people saved keep working as long as the
 `{% query %}`, not by hand. [What the id is](blocks.md#in-a-layout), and which blocks have none that lasts.
 
 A page number is one more field of your `filter_class`. Frontroom has no pages of its own:
-[the directory](../examples/directory/website/blocks.py) shows how it's done.
+[Pagination](blocks.md#pagination) shows how it's done.
 
 ## Forms
 
 | | What | Guide |
 | --- | --- | --- |
-| Supported | `frontroom.forms.PublicFormMixin` with `records`, your `save()`, and `get_success_url(saved)` | [Your own way to send something in](blocks.md#your-own-way-to-send-something-in) |
+| Supported | `frontroom.forms.PublicFormMixin` with `records`, your `save()`, and `get_success_url(saved)` | [Custom form handling](blocks.md#custom-form-handling) |
 | Supported | A `ValidationError` from `save()` is an error in the form: status 422, and what was typed is still there. Any other exception goes on | The same |
 | Supported | 20 forms from one address in ten minutes | [W101](checks.md#w101) |
 | Experimental | `frontroom.forms.too_many`, for a view of your own. Its limits, and how it counts | |
@@ -50,7 +52,7 @@ Frontroom opens no transaction around `save()`. Who gets the last place is up to
 | Supported | `{% load frontroom %}` with `{% block_anchor %}` and `{% query %}` |
 | Supported | To include: `frontroom/form.html` with `form`, `block_id`, `button` and `title`, and `frontroom/fields.html` with `form`. If you write the fields yourself, `filters.kept_searches` |
 | Supported | To extend: `frontroom/base.html` and `frontroom/page.html`, with the blocks `title`, `head`, `body_class`, `brand`, `menu`, `content` and `footer` |
-| Experimental | `frontroom/map.html` with `places` and `map_id`. `{% site_name %}`, `{% frontroom_setting %}` and `{% map_tiles %}` |
+| Experimental | `frontroom/map.html` with `places` and `map_id`. `{% site_name %}`, `{% frontroom_setting %}` and `{% map_tiles %}`. [Maps](blocks.md#maps) |
 | Experimental | The variables at the top of `frontroom/site.css`, and `frontroom/backroom-theme.css` |
 | Private | The markup and the classes inside these templates. A copy of one in your site stays as it was when ours changes |
 
@@ -70,10 +72,34 @@ The restaurant's pages keep up in a way of their own, with Turbo. That code is t
 | | What | Guide |
 | --- | --- | --- |
 | Supported | `frontroom.middleware.health` with `/livez` and `/readyz`, `frontroom.middleware.request_id` with `X-Request-ID`, and `frontroom.middleware.RequestId` for the log | [Health](health.md) |
-| Supported | The settings in `FRONTROOM` | [`conf.py`](../src/frontroom/conf.py) |
+| Supported | The settings in `FRONTROOM` | [Settings](#settings) |
 | Supported | The ids of the checks, such as `frontroom.W102`, so that silencing one lasts | [Checks](checks.md) |
 | Experimental | `frontroom.urls.site_patterns`, for new sites. Its addresses are fixed | [Which addresses it takes](existing-site.md#which-addresses-it-takes) |
 | Private | `/healthz`, an older name of `/readyz`. `frontroom.views` | |
+
+## Settings
+
+All are keys of one setting, `FRONTROOM`, and all are optional:
+
+| Key | Without it | What it does |
+| --- | --- | --- |
+| `DATA_LABEL` | `"Data"` | The name of the link to Backroom in Wagtail's menu |
+| `STYLES` | `[]` | Static files that `frontroom/base.html` loads after `frontroom/site.css` |
+| `ICON` | `""` | A static file, for the tab of the browser |
+| `MARK` | `""` | A static file, for the top of Wagtail's sidebar. It's on a dark colour |
+| `TILES` | OpenStreetMap | The address of the map's pictures, with `{z}`, `{x}` and `{y}` |
+| `TILES_CREDIT` | OpenStreetMap's | Who made the map, as HTML. It's shown on the map |
+| `READY_NEEDS` | `["database", "cache"]` | What [`/readyz`](health.md#is-it-there-and-can-it-work) asks |
+| `READY_SECONDS` | `2` | How long it waits for each |
+
+```python
+FRONTROOM = {
+    "DATA_LABEL": "Tools",
+    "STYLES": ["website/site.css"],
+}
+```
+
+Backroom has [a setting of its own](https://django-backroom.readthedocs.io/), `BACKROOM`.
 
 ## Staff, tests and seeds
 
@@ -95,7 +121,7 @@ The restaurant's pages keep up in a way of their own, with Turbo. That code is t
 
 ## Which versions
 
-[The table in the README](../README.md#what-it-doesnt-do) says what works together, what's tested for each change, and what was
+[The table in the README](../README.md#compatibility-and-limitations) says what works together, what's tested for each change, and what was
 only tried by hand. WebKit there is the engine that Playwright brings. It's close to Safari and isn't Safari: nobody has
 tried that, or a phone in the hand.
 
@@ -103,3 +129,7 @@ tried that, or a phone in the hand.
 
 [Taking it out of a site](existing-site.md#take-it-out-again) is part of what's supported: our tests put Frontroom in a
 Wagtail site, check that its addresses stay the same, and take it out without losing what editors wrote.
+
+## Next
+
+[System checks](checks.md), [the changelog](../CHANGELOG.md), or back to [all documentation](README.md).

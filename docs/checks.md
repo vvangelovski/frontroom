@@ -1,4 +1,7 @@
-# Is it put in right?
+# System checks
+
+For everyone who puts Frontroom in a site or puts a site online. These commands look at the settings and the code, and say what's
+missing:
 
 ```sh
 python manage.py check                      # runs by itself with migrate and runserver too
@@ -142,3 +145,7 @@ seen by this check: silence it then.
 - **The rule in your styles** for the field that only programs fill in. Without it people see *Leave this empty*.
 - **Whether the cache, the database and the mail server answer.** For the first two there's
   [an address](health.md) that you can turn on.
+
+## Next
+
+Something else is wrong? [Troubleshooting](README.md#troubleshooting). Ready for a server? [Deployment](deployment.md).

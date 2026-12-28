@@ -1,5 +1,7 @@
 # Who may change what in Backroom
 
+For developers whose staff may see only some of the records. It assumes a `ModelAdmin` that works, and changes only `admin.py`.
+
 `OwnedAdmin` is for a `ModelAdmin` where some people see only what's theirs. `owner_path` is the way from the
 record to the user, and people with the permission in `sees_all` see everything.
 
@@ -92,3 +94,12 @@ class SessionInline(SchoolRecords, admin.TabularInline):
 
 If staff link a record to something of another owner, its own owner can't save it any more: that choice isn't
 theirs. Decide what should happen then, and test it.
+
+## See that it works
+
+Log in as somebody who owns one record. The list shows only that one. Then open the address of another record by hand, and send a
+form with a field that you took away: neither may work. Write both as tests, because a missing limit doesn't show by itself.
+
+## Next
+
+[Who may do what](how-it-works.md#who-may-do-what) on the website and in Wagtail, which `OwnedAdmin` doesn't touch.

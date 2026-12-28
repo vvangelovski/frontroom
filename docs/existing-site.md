@@ -1,4 +1,7 @@
-# In a Wagtail site that you have
+# Integrating with an existing Wagtail site
+
+For developers with a Wagtail site that's running. It takes changes in the settings, `urls.py`, one app of yours, one page model, its template and your styles.
+[See that it worked](#see-that-it-worked) has what to look at afterwards.
 
 This adds one block to a Wagtail site that's running: it lists your own records on a page and takes a form, and staff
 get Backroom for those records. **Every address stays what it is.** At the end is the way back out, without losing what
@@ -9,7 +12,7 @@ The site here is [a small one](../tests/existing_site) with the layout that `wag
 tests apply each change on this page to it as it's written. They check that what worked before still does, and then
 take it all out again.
 
-Is there no site yet? Then [`frontroom new`](../README.md#start-a-site) makes one, and you don't need this page.
+Is there no site yet? Then follow [the tutorial](tutorial.md), and you don't need this page.
 
 ## Before you begin
 

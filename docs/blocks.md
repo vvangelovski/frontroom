@@ -1,4 +1,8 @@
-# Data blocks: layouts, searches and forms
+# Data blocks: layouts, searches, forms and maps
+
+For developers with a site that has Frontroom, from [the tutorial](tutorial.md) or
+[the guide for an existing site](existing-site.md). Most changes go into `website/blocks.py`, `website/forms.py` and the block's template. After each,
+`python manage.py check` finds a missing mixin, and a look at the page shows the rest.
 
 A data block shows records on a Wagtail page, with a search and a form if you want them. Editors can put it
 on a page more than once, also inside your own layouts, and each one keeps its own search, errors and
@@ -19,7 +23,9 @@ class PlacesBlock(DataBlock):
         template = "website/blocks/places.html"
 ```
 
-The model of the page has `DataPageMixin` before `Page`, and `frontroom/page.html` as its template.
+This is only the block. `DataBlock` comes from `frontroom.datablocks` and `blocks` from `wagtail`, and `Place` is a model of yours. The template
+gets the places as `records`. The model of the page has `DataPageMixin` before `Page`, and `frontroom/page.html` as its template.
+[The tutorial](tutorial.md) has a block with all files around it.
 
 ## In a layout
 
@@ -112,7 +118,9 @@ not by the address or the search.
 Fields that a form adds in `__init__` work in the block itself, but we can't see them from another one. Declare
 them on the class if two searches share a page.
 
-## More records than fit on a page
+<a id="more-records-than-fit-on-a-page"></a>
+
+## Pagination
 
 The template shows all that `get_records` gives it. That's fine for a few hundred, but anybody can ask for everything.
 [The directory](../examples/directory/website/blocks.py) shows 25 at a time, with Django's `Paginator`. To do the same:
@@ -125,7 +133,9 @@ The template shows all that `get_records` gives it. That's fine for a few hundre
 - Give the map and anything else in the page the same 25.
 - Links with `{% query page=2 %}` keep the search, the other lists and the rest of the address.
 
-## Your own way to send something in
+<a id="your-own-way-to-send-something-in"></a>
+
+## Custom form handling
 
 This block enrols people through a function of the application that knows nothing about forms, and shows a
 receipt. The form gets what this visitor may choose as `records`:
@@ -175,6 +185,25 @@ def enrol(course, name, email):
     return enrolment
 ```
 
+## Maps
+
+`frontroom/map.html` shows places on a map with Leaflet, which comes with the package. It's [experimental](compatibility.md#templates).
+[The directory](../examples/directory) has a complete one. In short:
+
+1. In the block's `get_context`, set `places` to a list of dicts with `lat`, `lng`, `title`, `note` and `url`, as in
+   [its block](../examples/directory/website/blocks.py).
+2. In the block's template, give the map an id of its own:
+
+   ```html
+   {% with map_id="map-"|add:block_id %}{% include "frontroom/map.html" %}{% endwith %}
+   ```
+
+Show the same places in a list too, for people who can't use the map. `places` goes to the browser as it is, so put in it only what visitors may see.
+Frontroom doesn't look up coordinates.
+
+The pictures of the map come from OpenStreetMap's own servers, which aren't for busy sites and see your visitors' addresses.
+[`TILES` and `TILES_CREDIT`](compatibility.md#settings) name another provider.
+
 ## What you can override
 
 `request` is `None` when a block is shown without one, except in `serve()` and what it calls.
@@ -215,3 +244,7 @@ def enrol(course, name, email):
 
 A part that updates by itself changes only the element with its own id. Still put no form inside one: a part
 that somebody has filled in isn't updated any more. [Live parts beside a form](live.md) shows how it's done.
+
+## Next
+
+[Live parts beside a form](live.md), or [every name that's meant for your code](compatibility.md).
