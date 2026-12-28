@@ -31,7 +31,7 @@ Paths are from this skill's folder. Do them in this order.
    --time-zone Area/City`. `--copy-app PATH` takes over an app that exists. Save the spec as its `SPEC.md`.
    Then `python -m venv .venv` and `pip install -r requirements.txt` there.
 3. **Records first**: models, `admin.py`, the dashboard, the command that seeds them. Follow
-   `references/walkthrough.md`, one small site complete. Backroom's own skill has everything about the
+   `references/walkthrough.md`, one small site complete, with what to see after each step. Backroom's own skill has everything about the
    admin: `backroom/.agents/skills/django-backroom/SKILL.md` in the installed package.
 4. **Website**: a block for each list, a form for what strangers send, a view for the page of one
    record. `references/patterns.md` has search, maps, owners, limited places, bookings, calendars and

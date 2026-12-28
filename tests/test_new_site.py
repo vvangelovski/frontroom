@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sites import follow_walkthrough, manage
+from sites import manage
 
 from frontroom.cli import main
 
@@ -37,16 +37,6 @@ class NewSiteTests(unittest.TestCase):
         code = "from django.db import connection; print(connection.vendor)"
         found = manage(self.folder, "shell", "-v0", "-c", code, PGDATABASE="site")
         self.assertIn("postgresql", found)
-
-    def test_the_walkthrough(self):
-        self.new()
-        files = follow_walkthrough(self.folder)
-        self.assertEqual(len(files), 11, files)
-        manage(self.folder, "makemigrations", "tools", "website")
-        manage(self.folder, "migrate")
-        manage(self.folder, "seed_tools")
-        manage(self.folder, "seed_website")
-        manage(self.folder, "test", "website")
 
     def test_an_app_that_exists(self):
         self.new()

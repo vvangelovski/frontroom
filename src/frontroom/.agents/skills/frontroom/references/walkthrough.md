@@ -1,25 +1,71 @@
-# One whole site: a tool library
+<!-- A copy of docs/tutorial.md, written by tests/tutorial.py. Change that one. -->
+# Tutorial: a tool library
 
-People look for a tool and ask to borrow it. Somebody says yes in Backroom, and the tool shows as lent.
-Start with
+Neighbours look for a tool on a website and ask to borrow it. Staff lend it, and the website shows that it's
+lent. You build all of that here, in seven steps: the models, the admin for staff, a page with a search and a
+form, and tests.
+
+**Who it's for:** you know Django's models, `admin.py` and templates. You don't need to know Wagtail.
+
+**What it takes:** Python 3.12 or later, a terminal and a browser. No Node, no Docker and no database server.
+Everything goes into one new folder. Do you have a Wagtail site already? Then
+[add a block to that](https://github.com/vvangelovski/frontroom/blob/main/docs/existing-site.md) instead.
+
+Our tests follow this page: they write each file, apply each change and run each command as it stands here.
+
+## What the site has to do
+
+It helps to write this down before the models. A new site has a file for it, `SPEC.md`. For the tool library:
+
+- **Records**: a tool (name, about, on the website or not, our own note) and a loan (tool, name, email, status).
+- **Statuses of a loan**: asked for, lent, back, refused. Staff move it on.
+- **People**: `lender` looks after tools and loans, `writer` writes the pages, `admin` does both. Visitors have no account.
+- **Must hold**: a tool is lent to one person at a time.
+- **Must never show**: tools that aren't listed, our own note, and who has borrowed what.
+- **Not now**: dates, reminders and email.
+
+## 1. Create the project and start it
+
+In a folder for your projects:
 
 ```sh
-frontroom new ~/sites/borrow --name "Borrow a Drill" --data tools --data-label "Tools"
+mkdir tool-library
+cd tool-library
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install frontroom
+frontroom new library --name "Borrow a Drill" --data tools --data-label "Tools"
+cd library
 ```
 
-Every file below that names a path is complete, except where it says "change".
+On Windows, use `py -m venv .venv` and `.venv\Scripts\activate`. `library` is now a complete Django project: `website`
+has the pages, and `tools` is an empty app for your models. The command suggests a second environment inside that folder.
+You don't need one, because the one you made is active.
 
-## The spec, in short
+Create the database, and fill the site with two pages and two accounts:
 
-- **Records**: tool (name, about, on the website, our own note), loan (tool, name, email, status).
-- **Statuses of a loan**: asked for, lent, back, refused. The lender moves it on. Strangers see only their own.
-- **People**: lender (Backroom: loans and tools), writer (Wagtail), admin (both).
-- **Strangers send**: a request for a tool. They get a page that shows the answer.
-- **Must hold**: a tool is lent to one person at a time.
-- **Must never show**: tools that aren't listed, our note, who has borrowed what.
-- **Not now**: dates, reminders, email.
+```sh
+python manage.py makemigrations
+python manage.py migrate
+python manage.py seed_website
+```
 
-## The records
+```text
+Made the website, and the account writer. The password is example.
+```
+
+It also makes `admin`, with the same password. Start the site, and leave it running:
+
+```sh
+python manage.py runserver
+```
+
+**You should see** a page called *Borrow a Drill* at <http://localhost:8000/>. For all other commands, open a second
+terminal in the folder `library`, and activate the environment there too: `. ../.venv/bin/activate`.
+
+## 2. Define the records
+
+Replace the empty models file. These are ordinary Django models. Nothing in them comes from Frontroom:
 
 `tools/models.py`
 
@@ -96,10 +142,67 @@ class Loan(models.Model):
         return reverse("loan", args=[self.code])
 ```
 
-## Backroom
+Two things to notice:
 
-An ordinary `ModelAdmin`. A status changes with a button and never through the form, so each change is
-checked and logged.
+- `public()` is the only place that says what visitors may see. The list, the form and the page of a tool will all use it.
+- The constraint keeps a tool from being lent twice, whoever changes the data and even if two people press at the
+  same moment.
+
+Now a command with something to look at. One tool isn't listed on the website, so that you can check later that it stays
+private:
+
+`tools/management/commands/seed_tools.py`
+
+```python
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils.text import slugify
+
+from frontroom.seeding import check_debug, make_group, make_user
+from tools.models import Loan, Tool
+
+TOOLS = [
+    ("Hammer drill", "For the one shelf that goes into concrete."),
+    ("Tile cutter", "Straight cuts up to sixty centimetres."),
+    ("Extension ladder", "Six metres. Bring somebody to hold it."),
+    ("Wallpaper steamer", "Four rooms on one weekend, if you start early."),
+]
+
+
+class Command(BaseCommand):
+    help = "Fill the tool library. Makes the account lender."
+
+    @transaction.atomic
+    def handle(self, **options):
+        check_debug()
+        if Tool.objects.exists():
+            raise CommandError("There are tools already.")
+        make_group("Lender", {"tools.loan": "view change lend", "tools.tool": "view add change"})
+        make_user("lender", "Lena Lender", ["Lender"], staff=True)
+        tools = [Tool.objects.create(name=n, slug=slugify(n), about=a) for n, a in TOOLS]
+        Tool.objects.create(name="Broken sander", slug="broken-sander", is_listed=False)
+        Loan.objects.create(tool=tools[0], name="Noor Haddad", email="noor@example.com")
+        Loan.objects.create(
+            tool=tools[2], name="Sam Okafor", email="sam@example.com", status="lent"
+        )
+        self.stdout.write("Added the tools, and the account lender. The password is example.")
+```
+
+```sh
+python manage.py makemigrations tools
+python manage.py migrate
+python manage.py seed_tools
+```
+
+```text
+Added the tools, and the account lender. The password is example.
+```
+
+## 3. Give staff their admin
+
+Staff work in [Django Backroom](https://django-backroom.readthedocs.io/), which reads your `admin.py`. This is an
+ordinary `ModelAdmin`, with a few additions from Backroom: icons, coloured statuses, and buttons. A status changes with a
+button and never through the form, so each change is checked and logged:
 
 `tools/admin.py`
 
@@ -121,7 +224,7 @@ class ToolAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ["name"]}
 
     def view_on_site(self, tool):
-        return tool.get_absolute_url() if tool.is_listed else None
+        return None  # Its page on the website comes in step 4.
 
 
 @admin.register(Loan)
@@ -173,6 +276,8 @@ class LoanAdmin(admin.ModelAdmin):
         self.move(request, loan, Loan.Status.REFUSED)
 ```
 
+The first page for staff shows who is waiting:
+
 `tools/dashboard.py`
 
 ```python
@@ -207,10 +312,59 @@ def home(request):
     ]
 ```
 
-In `config/settings.py`, change `BACKROOM`: add `"HOME": "tools.dashboard.home"`, and in `SIDEBAR` put
-`{"title": "Lending", "items": ["tools.Loan", "tools.Tool"]}` where it says "Your models here".
+Add that page and a menu to the settings. In the changes on this page, add the lines that start with `+` and remove those with
+`-`, without the sign itself:
 
-## The website
+```diff
+--- a/config/settings.py
++++ b/config/settings.py
+@@ -31,4 +31,5 @@ INSTALLED_APPS = [
+     "django.contrib.messages",
+     "django.contrib.staticfiles",
++    "wagtail.sites",
+     "wagtail.users",
+     "wagtail.snippets",
+@@ -97,4 +98,5 @@ FRONTROOM = {
+ }
+ BACKROOM = {
++    "HOME": "tools.dashboard.home",
+     "ACCENT": "#0a7c78",
+     "SIDEBAR_COLOR": "#302161",
+@@ -117,5 +119,5 @@ BACKROOM = {
+             ],
+         },
+-        # Your models here.
++        {"title": "Lending", "items": ["tools.Loan", "tools.Tool"]},
+         {"title": "Access", "items": ["auth.User", "auth.Group"]},
+     ],
+```
+
+The line with `wagtail.sites` is for Wagtail. A site made with 0.1.0b1 doesn't have it, and without it the list of all pages
+breaks for `admin`.
+
+```sh
+python manage.py check
+```
+
+```text
+System check identified no issues (0 silenced).
+```
+
+**Check who may do what.** The password is `example` for everyone. Log out in between, or use a private window:
+
+| Go to | As | You should see |
+| --- | --- | --- |
+| <http://localhost:8000/data/> | nobody | The page to log in |
+| the same | `lender` | *To answer* with Noor Haddad, and a menu with *Loans* and *Tools*. No users or groups |
+| *Loans*, then Noor Haddad | `lender` | The buttons *Lend* and *Refuse*. The status is text that nobody can type over |
+| <http://localhost:8000/data/> | `writer` | Wagtail, at `/cms/`. Writers don't get into the data |
+
+The group *Lender* in `seed_tools` has these permissions. They are Django's own, and you can change them in Backroom as `admin`.
+
+## 4. Put the tools on a page
+
+**A form for the search, and one for the request.** `PublicFormMixin` makes a form ready for strangers. `self.records` is
+what the block shows, so nobody can ask for a tool that isn't listed:
 
 `website/forms.py`
 
@@ -238,6 +392,8 @@ class LoanForm(PublicFormMixin, forms.ModelForm):
     def get_success_url(self, loan):
         return loan.get_absolute_url()
 ```
+
+**The block** connects your records, those two forms and a template:
 
 `website/blocks.py`
 
@@ -271,8 +427,6 @@ class ToolsBlock(DataBlock):
         form_class = LoanForm
 ```
 
-In `website/models.py`, change `body`: import `ToolsBlock` from `.blocks` and add `("tools", ToolsBlock())`.
-
 `website/templates/website/blocks/tools.html`
 
 ```html
@@ -294,6 +448,31 @@ In `website/models.py`, change `body`: import `ToolsBlock` from `.blocks` and ad
 </ul>
 {% include "frontroom/form.html" with title="Borrow one" button="Ask for it" %}
 ```
+
+**Let editors use it.** Add it to the blocks of the page:
+
+```diff
+--- a/website/models.py
++++ b/website/models.py
+@@ -8,4 +8,6 @@ from wagtail.models import Page
+ from frontroom.datablocks import DataPageMixin
+
++from .blocks import ToolsBlock
++
+
+ class ContentPage(DataPageMixin, Page):
+@@ -15,4 +17,5 @@ class ContentPage(DataPageMixin, Page):
+             ("text", blocks.RichTextBlock()),
+             ("picture", ImageBlock()),
++            ("tools", ToolsBlock()),
+         ],
+         blank=True,
+```
+
+`DataPageMixin` is there already. It's what takes the form when a visitor sends it.
+
+**A page for one tool and one for a request.** These are ordinary Django views. The address of a request has a random code in
+it, so that only the person who asked can find it:
 
 `website/views.py`
 
@@ -346,61 +525,118 @@ def loan(request, code):
 {% endblock %}
 ```
 
-In `config/urls.py`, change `urlpatterns`: import `path` and `website.views`, and put these above
-`*site_patterns(admin.site)`:
+```diff
+--- a/config/urls.py
++++ b/config/urls.py
+@@ -1,5 +1,7 @@
+ from django.contrib import admin
++from django.urls import path
 
-```
-path("tools/<slug:slug>/", views.tool, name="tool"),
-path("loans/<str:code>/", views.loan, name="loan"),
-```
+ from frontroom.urls import site_patterns
++from website import views
 
-## Something to look at
-
-`tools/management/commands/seed_tools.py`
-
-```python
-from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
-from django.utils.text import slugify
-
-from frontroom.seeding import check_debug, make_group, make_user
-from tools.models import Loan, Tool
-
-TOOLS = [
-    ("Hammer drill", "For the one shelf that goes into concrete."),
-    ("Tile cutter", "Straight cuts up to sixty centimetres."),
-    ("Extension ladder", "Six metres. Bring somebody to hold it."),
-    ("Wallpaper steamer", "Four rooms on one weekend, if you start early."),
-]
-
-
-class Command(BaseCommand):
-    help = "Fill the tool library. Makes the accounts admin and lender."
-
-    @transaction.atomic
-    def handle(self, **options):
-        check_debug()
-        if Tool.objects.exists():
-            raise CommandError("There are tools already.")
-        make_group("Lender", {"tools.loan": "view change lend", "tools.tool": "view add change"})
-        make_user("admin", "Ada Admin", superuser=True)
-        make_user("lender", "Lena Lender", ["Lender"], staff=True)
-        tools = [Tool.objects.create(name=n, slug=slugify(n), about=a) for n, a in TOOLS]
-        Tool.objects.create(name="Broken sander", slug="broken-sander", is_listed=False)
-        Loan.objects.create(tool=tools[0], name="Noor Haddad", email="noor@example.com")
-        Loan.objects.create(
-            tool=tools[2], name="Sam Okafor", email="sam@example.com", status="lent"
-        )
-        self.stdout.write("Added the tools, and the accounts admin and lender.")
+ admin.site.site_header = admin.site.site_title = "Borrow a Drill"
+@@ -8,4 +10,6 @@ urlpatterns = [
+     # Pages of your own, such as the one of a single record. Wagtail answers everything that's
+     # left, so they come first.
++    path("tools/<slug:slug>/", views.tool, name="tool"),
++    path("loans/<str:code>/", views.loan, name="loan"),
+     *site_patterns(admin.site),
+ ]
 ```
 
-In `website/management/commands/seed_website.py`, change the `body` of the first page to
-`[("tools", {"heading": "Find a tool"})]`.
+Tools have a page now, so staff can get a link to it:
 
-## The tests
+```diff
+--- a/tools/admin.py
++++ b/tools/admin.py
+@@ -17,5 +17,5 @@ class ToolAdmin(admin.ModelAdmin):
 
-`GeneralChecks` follows every link and tries every admin page with every role. Yours are what's in the
-spec under "Must hold" and "Must never show".
+     def view_on_site(self, tool):
+-        return None  # Its page on the website comes in step 4.
++        return tool.get_absolute_url() if tool.is_listed else None
+
+
+```
+
+Wagtail notes the new block in a migration:
+
+```sh
+python manage.py makemigrations website
+python manage.py migrate
+python manage.py check
+```
+
+```text
+System check identified no issues (0 silenced).
+```
+
+**You should see** *Tile cutter* and *Here now* at <http://localhost:8000/tools/tile-cutter/>. The first page of the site is
+still the same: whether the list goes there is up to an editor, and that's the next step.
+
+## 5. Publish the page, and ask for a tool
+
+**As an editor.** Log in at <http://localhost:8000/cms/> as `admin`:
+
+1. Press *Pages* at the side, then the pencil beside *Borrow a Drill*.
+2. Under *Body*, press the plus sign below the text, and choose *Tools*. Give it a heading, such as *Find a tool*.
+3. Press the arrow beside *Save draft*, then *Publish*.
+
+`writer` can do the same up to *Save draft*. In Wagtail, publishing is a permission of its own.
+
+**As a visitor.** Open <http://localhost:8000/> in a private window, so that you aren't logged in:
+
+1. Search for `tile`. **You should see** only the tile cutter, and `?q=tile` in the address.
+2. Under *Borrow one*, choose *Tile cutter*, enter the name Gita Rao and the email `gita@example.com`, and press *Ask for it*.
+
+**You should see** a page of your own, with *Tile cutter: asked for*. Leave it open.
+
+## 6. Lend it, and look again
+
+**As staff.** Log in at <http://localhost:8000/data/> as `lender`. Gita Rao is under *To answer*. Open the request and press
+*Lend*. **You should see** *Tile cutter for Gita Rao: Lent*, and the button *It’s back* in the place of the other two.
+
+![The request of Gita Rao in Backroom, with the status Lent and the button It's back](https://raw.githubusercontent.com/vvangelovski/frontroom/main/docs/images/tutorial-staff.webp)
+
+**As the visitor.** Load both pages again:
+
+- The page of the request says *Tile cutter: lent*.
+- The first page says *Lent at the moment* at the tile cutter.
+
+![Four tools with a search above them, two of them lent, and a form to borrow one](https://raw.githubusercontent.com/vvangelovski/frontroom/main/docs/images/tutorial-website.webp)
+
+The website and the admin show the same records, so there's nothing to copy from one to the other.
+
+## 7. See it say no
+
+**A mistake in the form.** As the visitor, ask for the wallpaper steamer with the email `gita@example`. The browser lets that
+pass, and Django doesn't. **You should see** *Enter a valid email address.* at the field, and the name still filled in. Nothing
+was saved.
+
+**A tool that's lent.** The extension ladder is with Sam Okafor. Ask for it as the visitor, then press *Lend* at that request as
+`lender`. **You should see** *Extension ladder is lent already.*, and the request still says *Asked for*. That's the
+constraint from step 2.
+
+**What has to stay private.** As the visitor, look for the broken sander. It's not in the list, not in the form, and
+<http://localhost:8000/tools/broken-sander/> says that there's no such page. As `lender`, you see it in Backroom.
+
+**Now as tests**, so that it stays that way. They begin with an empty database, so the command that makes the pages
+needs the block too:
+
+```diff
+--- a/website/management/commands/seed_website.py
++++ b/website/management/commands/seed_website.py
+@@ -21,5 +21,5 @@ class Command(BaseCommand):
+                 slug="home",
+                 intro="Say here what people can do on this site.",
+-                body=[("text", "<p>The first part of the first page.</p>")],
++                body=[("tools", {"heading": "Find a tool"})],
+             ),
+         )
+```
+
+`GeneralChecks` follows every link on the website and opens every admin page as each person. It fails if one of the texts in
+`hidden` shows up for a visitor. The other tests are the lines under "Must hold" and "Must never show":
 
 `website/tests.py`
 
@@ -452,6 +688,12 @@ class LendingTests(SiteChecks, TestCase):
         self.press(loan, "Lend")
         self.assertEqual(loan.status, "asked")
 
+    def test_what_was_typed_stays_after_a_mistake(self):
+        page = self.ask(Tool.objects.get(slug="tile-cutter"), email="gita@example")
+        self.assertContains(page, "Enter a valid email address.", status_code=422)
+        self.assertContains(page, 'value="Gita Rao"', status_code=422)
+        self.assertFalse(Loan.objects.filter(name="Gita Rao").exists())
+
     def test_a_tool_that_is_not_listed(self):
         tool = Tool.objects.get(slug="broken-sander")
         self.assertEqual(self.ask(tool).status_code, 422)
@@ -462,11 +704,34 @@ class LendingTests(SiteChecks, TestCase):
         self.assertEqual(self.ask(tool, leave_empty="x").status_code, 422)
 ```
 
-Then
-
 ```sh
-python manage.py makemigrations tools website
-python manage.py migrate
-python manage.py seed_tools && python manage.py seed_website
 python manage.py test website
 ```
+
+The last line should be `OK`.
+
+## Where to go next
+
+- **Start again** with an empty database: stop the server, delete `db.sqlite3` and `media`, then run `migrate`, `seed_tools` and
+  `seed_website`.
+- **Change the look**: the variables at the top of `website/static/website/site.css`, and `ACCENT` and `SIDEBAR_COLOR` in the
+  settings for the admin.
+- **Keep the page up to date** while somebody fills in the form: [live parts](https://github.com/vvangelovski/frontroom/blob/main/docs/live.md).
+- **More with blocks**: [layouts, several searches, pages and maps](https://github.com/vvangelovski/frontroom/blob/main/docs/blocks.md).
+- **How the parts fit together**, and which package does what: [how it works](https://github.com/vvangelovski/frontroom/blob/main/docs/how-it-works.md).
+- **Put it online**: [on a server](https://github.com/vvangelovski/frontroom/blob/main/docs/deployment.md). The settings and passwords here are for your own computer only.
+
+## If something goes wrong
+
+| You see | What to do |
+| --- | --- |
+| `No matching distribution found for frontroom` | Your Python is older than 3.12. `python --version` shows it. Make the environment with a newer one |
+| `ModuleNotFoundError: No module named 'django'` | The environment isn't active in this terminal. Run the line with `activate` again |
+| `Error: That port is already in use.` | Something else runs at 8000. Use `python manage.py runserver 8010`, and 8010 in the addresses here |
+| `no such table: tools_tool` | The database doesn't know your models yet: `makemigrations tools`, then `migrate` |
+| `There are pages already.` or `There are tools already.` | The command ran before. That's fine, or start again as above |
+| `frontroom.E002` | `DataPageMixin` is missing or isn't first: `class ContentPage(DataPageMixin, Page)` |
+| `'wagtailsites' is not a registered namespace` | `"wagtail.sites"` is missing in `INSTALLED_APPS`: the first change in step 3 |
+| A change with `-` and `+` doesn't fit | Compare the file with the lines without a sign. They show where the change goes |
+
+[All checks and what they mean](https://github.com/vvangelovski/frontroom/blob/main/docs/checks.md).
