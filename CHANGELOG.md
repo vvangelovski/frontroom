@@ -18,3 +18,6 @@ for coding agents and six example sites.
 - `live` is empty in Wagtail's preview and for a block without an id that lasts. Write
   `{% if live %} data-live="{{ live }}"{% endif %}`.
 - A guide to live parts beside a form, and browser tests in CI.
+- The restaurant example can be tried in two windows, step by step, and started again with `DATA_DIR`.
+- A guide for a Wagtail site that exists: it keeps its addresses, and can take Frontroom out again without losing
+  content. The skill said to use `site_patterns()` there, which moves Wagtail's admin to `/cms/`.

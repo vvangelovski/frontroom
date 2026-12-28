@@ -1,0 +1,3 @@
+body { max-width: 40rem; margin: 2rem auto; font-family: Georgia, serif; }
+header { padding-bottom: 1rem; border-bottom: 3px double; }
+.errorlist { color: #a00; }

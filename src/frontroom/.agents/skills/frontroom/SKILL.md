@@ -57,15 +57,20 @@ Paths are from this skill's folder. Do them in this order.
 
 ## In a site that exists
 
-1. Install the package, and add `frontroom`, `backroom` and `django.contrib.admin` to `INSTALLED_APPS`: your
-   own apps first, then `frontroom`, then `backroom`, all above the ones from Wagtail.
-2. `site_patterns(admin.site)` from `frontroom.urls` has the login, both admins, documents and pages. Put it last in
-   `urlpatterns`, in the place of the ones from Wagtail. It uses `/cms/`, `/data/` and `/look.css`: links to
-   another address of Wagtail's admin break, so say so first.
-3. Settings: compare with `../../../site_template/config/settings.py`, mostly `FRONTROOM` and `BACKROOM`. All of
-   `FRONTROOM` is in `../../../conf.py`.
-4. `DataPageMixin` before `Page` on the page model with data blocks. A template of your own needs
-   an element with `id="block-{{ block.id }}"` around each block, as `frontroom/page.html` has.
+Follow <https://github.com/vvangelovski/frontroom/blob/main/docs/existing-site.md>, every change of which is tested. In
+short, and in this order:
+
+1. **Look first**: the versions (Wagtail 8.1, or that upgrade comes first and alone), the addresses in `urls.py`, the
+   base template, and the forms and functions that save. Run the site's tests, and write down what has to stay.
+2. `frontroom` and `backroom` in `INSTALLED_APPS`, after the site's own apps and above the ones from Wagtail.
+3. **Keep the addresses.** Only the line of Django's admin changes, from `admin.site.urls` to `site_urls(admin.site)`
+   from `backroom`. Don't use `site_patterns()` there: it moves Wagtail's admin to `/cms/`, and takes `/data/` and
+   `/look.css` from whatever has them. If they want that all the same, say what breaks before you do it.
+4. `DataPageMixin` before `Page` on the page model with data blocks. A template of your own needs an element with
+   `id="{% block_anchor block %}"` around each.
+5. Without `frontroom/site.css`, copy its rule for `.field-leave_empty`. Otherwise people see the trap for programs.
+6. **Taking it out**: the content of the blocks first, then the code. Wagtail shows a page without a block that it doesn't
+   know, and deletes it when somebody saves. The guide has the script and the migration.
 
 ## Rules that keep the sites alike
 

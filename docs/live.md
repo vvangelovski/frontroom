@@ -29,10 +29,9 @@ is news, never a reservation.
 
 ## Add it
 
-**1. Install frontroom**, as in
-["In a site that exists"](../src/frontroom/.agents/skills/frontroom/SKILL.md#in-a-site-that-exists). That's the
-apps in `INSTALLED_APPS`, yours first, and `site_patterns` in `urls.py`. `APP_DIRS` or its loader has to be on, and
-the context processor `django.template.context_processors.request`.
+**1. Install frontroom**, as in [the guide for a site that you have](existing-site.md#add-it): the apps in
+`INSTALLED_APPS`, yours first, and the rule in your styles that hides the field for programs. Nothing in `urls.py` has
+to change for this.
 
 **2. Load the script** in the `<head>` of your base template. A site that extends `frontroom/base.html` has it.
 

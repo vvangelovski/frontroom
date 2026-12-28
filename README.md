@@ -67,8 +67,12 @@ types, without losing what they typed.
 | [`seeding`](src/frontroom/seeding.py) | Helpers for commands that fill a site with made-up data and accounts |
 | [`testing`](src/frontroom/testing.py) | Checks for every site: who gets in where, every link and admin page, labels, and texts that may not leak |
 
-The settings are in [`conf.py`](src/frontroom/conf.py). To add it to a Wagtail site that you have, follow
-["In a site that exists"](src/frontroom/.agents/skills/frontroom/SKILL.md#in-a-site-that-exists).
+The settings are in [`conf.py`](src/frontroom/conf.py).
+
+## In a Wagtail site that you have
+
+[This guide](docs/existing-site.md) adds one block with a form to a site that's running. Its addresses, its templates and
+its login stay as they are, and the guide ends with the way back out. `frontroom new` is only for new sites.
 
 ## Examples
 
@@ -129,7 +133,8 @@ files, and [their README](src/frontroom/.agents/skills/frontroom-deploy/assets/d
 
 - No payments, no email and no accounts for visitors. Add what you need.
 - The website's templates are in English. Override them for another language.
-- Wagtail's admin has to be at `/cms/`, and Backroom at `/data/`.
+- In a new site, Wagtail's admin is at `/cms/` and Backroom at `/data/`, with no setting for others. A site that
+  you have [keeps its own addresses](docs/existing-site.md#which-addresses-it-takes), but not one login for both.
 - A new site has settings for your own computer. Its README lists what to change before it goes public,
   and `frontroom-deploy` does much of it.
 

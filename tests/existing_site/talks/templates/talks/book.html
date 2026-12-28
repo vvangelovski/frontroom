@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Book a talk{% endblock %}
+{% block content %}
+<h1>Book a talk</h1>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Book</button></form>
+{% endblock %}
