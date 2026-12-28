@@ -31,6 +31,7 @@ Paths are from this skill's folder.
    website or mail already (`dig` or a look in the browser; mail records stay as they are), and does the
    site have real content or still that of the template? Docker or Podman: Docker, unless they have a
    preference. Podman has nothing running as root, and whoever gets into the user `site` isn't root either.
+   But with each release its visitors see errors for up to twelve seconds, and with Docker they don't.
 2. **Costs.** `python scripts/costs.py`, or `references/costs.md` with its date. Show the table with the
    total before anything is made. The cheapest sizes are often sold out, so have a second choice.
 3. **Add the files**: `python scripts/add_deploy.py SITE`. The site has to be in git. In its
@@ -68,6 +69,7 @@ Paths are from this skill's folder.
    - `site manage shell -c "from django.contrib.auth.models import User; print(User.objects.filter(is_active=True))"`
      shows no account from the examples.
    - `site test-email` arrived, if the site sends any.
+   - `site logs web` has no line of `frontroom.health`. Each answer of the site has an `X-Request-ID`, and `grep` finds it there.
    - After `ssh root@ADDRESS reboot`, it comes back by itself.
 7. **Hand over**: what it costs a month and where that's cancelled, that `RESTIC_PASSWORD` is saved
    somewhere else (ask them to confirm it), `site refresh` once a month, and what's still open.
@@ -85,7 +87,9 @@ Paths are from this skill's folder.
 - Going back after a release that doesn't start takes back the code, never a migration. So the release before has
   to run with the new database. Deleting or renaming a column breaks it: first stop using it, then delete it in
   the next release. A new field with only `default=` breaks it too, as soon as somebody adds a record, because the
-  old code doesn't fill it in. Give it `db_default=` as well (Django 5.0), or `null=True`.
+  old code doesn't fill it in. Give it `db_default=` as well (Django 5.0), or `null=True`. `deploy/README.md` has the steps.
+- `site restore-dump` and `site restore` lose what people entered since. Say how much that is, in hours or records, and wait
+  for a yes.
 
 ## When not to
 
@@ -93,7 +97,8 @@ More than one server, no minute of outage allowed, or nobody who'd look at it on
 is the better choice. Say so. One server has an outage when it restarts for updates, and stays down if it
 dies until somebody runs the steps under "The server is gone".
 
-What was tried, and what never was, is in `references/tried.md`. Say it before the first real server.
+What was tried, and what never was, is in `references/tried.md`. Say it before the first real server. If the site matters,
+offer the rehearsal in `references/rehearsal.md` first. It costs a few euros, so it needs its own yes.
 
 When something is odd, read `references/problems.md`. It also has another provider. A new major version
 of PostgreSQL is in `deploy/README.md`.

@@ -47,7 +47,7 @@ those accounts in Backroom. From SQLite there's no such way.
 
 | To | Run |
 | --- | --- |
-| Send a new version | `deploy/push.sh site@ADDRESS`. If it doesn't start, the one before runs again |
+| Send a new version | `deploy/push.sh site@ADDRESS`. If it doesn't start, the one before runs again. With Podman visitors see errors for up to twelve seconds, since everything starts again |
 | See how it is | `ssh site@ADDRESS site status` |
 | Read the log | `ssh -t site@ADDRESS site logs` |
 | Change a setting | Edit `site.env` there, then `site up` |
