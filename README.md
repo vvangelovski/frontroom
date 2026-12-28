@@ -174,6 +174,8 @@ files, and [their README](src/frontroom/.agents/skills/frontroom-deploy/assets/d
 
 Only the newest commit gets corrections. Names can change from one to the next, and [the changelog](CHANGELOG.md) says which did.
 
+Found a security hole? [Report it privately](SECURITY.md), not in an issue.
+
 ## Work on it
 
 ```sh
