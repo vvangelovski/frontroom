@@ -387,3 +387,49 @@ class SearchTests(BlockTests):
         self.two_columns()
         first, again = (Forms(self.client.get("/").content.decode()).ids for _ in range(2))
         self.assertEqual(first, again)
+
+
+class SaveTests(BlockTests):
+    """The receipt block of this site: its own form and service, and nothing copied from the package."""
+
+    def setUp(self):
+        super().setUp()
+        self.publish(
+            courses("south", TOP), columns([], [courses("south", RIGHT, "receipt_courses")])
+        )
+
+    def test_the_way_to_a_receipt(self):
+        response = self.send(RIGHT)
+        self.assertRedirects(response, f"/receipt/{Enrolment.objects.get().code}/")
+
+    def test_the_last_place_goes_between_the_check_and_saving(self):
+        """The course is still on offer when the form is checked, and full when it's saved."""
+        course = Course.objects.get(slug="drawing")
+        course.places = 1
+        course.save()
+        Enrolment.objects.create(course=course, name="Quicker", email="q@example.com")
+        address = f"/?{TOP}-q=etch"
+        response = self.send(RIGHT, address)
+        self.assertEqual(response.status_code, 422)
+        blocks = self.blocks(response)
+        self.assertEqual(
+            blocks[RIGHT]["form"].errors, {"course": ["The last place has just gone."]}
+        )
+        self.assertEqual(blocks[RIGHT]["form"]["name"].value(), "Mira")
+        self.assertEqual(blocks[TOP]["form"].errors, {})
+        self.assertEqual([c.name for c in blocks[TOP]["records"]], ["Etching"])
+        self.assertEqual(Enrolment.objects.get().name, "Quicker")
+        self.assertEqual(self.send(RIGHT, address, course="etching").status_code, 302)
+
+    def test_what_a_person_may_choose_depends_on_the_request(self):
+        Course.objects.filter(slug="drawing").update(members_only=True)
+        self.assertEqual(self.send(RIGHT).status_code, 422)
+        self.client.force_login(make_user("member", "Mem Ber"))
+        self.assertEqual(self.send(RIGHT).status_code, 302)
+
+    def test_other_exceptions_are_not_hidden(self):
+        with (
+            mock.patch("website.forms.enrol", side_effect=RuntimeError("Broken")),
+            self.assertRaisesMessage(RuntimeError, "Broken"),
+        ):
+            self.send(RIGHT)

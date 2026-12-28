@@ -21,6 +21,7 @@ site: docs/blocks.md in the repository says how.
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
+from django.core.exceptions import ValidationError
 from django.http import HttpResponseRedirect, QueryDict
 from wagtail import blocks
 from wagtail.blocks.list_block import ListValue
@@ -173,11 +174,16 @@ class DataPageMixin:
         if too_many(request):
             form.add_error(None, "That’s a lot at once. Try again in ten minutes.")
         if form.is_valid():
-            saved = form.save()
-            if hasattr(form, "get_success_url"):
-                return HttpResponseRedirect(form.get_success_url(saved))
-            query = urlencode([*queries.searches(), ("sent", block_id)])
-            return HttpResponseRedirect(f"{request.path}?{query}#block-{block_id}")
+            try:
+                saved = form.save()
+            except ValidationError as error:
+                # What could only be known while saving, such as that the last place is gone.
+                form.add_error(None, error)
+            else:
+                if hasattr(form, "get_success_url"):
+                    return HttpResponseRedirect(form.get_success_url(saved))
+                query = urlencode([*queries.searches(), ("sent", block_id)])
+                return HttpResponseRedirect(f"{request.path}?{query}#block-{block_id}")
         request.sent_forms = {block_id: form}
         response = super().serve(request, *args, **kwargs)
         response.status_code = 422
