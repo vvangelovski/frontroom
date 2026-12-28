@@ -1,0 +1,7 @@
+{% load frontroom wagtailcore_tags %}
+{% if not value.members_only or request.user.is_authenticated %}
+<div class="columns">
+  <div>{% for child in value.left %}<section id="{% block_anchor child %}">{% include_block child %}</section>{% endfor %}</div>
+  <div>{% for child in value.right %}<section id="{% block_anchor child %}">{% include_block child %}</section>{% endfor %}</div>
+</div>
+{% endif %}

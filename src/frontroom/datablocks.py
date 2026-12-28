@@ -14,16 +14,50 @@ Data from the project's own models in a Wagtail page, declared in Python::
             live = 20                    # Look for changes every 20 seconds. Optional.
 
 The template gets ``records``, ``form``, ``filters``, ``block_id`` and ``is_sent``. The model of the
-page needs ``DataPageMixin``. ``frontroom/page.html`` passes on the ``block_id``.
+page needs ``DataPageMixin``. A block can be on a page more than once, also inside the layouts of a
+site: docs/blocks.md in the repository says how.
 """
 
+from dataclasses import dataclass
 from urllib.parse import urlencode
 
 from django.http import HttpResponseRedirect
 from wagtail import blocks
+from wagtail.blocks.list_block import ListValue
+from wagtail.blocks.stream_block import StreamValue
 from wagtail.fields import StreamField
 
 from .forms import too_many
+
+
+@dataclass(frozen=True, eq=False)
+class PlacedBlock:
+    """A data block in its place on a page."""
+
+    id: str | None  # None if it has no id yet that lasts until the next request.
+    block: blocks.Block
+    value: blocks.StructValue
+    parents: tuple  # The values of the StructBlocks around it, the outermost first.
+
+
+def find_placed(block, value, block_id, parents=()):
+    """
+    The id is the one that Wagtail stores with the nearest item of a stream or a list. Inside a
+    StructBlock the names of the fields follow, such as "3f2a….right".
+    """
+    if isinstance(block, DataBlock):
+        yield PlacedBlock(block_id, block, value, parents)
+    if isinstance(value, StreamValue):
+        for child in value:
+            yield from find_placed(child.block, child.value, child.id, parents)
+    elif isinstance(value, ListValue):
+        for child in value.bound_blocks:
+            # An item stored without an id has another ``child.id`` each time.
+            yield from find_placed(child.block, child.value, child.original_id, parents)
+    elif isinstance(value, blocks.StructValue):
+        for name, child in value.bound_blocks.items():
+            child_id = f"{block_id}.{name}" if block_id else None
+            yield from find_placed(child.block, child.value, child_id, (*parents, value))
 
 
 class DataBlock(blocks.StructBlock):
@@ -34,6 +68,21 @@ class DataBlock(blocks.StructBlock):
     def filter_records(self, records, filters):
         """``filters`` is the cleaned data of ``filter_class``."""
         return records
+
+    def get_placed(self, value, context):
+        """Where this is on the page that's being shown, if that has a ``DataPageMixin``."""
+        page = context.get("page")
+        placed = page.get_data_blocks() if isinstance(page, DataPageMixin) else []
+        for found in placed:
+            if found.value is value:
+                return found
+        # The template shows a copy of the page's value, or this isn't on the page. An id that
+        # comes from a layout around it isn't one of a data block, or is one of another kind.
+        block_id = context.get("block_id")
+        for found in placed:
+            if found.id and found.id == block_id:
+                return found if found.block is self else PlacedBlock(None, self, value, ())
+        return PlacedBlock(block_id, self, value, ())
 
     def get_form(self, value, request, data=None, files=None):
         form_class = getattr(self.meta, "form_class", None)
@@ -53,7 +102,7 @@ class DataBlock(blocks.StructBlock):
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
         request = context.get("request")
-        block_id = context.get("block_id")
+        block_id = self.get_placed(value, context).id
         query = request.GET if request else {}
         records = self.get_records(value, request)
         filters = None
@@ -63,6 +112,7 @@ class DataBlock(blocks.StructBlock):
                 records = self.filter_records(records, filters.cleaned_data)
         sent = getattr(request, "sent_forms", {}).get(block_id)
         context.update(
+            block_id=block_id,
             records=records,
             filters=filters,
             form=sent or self.get_form(value, request),
@@ -75,17 +125,34 @@ class DataBlock(blocks.StructBlock):
 class DataPageMixin:
     """For a page with data blocks. Takes the forms that visitors send from them."""
 
+    def get_data_blocks(self):
+        """Every data block on this page, also those inside other blocks."""
+        return [
+            placed
+            for field in self._meta.get_fields()
+            if isinstance(field, StreamField)
+            for placed in find_placed(None, getattr(self, field.name), None)
+        ]
+
     def find_data_block(self, block_id):
-        for field in self._meta.get_fields():
-            if isinstance(field, StreamField):
-                for child in getattr(self, field.name):
-                    if child.id == block_id and isinstance(child.block, DataBlock):
-                        return child
-        return None
+        """``None`` as well if there are two with this id, since only one of them was meant."""
+        found = [placed for placed in self.get_data_blocks() if placed.id == block_id]
+        return found[0] if len(found) == 1 else None
+
+    def accepts_block(self, placed, request):
+        """
+        Whether ``placed`` takes forms from this visitor. For a layout that hides what's in it from
+        some people: its value is in ``placed.parents``.
+        """
+        return True
 
     def serve(self, request, *args, **kwargs):
         block_id = request.POST.get("block")
-        child = self.find_data_block(block_id) if block_id else None
+        if not block_id or getattr(request, "is_preview", False):
+            return super().serve(request, *args, **kwargs)
+        child = self.find_data_block(block_id)
+        if child and not self.accepts_block(child, request):
+            child = None
         form = child and child.block.get_form(child.value, request, request.POST, request.FILES)
         if not form:
             return super().serve(request, *args, **kwargs)

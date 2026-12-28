@@ -1,0 +1,7 @@
+{% extends "frontroom/page.html" %}{% load wagtailcore_tags %}
+{% block content %}{{ block.super }}
+<aside>{% for block in page.aside %}
+<section id="block-{{ block.id }}">{% include_block block with block_id=block.id %}</section>
+{% endfor %}</aside>
+<form method="post" id="newsletter">{% csrf_token %}<input type="hidden" name="newsletter" value="1"><button>Subscribe</button></form>
+{% endblock %}

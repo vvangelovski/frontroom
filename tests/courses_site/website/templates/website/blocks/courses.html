@@ -1,0 +1,8 @@
+<h2>{{ value.school }}</h2>
+{% if is_sent %}<p class="thanks" role="status">You’re in.</p>{% endif %}
+<form class="filters" action="#block-{{ block_id }}">
+  {% include "frontroom/fields.html" with form=filters %}
+  <button>Search</button>
+</form>
+<ul id="list-{{ block_id }}" data-live="1">{% for course in records %}<li>{{ course.name }}</li>{% endfor %}</ul>
+{% include "frontroom/form.html" with title="Enrol" button="Enrol" %}

@@ -3,6 +3,7 @@ from django.conf import settings
 from django.utils.html import format_html
 
 from ..conf import setting
+from ..datablocks import DataPageMixin
 
 register = template.Library()
 
@@ -15,6 +16,24 @@ def site_name():
 @register.simple_tag
 def frontroom_setting(name):
     return setting(name)
+
+
+@register.simple_tag(takes_context=True)
+def block_anchor(context, child):
+    """
+    The id of the element around a block in a layout, for links and for the way back after a form::
+
+        <section id="{% block_anchor child %}">{% include_block child %}</section>
+
+    ``child`` is an item of a stream, or a field such as ``value.right``.
+    """
+    value = getattr(child, "value", child)
+    page = context.get("page")
+    if isinstance(page, DataPageMixin):
+        for placed in page.get_data_blocks():
+            if placed.value is value:
+                return f"block-{placed.id}"
+    return f"block-{getattr(child, 'id', None)}"
 
 
 @register.simple_tag(takes_context=True)
