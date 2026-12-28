@@ -9,7 +9,7 @@
 <div class="part part-text">
   {% if is_late %}<p class="problem" role="alert">This can’t be cancelled here any more. Please call us.</p>{% endif %}
   {% if booking.status == "booked" %}
-  <p>It takes {{ booking.minutes }} minutes and costs {% if booking.service.is_from %}from {% endif %}€{{ booking.price|floatformat:"-2" }}.{% if booking.email %} We’ve emailed you the address of this page.{% endif %}</p>
+  <p>It takes {{ booking.minutes }} minutes and costs {% if booking.service.is_from %}from {% endif %}€{{ booking.price|floatformat:"-2" }}.{% if booking.email %} We’ve emailed you a private link to it, so you can come back from any device. <a href="{% url 'ask_link' %}">No email?</a>{% endif %}</p>
   {% if can_change %}
   <p><a class="button" href="{% url 'move' booking.code %}">Move it</a></p>
   <details>

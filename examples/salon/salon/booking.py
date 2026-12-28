@@ -17,6 +17,29 @@ class TooLate(Exception):
     """It can't be changed any more, or not by the customer."""
 
 
+class Changed(TooLate):
+    """It isn't what the customer was looking at any more."""
+
+
+class NotTheirs(Exception):
+    """The link was stopped, or the booking is somebody else's by now."""
+
+
+def hold(booking, seen=None, may=None):
+    """
+    The booking as it is now, and nobody else can change it until we're done. ``may`` is asked about
+    that one, because a link can be stopped between opening the page and pressing the button.
+    """
+    fresh = Booking.objects.select_for_update().get(pk=booking.pk)
+    if may and not may(fresh):
+        raise NotTheirs
+    if not can_change(fresh):
+        raise TooLate
+    if seen is not None and seen != fresh.seen:
+        raise Changed
+    return fresh
+
+
 def candidates(service, start, stylist=None, without=None):
     """Who can do it then, among those that strangers may book."""
     stylists = able(service)
@@ -55,15 +78,18 @@ def can_change(booking):
     return booking.status == Booking.Status.BOOKED and booking.starts - timezone.now() >= CHANGES
 
 
-def move(booking, start, stylist=None):
-    """For the website. If it raises ``Taken``, the old time is still theirs."""
+def move(booking, start, stylist=None, seen=None, may=None, **details):
+    """
+    For the website. If it raises ``Taken``, the old time is still theirs. With ``seen``, only if the
+    booking is still what they decided about.
+    """
     for one in candidates(booking.service, start, stylist, booking):
         try:
             with transaction.atomic():
                 # As it is now, because the salon may have cancelled it a moment ago.
-                fresh = Booking.objects.select_for_update().get(pk=booking.pk)
-                if not can_change(fresh):
-                    raise TooLate
+                fresh = hold(booking, seen, may)
+                for name, value in details.items():
+                    setattr(fresh, name, value)
                 fresh.stylist, fresh.starts = one, start
                 fresh.reminded_of = None
                 needs_no_reminder(fresh)
@@ -76,10 +102,13 @@ def move(booking, start, stylist=None):
 
 
 @transaction.atomic
-def cancel(booking, by_customer=False):
-    fresh = Booking.objects.select_for_update().get(pk=booking.pk)
-    if not (can_change(fresh) if by_customer else fresh.status == Booking.Status.BOOKED):
-        raise TooLate
+def cancel(booking, by_customer=False, seen=None, may=None):
+    if by_customer:
+        fresh = hold(booking, seen, may)
+    else:
+        fresh = Booking.objects.select_for_update().get(pk=booking.pk)
+        if fresh.status != Booking.Status.BOOKED:
+            raise TooLate
     fresh.status = Booking.Status.CANCELLED
     fresh.save()
     letters.send_after(fresh, "cancelled")

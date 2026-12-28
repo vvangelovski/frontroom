@@ -1,14 +1,15 @@
 {% autoescape off %}Hello {{ booking.name }},
 
-{% if kind == "booked" %}You have an appointment:{% elif kind == "moved" %}Your appointment has moved. It's now:{% elif kind == "cancelled" %}This appointment is cancelled, and you don't have to do anything:{% else %}We're expecting you soon:{% endif %}
+{% if kind == "booked" %}You have an appointment:{% elif kind == "moved" %}Your appointment has moved. It's now:{% elif kind == "cancelled" %}This appointment is cancelled, and you don't have to do anything:{% elif kind == "link" %}Here's your appointment, with a new link to its page:{% else %}We're expecting you soon:{% endif %}
 
 {{ booking.service }} with {{ booking.stylist }}
 {{ booking.starts|date:"l j F Y, H:i" }}
 
-{% if kind == "cancelled" %}To book another one:
+{% if kind == "cancelled" %}To see it, or book another one:
 {{ link }}{% else %}To see, move or cancel it:
 {{ link }}
-You can do that until three hours before.{% endif %}
+You can change it until three hours before.{% endif %}
+The link is only for you. It works until {{ until|date:"j F, H:i" }}.
 
 {{ salon }}
 {% endautoescape %}

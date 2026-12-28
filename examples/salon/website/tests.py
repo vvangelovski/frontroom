@@ -1,10 +1,11 @@
+import re
 from datetime import timedelta
 
 from django.core import mail
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.utils import timezone
 
-from frontroom.testing import GeneralChecks, SiteChecks
+from frontroom.testing import HOST, GeneralChecks, SiteChecks
 from salon.models import Booking, Service, Stylist
 from salon.times import able, last_day, offered
 
@@ -68,7 +69,9 @@ class WebsiteTests(SiteChecks, TestCase):
         self.assertEqual(page.request["PATH_INFO"], booking.get_absolute_url())
         self.assertEqual((booking.starts, booking.status), (start, "booked"))
         self.assertTrue(booking.is_online)
-        self.assertIn(booking.get_absolute_url(), mail.outbox[0].body)
+        link = re.search(r"http://localhost:8000(/appointment/link/\S+)", mail.outbox[0].body)
+        self.assertContains(Client(HTTP_HOST=HOST).get(link[1], follow=True), "Wash and cut")
+        self.assertNotIn(booking.code, mail.outbox[0].body)
         self.assertEqual(mail.outbox[0].to, ["gita@example.com"])
 
         time = timezone.localtime(later).strftime("%Y-%m-%dT%H:%M")

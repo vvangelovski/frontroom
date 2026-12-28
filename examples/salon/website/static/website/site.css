@@ -78,3 +78,28 @@ summary { min-height: 2.75rem; color: var(--brand); font-weight: 600; cursor: po
   .comb .is-free { height: 5.5rem; }
   .comb b { font-size: 0.8rem; }
 }
+
+/* A customer's own appointment. */
+.appointment { display: grid; gap: 2rem; }
+.appointment > * { min-width: 0; }
+.appointment-when { margin: 0 0 0.75rem; font-size: 1.6rem; font-weight: 750; line-height: 1.2; }
+.appointment-forms .panel { margin-top: 0; background: var(--wash); border: 0; }
+.appointment-forms .filters { margin-block: 1rem; }
+.part-appointment > :is(.thanks, .problem) { margin: 0 0 1.5rem; }
+.opening + .problem { margin-top: 1.5rem; }
+.facts { margin: 0; }
+.facts div { display: grid; grid-template-columns: 6rem 1fr; gap: 0 1rem; padding-block: 0.6rem; border-top: 1px solid var(--line); }
+.facts dt { color: var(--quiet); }
+.facts dd { margin: 0; font-weight: 600; }
+.events { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.events li { padding-block: 0.3rem; }
+.events time { display: inline-block; min-width: 7rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.part h3 { margin-top: 1.5rem; }
+.appointment-forms > h3:first-child { margin-top: 0; }
+.visits { margin: 0; padding: 0; list-style: none; }
+.visits li { display: flex; flex-wrap: wrap; gap: 0.1rem 1.25rem; padding-block: 0.8rem; border-top: 1px solid var(--line); }
+.visits a { font-weight: 650; }
+.part-appointments form { margin-top: 1.5rem; }
+@media (width >= 58rem) {
+  .appointment-beside { grid-template-columns: minmax(0, 1fr) 26rem; gap: 3.5rem; align-items: start; }
+}

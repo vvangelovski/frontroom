@@ -1,15 +1,21 @@
 from datetime import date, datetime, timedelta
+from urllib.parse import urlencode
 
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from wagtail.models import Site
 
 from frontroom.forms import too_many
+from salon import access, letters
 from salon import booking as actions
-from salon.models import Booking, Service, Taken
+from salon.models import Service, Taken
 from salon.times import able, last_day, offered
 
-from .forms import DetailsForm
+from .forms import AskForm, DetailsForm
+from .models import appointment_page
 
 DAYS = 14
 FASTER = "Somebody was faster: that time is taken now. Please choose another one."
@@ -83,9 +89,15 @@ def book(request, slug):
         picker = Picker(request, service)
         if too_many(request):
             form.add_error(None, "That’s a lot at once. Try again in ten minutes.")
+        theirs = {"site": Site.find_for_request(request)}
+        # Whoever works here books for others.
+        if request.user.is_authenticated and not request.user.is_staff:
+            theirs["customer"] = request.user
         if picker.time and form.is_valid():
             try:
-                booking = actions.book(service, picker.time, picker.stylist, **form.details())
+                booking = actions.book(
+                    service, picker.time, picker.stylist, **form.details(), **theirs
+                )
             except Taken:
                 pass
             else:
@@ -96,35 +108,45 @@ def book(request, slug):
     return render(request, "website/book.html", context, status=status)
 
 
-def find(code):
-    return get_object_or_404(Booking.objects.select_related("service", "stylist"), code=code)
+def find(request, code):
+    return get_object_or_404(access.bookings(request), code=code)
+
+
+def still_has(code):
+    """Staff can stop this address while its page is open."""
+    return lambda fresh: fresh.code == code
 
 
 @never_cache
 def booking(request, code):
-    found = find(code)
+    found = find(request, code)
     is_late = False
     if request.method == "POST":
         try:
-            actions.cancel(found, by_customer=True)
+            actions.cancel(found, by_customer=True, may=still_has(code))
             return redirect(found)
+        except actions.NotTheirs:
+            raise Http404 from None
         except actions.TooLate:
             is_late = True
-            found = find(code)
+            found = find(request, code)
     context = {"booking": found, "can_change": actions.can_change(found), "is_late": is_late}
     return render(request, "website/booking.html", context, status=422 if is_late else 200)
 
 
 @never_cache
 def move(request, code):
-    found = find(code)
+    found = find(request, code)
     if not actions.can_change(found):
         return redirect(found)
     picker = Picker(request, found.service, found)
     status = 200
     if request.method == "POST" and picker.time:
         try:
-            return redirect(actions.move(found, picker.time, picker.stylist))
+            moved = actions.move(found, picker.time, picker.stylist, may=still_has(code))
+            return redirect(moved)
+        except actions.NotTheirs:
+            raise Http404 from None
         except actions.TooLate:
             return redirect(found)
         except Taken:
@@ -132,3 +154,42 @@ def move(request, code):
             picker = Picker(request, found.service, found)
     context = {"booking": found, "service": found.service, "picker": picker, "gone": FASTER}
     return render(request, "website/move.html", context, status=status)
+
+
+@never_cache
+def open_link(request, secret):
+    """
+    From an email. Only opens the door, whoever or whatever follows the link, and goes on to an address
+    without the secret. The same answer for an old, a stopped and an unknown one.
+    """
+    booking = access.open_link(request, secret)
+    page = booking and appointment_page(request)
+    if page:
+        response = redirect(f"{page.get_url(request)}?{urlencode({'booking': booking.pk})}")
+    else:
+        response = redirect(f"{reverse('ask_link')}?{'closed' if booking else 'old'}=1")
+    response["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@never_cache
+def ask_link(request):
+    """Whether we know the address or not, the answer is the same."""
+    form = AskForm(request.POST or None)
+    status = 200
+    if request.method == "POST":
+        status = 422
+        if too_many(request, "ask", limit=5):
+            form.add_error(None, "That’s a lot at once. Try again in ten minutes, or call us.")
+        if form.is_valid():
+            for booking in access.can_ask(request, form.cleaned_data["email"]):
+                letters.try_to_send(booking, "link")
+                access.record(access.What.ASKED, booking)
+            return redirect(f"{reverse('ask_link')}?sent=1")
+    context = {
+        "form": form,
+        "is_old": "old" in request.GET,
+        "is_closed": "closed" in request.GET,
+        "is_sent": "sent" in request.GET,
+    }
+    return render(request, "website/ask_link.html", context, status=status)

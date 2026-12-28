@@ -1,0 +1,18 @@
+<h2>{{ value.heading }}</h2>
+{% if is_sample %}<p class="help">An example. Each customer sees their own.</p>{% endif %}
+<div id="appointments-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
+  {% if records is None %}
+  <p>With an account, you see all of them here.</p>
+  {% elif records %}
+  <ul class="visits">
+    {% for one in records %}<li>{% if address %}<a href="{{ address }}?booking={{ one.number }}">{{ one.starts|date:"l j F Y, H:i" }}</a>{% else %}<b>{{ one.starts|date:"l j F Y, H:i" }}</b>{% endif %} <span>{{ one.service }} with {{ one.stylist }}</span> <span class="quiet">{{ one.status_label }}</span></li>{% endfor %}
+  </ul>
+  {% else %}
+  <p>{{ value.nothing|linebreaksbr }}</p>
+  {% endif %}
+</div>
+{% if records is None %}
+<p><a class="button" href="{% url 'wagtailadmin_login' %}?next={{ request.path|urlencode }}">Sign in</a></p>
+{% elif not is_sample %}
+<form method="post" action="{% url 'sign_out' %}">{% csrf_token %}<button>Sign out</button></form>
+{% endif %}

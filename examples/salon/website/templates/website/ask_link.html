@@ -1,0 +1,19 @@
+{% extends "frontroom/base.html" %}
+{% block title %}A new link to your appointment{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="opening">
+  <h1>{% if is_sent %}Look at your email{% else %}Get a new link{% endif %}</h1>
+  {% if is_sent %}<p class="intro">If we have an appointment for that address, a link to it is on its way. It can take a few minutes.</p>
+  {% else %}<p class="intro">We send it to the address that you booked with.</p>{% endif %}
+</div>
+{% if not is_sent %}
+{% if is_old %}<p class="problem" role="alert">This link doesn’t work any more. Ask for a new one here, or call us.</p>{% endif %}
+{% if is_closed %}<p class="problem" role="alert">We can’t show your appointment right now. It still stands. Please call us to change it.</p>{% endif %}
+<form method="post" class="panel">
+  {% csrf_token %}
+  {% include "frontroom/fields.html" %}
+  <button>Send me a link</button>
+</form>
+{% endif %}
+{% endblock %}

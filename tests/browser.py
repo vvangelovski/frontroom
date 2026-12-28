@@ -25,7 +25,7 @@ with sync_playwright() as play:
     print(f"{browser.browser_type.name} {browser.version}", flush=True)
     browser.close()
 
-for site in ["tests/courses_site", "examples/restaurant", "examples/directory"]:
+for site in ["tests/courses_site", "examples/restaurant", "examples/directory", "examples/salon"]:
     command = [sys.executable, "manage.py", "test", "website.test_browser"]
     if is_short:
         command += ["--tag", "browsers"]

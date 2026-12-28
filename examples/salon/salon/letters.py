@@ -10,7 +10,10 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
+
+from .models import PrivateLink
 
 log = logging.getLogger(__name__)
 
@@ -18,6 +21,7 @@ SUBJECTS = {
     "booked": "Your appointment on {when}",
     "moved": "Your appointment is now on {when}",
     "cancelled": "Your appointment on {when} is cancelled",
+    "link": "The page of your appointment on {when}",
     "reminder": "See you on {when}",
 }
 
@@ -26,13 +30,16 @@ def send(booking, kind):
     """Whether it was sent. Not every booking made on the phone has an address."""
     if not booking.email:
         return False
+    link, secret = PrivateLink.make(booking)
+    site = booking.site.root_url if booking.site else settings.WAGTAILADMIN_BASE_URL
     when = timezone.localtime(booking.starts)
     text = render_to_string(
         "salon/letter.txt",
         {
             "booking": booking,
             "kind": kind,
-            "link": f"{settings.WAGTAILADMIN_BASE_URL}{booking.get_absolute_url()}",
+            "link": f"{site}{reverse('open_link', args=[secret])}",
+            "until": link.expires,
             "salon": settings.WAGTAIL_SITE_NAME,
         },
     )

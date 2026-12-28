@@ -126,7 +126,7 @@ BACKROOM = {
             "title": "Salon",
             "items": ["salon.Booking", "salon.TimeOff", "salon.Stylist", "salon.Service"],
         },
-        {"title": "Access", "items": ["auth.User", "auth.Group"]},
+        {"title": "Access", "items": ["auth.User", "auth.Group", "salon.AccessEntry"]},
     ],
     # The day at the salon. An open page looks every five seconds whether it's still right.
     "HOME": "salon.board.home",

@@ -46,6 +46,27 @@ class Command(BaseCommand):
                 ],
             ),
         )
+        add_page(
+            home,
+            ContentPage(
+                title="Your visits",
+                slug="your-visits",
+                intro="Look up an appointment, move it or cancel it.",
+                show_in_menus=True,
+                body=[
+                    (
+                        "appointment",
+                        {
+                            "heading": "Your appointment",
+                            "help": "Free of charge until three hours before. Your time stays "
+                            "yours until you’ve chosen another one.",
+                            "layout": "beside",
+                        },
+                    ),
+                    ("appointments", {"heading": "All your appointments"}),
+                ],
+            ),
+        )
         if not User.objects.filter(username="admin").exists():
             make_user("admin", "Ada Admin", superuser=True)
         make_user("writer", "Vera Writer", ["Website writers"])

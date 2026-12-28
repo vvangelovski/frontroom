@@ -8,7 +8,7 @@ from django.utils.text import slugify
 
 from frontroom.seeding import check_debug, make_group, make_user
 from salon.models import QUARTER, Booking, Hours, Service, Stylist, TimeOff
-from salon.times import Plan, at
+from salon.times import Plan, able, at, offered
 
 SERVICES = [
     (
@@ -49,7 +49,7 @@ CUSTOMERS = [
 
 
 class Command(BaseCommand):
-    help = "Fill the salon, around today. Makes the accounts admin, desk and ivo."
+    help = "Fill the salon, around today. Makes accounts for staff and two customers."
 
     @transaction.atomic
     def handle(self, **options):
@@ -97,7 +97,27 @@ class Command(BaseCommand):
         today = timezone.localdate()
         self.add_time_off(today)
         self.add_bookings(today, services)
-        self.stdout.write("Added the salon, and the accounts admin, desk and ivo.")
+        self.add_customers(today, services["Dry cut"])
+        self.stdout.write("Added the salon, and the accounts admin, desk, ivo, nora and tomas.")
+
+    def add_customers(self, today, service):
+        """Two with an account: nora has two bookings, and tomas has one."""
+        first, last = today + timedelta(days=3), today + timedelta(days=30)
+        days = [d for d in offered(service, able(service), first, last).values() if len(d) > 4]
+        for username, name, count in [("nora", "Nora Field", 2), ("tomas", "Tomas Berg", 1)]:
+            user = make_user(username, name)
+            for _ in range(count):
+                start, stylists = list(days.pop(0).items())[2]
+                Booking.objects.create(
+                    service=service,
+                    stylist=stylists[0],
+                    starts=start,
+                    name=name,
+                    email=user.email,
+                    customer=user,
+                    is_online=True,
+                    note="Always pays in coins.",
+                )
 
     def add_time_off(self, today):
         new_year = date(today.year + 1, 1, 1)

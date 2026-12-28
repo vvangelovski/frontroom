@@ -389,7 +389,7 @@ class DeskTests(SiteChecks, TestCase):
         self.press(booking, "Arrived")
         self.press(booking, "Done")
         self.assertEqual(booking.status, "done")
-        self.assertEqual(set(self.buttons(booking)), {"Back to booked"})
+        self.assertEqual(set(self.buttons(booking)), {"Back to booked", "Stop private links"})
         self.press(booking, "Back to booked")
         self.press(booking, "Cancel the booking")
         self.assertEqual(booking.status, "cancelled")

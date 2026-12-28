@@ -1,0 +1,58 @@
+{# Gets plain values, never the booking. What changes by itself is beside the forms, not around them. #}
+<h2>{{ value.heading }}</h2>
+{% if is_sample %}<p class="help">An example. Each customer sees their own.</p>{% endif %}
+{% if is_sent and records %}<p class="thanks" role="status">Done. This is how it is now.</p>{% endif %}
+{% if problem %}<div class="problem" role="alert">{{ problem }}</div>{% endif %}
+{% if records %}
+<div class="appointment appointment-{{ value.layout }}">
+  <div>
+    <div id="appointment-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
+      <p class="appointment-when">{% if records.status == "booked" %}{{ records.starts|date:"l j F, H:i" }}{% else %}{{ records.status_label }}{% endif %}</p>
+      <dl class="facts">
+        <div><dt>Status</dt><dd>{{ records.status_label }}</dd></div>
+        <div><dt>When</dt><dd>{{ records.starts|date:"l j F, H:i" }}, {{ records.minutes }} minutes</dd></div>
+        <div><dt>What</dt><dd>{{ records.service }} with {{ records.stylist }}</dd></div>
+        <div><dt>Price</dt><dd>{% if records.is_from %}from {% endif %}€{{ records.price|floatformat:"-2" }}</dd></div>
+      </dl>
+      {% if records.status == "booked" and not records.can_change %}<p>It’s less than three hours away. To change it, please call us.</p>{% endif %}
+      {% if records.events %}
+      <h3>What happened</h3>
+      <ol class="events">
+        {% for event in records.events %}<li><time datetime="{{ event.at|date:'c' }}">{{ event.at|date:"j M, H:i" }}</time> {{ event.label }}{% if event.kind == "moved" %} to {{ event.starts|date:"l j F, H:i" }}{% elif event.kind == "booked" or event.kind == "back" %} for {{ event.starts|date:"l j F, H:i" }}{% endif %}</li>{% endfor %}
+      </ol>
+      {% endif %}
+    </div>
+    {% if records.status == "cancelled" or records.status == "missed" %}<p><a class="button" href="/#prices">Book another time</a></p>{% endif %}
+  </div>
+  {% if actions or is_sample %}
+  <div class="appointment-forms">
+    {% if value.help %}<p>{{ value.help|linebreaksbr }}</p>{% endif %}
+    {% for form in actions %}{% if form.name == "move" %}
+    <h3>{{ form.title }}</h3>
+    <form class="filters" action="#block-{{ block_id }}">
+      <input type="hidden" name="booking" value="{{ records.number }}">
+      {% include "frontroom/fields.html" with form=filters %}
+      <button>Show</button>
+    </form>
+    <form method="post" class="panel" action="#block-{{ block_id }}">
+      {% include "website/blocks/_action.html" %}
+      {% if not form.has_times %}<p class="help">Nothing is free with {{ records.stylist }} in that week. Choose a later day above, or call us.</p>{% endif %}
+      <button>{{ form.button }}</button>
+    </form>
+    {% else %}
+    <details{% if form.errors %} open{% endif %}>
+      <summary>{{ form.title }}</summary>
+      <form method="post" action="#block-{{ block_id }}">
+        {% include "website/blocks/_action.html" %}
+        <p>The time goes to somebody else then.</p>
+        <button>{{ form.button }}</button>
+      </form>
+    </details>
+    {% endif %}{% empty %}<p class="help">Here they can move or cancel it.</p>{% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<p>{{ value.nothing|linebreaksbr }}</p>
+<p><a class="button" href="{% url 'ask_link' %}">Email me a new link</a></p>
+{% endif %}

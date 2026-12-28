@@ -8,10 +8,10 @@ from django.utils import timezone
 
 from frontroom.admin import OwnedAdmin
 
+from . import access, letters
 from . import booking as book
-from . import letters
 from .board import address
-from .models import Booking, Hours, Service, Stylist, Taken, TimeOff
+from .models import AccessEntry, Booking, Hours, Service, Stylist, Taken, TimeOff
 from .times import Plan
 
 Status = Booking.Status
@@ -113,7 +113,7 @@ class BookingAdmin(OwnedAdmin, admin.ModelAdmin):
         }
     }
     row_actions = ["arrive", "finish"]
-    object_actions = ["arrive", "finish", "miss", "cancel", "put_back"]
+    object_actions = ["arrive", "finish", "miss", "cancel", "put_back", "stop_links"]
 
     def get_changeform_initial_data(self, request):
         """The board links to a time with ?starts=2027-01-08T10:15."""
@@ -135,11 +135,19 @@ class BookingAdmin(OwnedAdmin, admin.ModelAdmin):
             obj.reminded_of = None
             book.needs_no_reminder(obj)
         super().save_model(request, obj, form, change)
-        if not is_new_time or obj.status != Status.BOOKED:
+        if obj.status != Status.BOOKED:
+            return
+        if not is_new_time:
+            if "email" in form.changed_data:
+                # Saving has stopped the links of the old address.
+                self.write_to(request, obj, "link")
             return
         self.warn(request, obj)
+        self.write_to(request, obj, "moved" if change else "booked")
+
+    def write_to(self, request, obj, kind):
         if obj.starts > timezone.now() and obj.email:
-            letters.send_after(obj, "moved" if change else "booked")
+            letters.send_after(obj, kind)
             self.message_user(request, f"{obj.name} gets an email about it.")
 
     def warn(self, request, obj):
@@ -228,3 +236,37 @@ class BookingAdmin(OwnedAdmin, admin.ModelAdmin):
     def put_back(self, request, obj):
         statuses = [Status.ARRIVED, Status.DONE, Status.MISSED, Status.CANCELLED]
         return self.go(request, obj, Status.BOOKED, *statuses)
+
+    def has_stop_links_permission(self, request, obj=None):
+        return self.may(request, obj, "cancel_booking", *Status)
+
+    @action(
+        description="Stop private links",
+        permissions=["stop_links"],
+        confirm="Every link to this booking stops working at once, also on pages that are open. "
+        "The customer can ask for a new one.",
+    )
+    def stop_links(self, request, obj):
+        access.stop_links(obj, request.user)
+        self.log_change(request, obj, "Private links stopped.")
+        self.message_user(request, f"{obj.name}: no link works any more.")
+
+
+@admin.register(AccessEntry)
+class AccessEntryAdmin(admin.ModelAdmin):
+    """To read only."""
+
+    icon = "eye"
+    list_display = ["at", "what", "booking", "user"]
+    list_filter = ["what"]
+    list_select_related = ["booking", "user"]
+    date_hierarchy = "at"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

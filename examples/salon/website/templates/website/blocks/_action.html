@@ -1,0 +1,6 @@
+{# What every form about a booking sends. "seen" is what the customer decides about, as it is on this page. #}
+{% csrf_token %}
+<input type="hidden" name="block" value="{{ block_id }}">
+<input type="hidden" name="action" value="{{ form.name }}">
+<input type="hidden" name="seen" value="{{ records.seen }}">
+{% include "frontroom/fields.html" %}
