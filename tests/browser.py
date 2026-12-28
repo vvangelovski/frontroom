@@ -8,6 +8,7 @@ E2E_TRACES, each test that fails leaves a recording there.
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -29,6 +30,19 @@ for site in ["tests/courses_site", "examples/restaurant", "examples/directory"]:
     if is_short:
         command += ["--tag", "browsers"]
     subprocess.run(command, cwd=ROOT / site, check=True)
+
+# A site that had markup and styles of its own before Frontroom came.
+sys.path.insert(0, str(ROOT / "tests/hosts"))
+from lifecycle import Host  # noqa: E402
+
+with tempfile.TemporaryDirectory() as place:
+    host = Host(place, "layouts")
+    host.add_block()
+    host.add_backroom()
+    command = [sys.executable, "manage.py", "test", "checks.in_browser"]
+    if is_short:
+        command += ["--tag", "browsers"]
+    subprocess.run(command, cwd=place, env=host.environment, check=True)
 
 if not is_short:
     command = [sys.executable, "-m", "unittest", "test_demo.BrowserTests"]

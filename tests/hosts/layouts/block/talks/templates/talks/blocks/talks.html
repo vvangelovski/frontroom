@@ -1,0 +1,33 @@
+{% load frontroom %}
+<h2>{{ value.heading }}</h2>
+{% if is_sent %}<p class="said" role="status">See you there.</p>{% endif %}
+<form class="search" role="search" aria-label="{{ value.heading }}" action="#block-{{ block_id }}">
+  {# Fields of your own need this, or a search here forgets the ones of the other blocks. #}
+  {% for name, text in filters.kept_searches %}<input type="hidden" name="{{ name }}" value="{{ text }}">{% endfor %}
+  <label for="{{ filters.q.id_for_label }}">Search</label> {{ filters.q }} <button>Search</button>
+</form>
+<div id="seats-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
+  {% for talk in records %}
+  <article class="card">
+    <h3>{{ talk }}</h3>
+    <p>{% if talk.left > 0 %}{{ talk.left }} left{% else %}Full. Please choose another one.{% endif %}</p>
+  </article>
+  {% empty %}<p>No talk like that.</p>{% endfor %}
+</div>
+{% if records.has_other_pages %}
+<nav aria-label="Pages of {{ value.heading }}">
+  {% if records.has_previous %}<a href="{% query page=records.previous_page_number %}#block-{{ block_id }}">Earlier</a>{% endif %}
+  {{ records.number }} of {{ records.paginator.num_pages }}
+  {% if records.has_next %}<a href="{% query page=records.next_page_number %}#block-{{ block_id }}">Later</a>{% endif %}
+</nav>
+{% endif %}
+{% if form %}
+<form method="post" class="booking" id="block-{{ block_id }}-form" action="#block-{{ block_id }}-form" aria-label="Book: {{ value.heading }}">
+  {% csrf_token %}<input type="hidden" name="block" value="{{ block_id }}">
+  {% if form.errors %}<div role="alert">{{ form.non_field_errors }}Please look at what's marked.</div>{% endif %}
+  {% for field in form %}
+  <p class="field-{{ field.name }}">{{ field.label_tag }} {{ field }} {{ field.errors }}</p>
+  {% endfor %}
+  <button>Book</button>
+</form>
+{% endif %}

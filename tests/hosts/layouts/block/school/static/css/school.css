@@ -1,0 +1,12 @@
+body { max-width: 40rem; margin: 2rem auto; font-family: Georgia, serif; }
+header { padding-bottom: 1rem; border-bottom: 3px double; }
+.errorlist { color: #a00; }
+/* Frontroom needs this one: the field is there for programs, and people don't see it. */
+.field-leave_empty { position: absolute; inset-inline-start: -99rem; }
+/* The rest is the look of this site. */
+body { padding-inline: 1rem; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 2rem; }
+.columns > div { min-width: 0; }
+input, select { max-width: 100%; box-sizing: border-box; font: inherit; }
+:focus-visible { outline: 3px solid #036; outline-offset: 2px; }
+.live-note { color: #555; font-style: italic; }

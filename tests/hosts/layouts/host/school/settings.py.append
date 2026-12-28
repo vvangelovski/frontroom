@@ -1,0 +1,7 @@
+
+if "PGDATABASE" not in os.environ:
+    # For the tests in a browser. In memory, a reader and a writer at the same time fail instead of waiting.
+    DATABASES["default"] |= {
+        "OPTIONS": {"transaction_mode": "IMMEDIATE"},
+        "TEST": {"NAME": BASE_DIR / "test.sqlite3"},
+    }

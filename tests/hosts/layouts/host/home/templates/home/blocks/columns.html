@@ -1,0 +1,5 @@
+{% load wagtailcore_tags %}
+<div class="columns">
+  <div>{% for child in value.left %}<div>{% include_block child %}</div>{% endfor %}</div>
+  <div>{% for child in value.right %}<div>{% include_block child %}</div>{% endfor %}</div>
+</div>

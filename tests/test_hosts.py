@@ -1,5 +1,5 @@
 """
-Kinds of Wagtail site, and one that's two of them. Each goes through docs/existing-site.md on one database: before, with
+Six kinds of Wagtail site, and one that's two of them. Each goes through docs/existing-site.md on one database: before, with
 a block, with Backroom, and without both again.
 
     python tests/test_hosts.py                  # All, as many at once as there are processors.
@@ -20,6 +20,11 @@ from lifecycle import UPDATE, Host
 # The folders of each host in tests/hosts, and the classes in ``checks`` that are only for it.
 HOSTS = {
     "plain": {},
+    "layouts": {
+        "block": ["layouts.TwoBlocks"],
+        # A layout has streams of its own, and the guide's migration needs the path to each.
+        "paths": ['""', '"columns.left"', '"columns.right"'],
+    },
     "languages": {"block": ["languages.German"]},
     "members": {},
     "desk": {"staff": ["desk.WithBackroom"]},
@@ -140,6 +145,14 @@ class HostTests(GoingThrough):
         host.steps(*UPDATE)
         kept = host.test("baseline", "removed.Uninstalled", "unconverted.Kept", snapshot="kept")
         self.assertEqual(kept["revisions"], written["revisions"])
+
+    @unittest.skipUnless("PGDATABASE" in os.environ, "tox -e postgres has it")
+    def test_the_last_seat(self):
+        host = self.make("layouts")
+        host.add_block()
+        host.add_backroom()
+        said = host.manage("test", "checks.race")
+        self.assertRegex(said, r"Ran 1 test.*\s+OK\s")
 
 
 def converted(body):
