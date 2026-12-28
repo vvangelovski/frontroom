@@ -1,0 +1,19 @@
+<h2>{{ value.heading }}</h2>
+<form class="filters" action="#block-{{ block_id }}">
+  {% include "frontroom/fields.html" with form=filters %}
+  <button>Show what’s free</button>
+</form>
+{% with dates=request.GET.urlencode %}
+<ul class="cards">
+  {% for home in records %}
+  <li>
+    {% if home.picture %}<img src="{{ home.picture.url }}" alt="">{% endif %}
+    <h3><a href="{% url 'home' home.slug %}{% if dates and not filters.errors %}?{{ dates }}{% endif %}">{{ home.name }}</a></h3>
+    <p>{{ home.get_kind_display }} for {{ home.sleeps }}, from {{ home.minimum_nights }} night{{ home.minimum_nights|pluralize }}</p>
+    <p><strong>€{{ home.nightly_price|floatformat }}</strong> a night</p>
+  </li>
+  {% empty %}
+  <li>Nothing is free then. Try other days, or fewer people.</li>
+  {% endfor %}
+</ul>
+{% endwith %}

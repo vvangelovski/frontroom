@@ -1,0 +1,104 @@
+# Patterns
+
+`references/walkthrough.md` has the basic one: list, page, form, status, dashboard. These go on top.
+
+## What each kind of site needs
+
+The directory, the event and the rentals are complete sites, with tests, in
+<https://github.com/vvangelovski/frontroom/tree/main/examples>.
+
+| Site | Records | What strangers do | What's hard |
+| --- | --- | --- | --- |
+| Courses | course, student, enrolment | enrol | a full course, drafts |
+| Directory | place, kind | search, send a place in | review, owners who edit only their own |
+| Event | room, session, speaker, ticket | reserve a ticket | the last ticket, changes on the day |
+| Rentals | home, guest, booking | search by days, ask for a stay | overlaps, prices, what stays private |
+
+## Search and filters
+
+`filter_class` is a plain `forms.Form` with every field `required=False`; `filter_records` gets its cleaned data.
+A search that isn't valid shows everything, with the error beside the field. Give numbers a maximum
+and text a `max_length`. Use `to_field_name="slug"` for a choice, so the address reads well.
+
+To search through a many-to-many field, use a subquery. A join shows records twice:
+
+```python
+Q(name__icontains=word) | Q(pk__in=Place.objects.filter(kinds__name__icontains=word))
+```
+
+## Strangers send, staff publish
+
+The model has `submitted`, `published` and `hidden`, default `submitted` and `editable=False`. The form saves
+without a status. "Publish" is an object action with its own permission. The email address of the
+sender is a field for staff that no template shows. For an entry whose address contains its name, add a few
+random letters to the slug: two people send the same name.
+
+## Owners edit their own
+
+`frontroom.admin.OwnedAdmin` limits lists, pages, search and choices to the user's own records:
+
+```python
+class PlaceAdmin(OwnedAdmin, admin.ModelAdmin):
+    owner_path = "owner"  # or "home__owner" for something that hangs from it
+    sees_all = "places.publish_place"  # these people see everything
+```
+
+Take away the fields that aren't theirs in `get_fieldsets`, and the slug in
+`get_prepopulated_fields`. Test by posting those fields as an owner: they must not change.
+
+## A map
+
+A block or view passes `places`, a list of dicts with `lat`, `lng`, `title`, `note` and `url`; the template has
+`{% include "frontroom/map.html" with map_id="..." %}`. Leaflet comes with the package. The tiles are OpenStreetMap's
+unless `FRONTROOM["TILES"]` says otherwise. The same places have to be in a list too, for those who can't use the
+map. Without GeoDjango, staff type the two coordinates.
+
+## The last one of something
+
+```python
+@transaction.atomic
+def save(self):
+    kind = TicketKind.objects.select_for_update().get(pk=self.cleaned_data["kind"].pk)
+    if TicketKind.objects.with_left().get(pk=kind.pk).left < 1:
+        return None
+    return super().save()
+
+
+def get_success_url(self, ticket):
+    return ticket.get_absolute_url() if ticket else reverse("sold_out")
+```
+
+Lock the parent, count again, then save. SQLite ignores `select_for_update()`, so a new site opens
+transactions with `IMMEDIATE`, which has the same effect. Count reserved ones as taken, and
+decide in the spec when an unpaid one is free again.
+
+## Bookings by night
+
+- A stay takes the nights from arrival up to, but not including, departure. Two stays overlap when
+  `a.arrival < b.departure and b.arrival < a.departure`. Test arriving on the day others leave.
+- Limit the days before calculating anything: not in the past, not over a year ahead, not over 28 nights.
+  A price summed night by night for the year 9999 keeps the server busy.
+- Price and home are set in `save()`, not taken from the form. Lock the home and look for overlaps again.
+- Requests block the calendar until somebody refuses them. Say so in the spec, or let them run out.
+- On PostgreSQL, an exclusion constraint on the date range is the strongest rule.
+
+A form that belongs to one record (this home) goes in its own view instead of a block, with `too_many(request)`,
+status 422 for errors and a redirect after saving.
+
+## A page for one request
+
+People come back to see the answer. With a random `code` on the model, that's the address. With a model that
+you may not change, sign its number: `signing.dumps(pk, salt=...)`, and 404 for `BadSignature`. Either way
+`never_cache`, `noindex` and `no-referrer`. Whoever has the address sees the page, so it shows no more than
+needed.
+
+## Parts that update by themselves
+
+Give the element an `id` and `data-live="15"`; `frontroom/live.js` fetches the page every 15 seconds and swaps that part.
+Don't put a form inside. For more than a few hundred people at once, cache the page for a few seconds.
+
+## A timetable
+
+A CSS grid: one row for each 15 minutes, one column for each room, sessions placed by `--at`, `--rows`
+and `--column` from the block's `get_context`. Put the time and room into each session as text too: on a phone
+the grid becomes a list.

@@ -1,0 +1,22 @@
+<h2>{{ value.heading }}</h2>
+<form class="filters" action="#block-{{ block_id }}">
+  {% include "frontroom/fields.html" with form=filters %}
+  <button>Search</button>
+</form>
+<div class="found">
+  <div>
+    <p class="quiet" role="status">{{ records|length }} place{{ records|length|pluralize }}{% if request.GET.q or request.GET.kind %}. <a href="{{ request.path }}">Show all</a>{% endif %}</p>
+    <ul class="places">
+      {% for place in records %}
+      <li>
+        <h3><a href="{{ place.get_absolute_url }}">{{ place.name }}</a></h3>
+        <p>{{ place.summary }}</p>
+        <p class="quiet">{% for kind in place.kinds.all %}{{ kind }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if place.area %} in {{ place.area }}{% endif %}</p>
+      </li>
+      {% empty %}
+      <li>Nobody here does that yet. Try another word.</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% if value.show_map %}{% with map_id="map-"|add:block_id %}<div>{% include "frontroom/map.html" %}</div>{% endwith %}{% endif %}
+</div>

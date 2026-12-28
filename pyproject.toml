@@ -1,0 +1,110 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "frontroom"
+dynamic = ["version"]
+description = "Data-driven websites with Wagtail for the pages and Django Backroom for the data"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE", "src/frontroom/static/frontroom/vendor/leaflet/LICENSE"]
+authors = [{ name = "Vasil Vangelovski" }]
+dependencies = [
+  "Django>=5.2",
+  "wagtail>=8.1",
+  "django-backroom>=0.1.0b9",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: Django",
+  "Framework :: Django :: 5.2",
+  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
+  "Framework :: Wagtail",
+  "Framework :: Wagtail :: 8",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
+[project.scripts]
+frontroom = "frontroom.cli:main"
+
+[project.urls]
+Repository = "https://github.com/vvangelovski/frontroom"
+Issues = "https://github.com/vvangelovski/frontroom/issues"
+
+[dependency-groups]
+lint = ["ruff", "djlint~=1.54.0"]
+
+[tool.hatch.version]
+path = "src/frontroom/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/frontroom"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# From Django Backroom, and the same as there.
+extend-exclude = ["examples/rentals/homes"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "DJ", "S", "SIM", "C4", "PTH", "RUF"]
+ignore = [
+  "E501",    # the formatter handles line length
+  "RUF001",  # typographic quotes in text are deliberate
+  "RUF012",  # Django's class attributes are lists by convention
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["frontroom", "website", "places", "event", "homes"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+"**/tests.py" = ["S"]
+# Settings and accounts for a computer of your own.
+"**/config/settings.py" = ["S105"]
+"src/frontroom/seeding.py" = ["S105"]
+
+# Only looks for mistakes. Its formatter would add spaces that show on the page.
+[tool.djlint]
+extend_exclude = "examples/rentals/homes"
+profile = "django"
+ignore = "D018,H015,H020,H021,H043"
+# H021: the timetable places its sessions with inline variables.
+
+[tool.tox]
+env_list = ["lint", "django52", "django60", "django61", "cleaninstall"]
+
+[tool.tox.env_run_base]
+deps = ["Pillow"]
+commands = [["python", "-m", "unittest", "discover", "-s", "tests", { replace = "posargs", extend = true }]]
+
+[tool.tox.env.django52]
+deps = ["Django~=5.2.0", "Pillow"]
+[tool.tox.env.django60]
+deps = ["Django~=6.0.0", "Pillow"]
+[tool.tox.env.django61]
+deps = ["Django~=6.1.0", "Pillow"]
+
+# The wheel in an empty environment, and a site made with it.
+[tool.tox.env.cleaninstall]
+skip_install = true
+deps = ["build"]
+commands = [["python", "tests/clean_install.py"]]
+
+[tool.tox.env.lint]
+skip_install = true
+deps = []
+dependency_groups = ["lint"]
+commands = [
+  ["ruff", "check", "."],
+  ["ruff", "format", "--check", "."],
+  ["djlint", "--lint", "--quiet", "src", "examples"],
+]

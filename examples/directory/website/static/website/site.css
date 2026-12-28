@@ -1,0 +1,27 @@
+/* Skopje Mends: the orange of a workshop apron, on paper. */
+:root {
+  --font-display: "Avenir Next", "Segoe UI Variable Display", "Trebuchet MS", system-ui, sans-serif;
+  --ink: #23211f;
+  --quiet: #625b55;
+  --wash: #f6f1ea;
+  --line: #ddd4c9;
+  --brand: #a63f12;
+  --top: #23211f;
+  --good: #edf3dd;
+  --radius: 3px;
+  --width: 74rem;
+}
+.found { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.found .map { height: 20rem; }
+.places { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.places li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.places p { margin: 0.2rem 0 0; }
+.kinds { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
+.place { display: grid; gap: 2rem; }
+.place h2 { margin-bottom: 0.75rem; }
+.field-kinds div > div { display: inline-flex; margin-inline-end: 1.2rem; min-height: 2rem; align-items: center; }
+@media (width >= 56rem) {
+  .found { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .found .map { position: sticky; top: 1rem; height: calc(100vh - 2rem); max-height: 38rem; }
+  .place { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

@@ -1,0 +1,5 @@
+{% if is_sent %}
+<p class="thanks" role="status">Thank you. We’ll have a look, and publish it if it’s right.</p>
+{% else %}
+{% include "frontroom/form.html" with title=value.heading button="Send it in" %}
+{% endif %}

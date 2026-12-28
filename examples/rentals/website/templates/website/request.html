@@ -1,0 +1,13 @@
+{% extends "frontroom/base.html" %}
+{% block title %}Your request{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block content %}
+<div class="opening"><h1>{% if booking.status == "confirmed" %}{{ booking.home.name }} is yours{% elif booking.status == "cancelled" %}This one was cancelled{% else %}We have your request{% endif %}</h1>
+{% if booking.status == "requested" %}<p class="intro">We answer within a day. Keep the address of this page: it shows the answer too.</p>{% endif %}</div>
+<dl class="part">
+  <dt>Home</dt><dd>{{ booking.home.name }}</dd>
+  <dt>Arrive</dt><dd>{{ booking.arrival|date:"l j F Y" }}, from {{ booking.home.check_in|date:"H:i" }}</dd>
+  <dt>Leave</dt><dd>{{ booking.departure|date:"l j F Y" }}, by {{ booking.home.check_out|date:"H:i" }}</dd>
+  <dt>Price</dt><dd>€{{ booking.price|floatformat }}, {{ booking.explain_price }}</dd>
+</dl>
+{% endblock %}

@@ -1,0 +1,140 @@
+/*
+ * Backroom beside Wagtail: colours, type and spacing close to those of Wagtail's admin. All of
+ * the values are ours, and nothing here comes from Wagtail's files.
+ *
+ * The first two parts use only the variables and classes that Backroom promises to keep, see
+ * https://django-backroom.readthedocs.io/en/latest/guides/styling.html. The last part doesn't.
+ */
+
+/* 1. Variables */
+:root {
+  --br-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --br-radius: 4px;
+  --br-brand: #0a7c78;
+  --br-on-brand: #fff;
+  --br-accent: light-dark(#0a7c78, #22b5ad);
+  --br-surface: light-dark(#fff, #272727);
+  --br-panel: light-dark(#f5f5f8, #212121);
+  --br-hover: light-dark(#f6f7f9, #303030);
+  --br-chosen: light-dark(#e6f4f3, #173b39);
+  --br-text: light-dark(#262626, #f0f0f0);
+  --br-muted: light-dark(#5b5b61, #bdbdbd);
+  --br-line: light-dark(#dfdfe3, #3f3f3f);
+  --br-control: light-dark(#8a8a90, #858585);
+  --br-error: light-dark(#c03530, #fb8a83);
+  --br-on-error: light-dark(#fff, #2a0d0a);
+  --br-success: light-dark(#197a56, #6fd0a5);
+  --brand-dusk: light-dark(#302161, #e4e4e4);
+}
+
+/* 2. Classes */
+/* Pairs, and not "color-scheme: dark", so that it's purple in the light theme and grey in the dark
+   one, whichever way somebody chose that. */
+.br-sidebar {
+  --br-panel: light-dark(#302161, #1b1b1b);
+  --br-surface: light-dark(#241849, #272727);
+  --br-hover: light-dark(#3f2e78, #333);
+  --br-chosen: light-dark(#4b3a88, #3a3a3a);
+  --br-text: #fff;
+  --br-muted: light-dark(#cfcade, #c4c4c4);
+  --br-line: light-dark(#4b3d7c, #3a3a3a);
+  --br-control: light-dark(#8c80b8, #7a7a7a);
+  --br-accent: #35c4bb;
+}
+/* Entries run from edge to edge, and the current one has a stripe at the edge. */
+.br-sidebar nav {
+  padding-inline: 0;
+}
+.br-sidebar nav a {
+  margin-inline: 0;
+  padding: 0.5rem 1.25rem;
+  gap: 0.85rem;
+  font-size: 0.875rem;
+  color: var(--br-muted);
+  border-radius: 0;
+}
+.br-sidebar nav a:is(:hover, [aria-current]) {
+  color: var(--br-text);
+}
+.br-sidebar nav a[aria-current]::before {
+  inset-block: 0;
+  width: 3px;
+  border-radius: 0;
+}
+.br-sidebar nav h2 {
+  margin-inline: 1.25rem;
+}
+
+h1,
+.br-section > :is(h2, legend) {
+  color: var(--brand-dusk);
+}
+h1 {
+  font-weight: 700;
+}
+
+/* Outlined in the main colour, unless it's the main one or dangerous. */
+.br-button {
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+.br-button:not(.br-button-primary, .br-button-danger, .br-button-danger-quiet, .br-search) {
+  color: var(--br-accent);
+  border-color: var(--br-accent);
+}
+
+/* Labels above their fields. */
+.br-field {
+  display: block;
+}
+.br-field > :is(label, span):first-child {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brand-dusk);
+}
+
+.br-table :is(td, tbody th) {
+  border-top-style: dashed;
+}
+.br-table tbody tr:first-child > * {
+  border-top-style: solid;
+}
+.br-table .br-row-name > a {
+  color: var(--brand-dusk);
+}
+@media (width < 48rem) {
+  .br-table {
+    font-size: 0.875rem;
+  }
+}
+.br-filter {
+  border-radius: var(--br-radius);
+}
+
+/* 3. Not promised. Look at these after an upgrade. A strip across the top, for the title of a
+   list and for the way back from a form. */
+#main > div:first-child:has(> h1),
+#main > p:has(> .br-up) {
+  margin-inline: -2rem;
+  padding: 0.9rem 2rem;
+  background: var(--br-panel);
+  border-bottom: 1px solid var(--br-line);
+}
+@media (width < 48rem) {
+  #main > div:first-child:has(> h1),
+  #main > p:has(> .br-up) {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+}
+#main:has(> div:first-child > h1),
+#main:has(> p > .br-up) {
+  padding-top: 0;
+}
+#main > p:has(> .br-up) {
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+}

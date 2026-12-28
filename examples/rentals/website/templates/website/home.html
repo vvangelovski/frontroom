@@ -1,0 +1,31 @@
+{% extends "frontroom/base.html" %}
+{% block title %}{{ home.name }}{% endblock %}
+{% block content %}
+{% if home.picture %}<img class="wide" src="{{ home.picture.url }}" alt="">{% endif %}
+<div class="opening"><h1>{{ home.name }}</h1>
+<p class="intro">{{ home.get_kind_display }} for {{ home.sleeps }}. €{{ home.nightly_price|floatformat }} a night{% if home.seasons.all %}, other prices in season{% endif %}.</p></div>
+<div class="part home">
+  <div>
+    {{ home.description|striptags|linebreaks }}
+    <ul class="facts">{% for amenity in home.amenities.all %}<li>{{ amenity }}</li>{% endfor %}<li>{% if home.pets_allowed %}Pets are welcome{% if home.pet_fee %} (€{{ home.pet_fee|floatformat }}){% endif %}{% else %}No pets{% endif %}</li></ul>
+    <p>Arrive from {{ home.check_in|date:"H:i" }}, leave by {{ home.check_out|date:"H:i" }}.</p>
+    <h2>Free nights</h2>
+    <div class="months">
+      {% for month in months %}
+      <table><caption>{{ month.first|date:"F Y" }}</caption>
+        <thead><tr><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th><th>Su</th></tr></thead>
+        <tbody>{% for week in month.weeks %}<tr>{% for day in week %}{% if day %}<td{% if not day.is_free %} class="taken"{% endif %}>{{ day.day.day }}{% if not day.is_free %}<span class="unseen"> taken</span>{% endif %}</td>{% else %}<td></td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+      {% endfor %}
+    </div>
+  </div>
+  <form method="post" class="panel" id="ask" action="#ask">
+    <h2>Ask for this home</h2>
+    {% if price is not None %}<p class="price">€{{ price|floatformat }} for these nights</p>{% endif %}
+    {% csrf_token %}
+    {% include "frontroom/fields.html" %}
+    <button>Send the request</button>
+    <p class="help">You don’t pay now. We answer within a day.</p>
+  </form>
+</div>
+{% endblock %}

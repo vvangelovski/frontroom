@@ -1,0 +1,7 @@
+{# Needs places, a list of dicts (see map.js), and map_id. #}
+{% load static frontroom %}
+<link rel="stylesheet" href="{% static 'frontroom/vendor/leaflet/leaflet.css' %}">
+{{ places|json_script:map_id }}
+<div class="map" role="region" aria-label="Map" data-map="{{ map_id }}" {% map_tiles %}></div>
+<script src="{% static 'frontroom/vendor/leaflet/leaflet.js' %}" defer></script>
+<script src="{% static 'frontroom/map.js' %}" defer></script>

@@ -1,0 +1,8 @@
+{# The form of a data block. Needs form, block_id and button. #}
+<form method="post" class="panel" id="block-{{ block_id }}-form" action="#block-{{ block_id }}-form"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>
+  {% if title %}<h2>{{ title }}</h2>{% endif %}
+  {% csrf_token %}
+  <input type="hidden" name="block" value="{{ block_id }}">
+  {% include "frontroom/fields.html" %}
+  <button>{{ button }}</button>
+</form>

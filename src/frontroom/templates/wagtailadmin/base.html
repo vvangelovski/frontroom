@@ -1,0 +1,2 @@
+{% extends "wagtailadmin/base.html" %}{% load static frontroom %}
+{% block branding_logo %}{% frontroom_setting "MARK" as mark %}{% if mark %}<img src="{% static mark %}" alt="{% site_name %}" width="60">{% else %}{{ block.super }}{% endif %}{% endblock %}

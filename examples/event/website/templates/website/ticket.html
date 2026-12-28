@@ -1,0 +1,15 @@
+{% extends "frontroom/base.html" %}
+{% block title %}Your ticket{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block content %}
+<div class="opening"><h1>{% if ticket.status == "cancelled" %}This ticket was given back{% else %}You have a ticket{% endif %}</h1></div>
+{% if ticket.status != "cancelled" %}
+<div class="part stub">
+  <p>{{ ticket.kind.name }}</p>
+  <p class="code">{{ ticket.short_code }}</p>
+  <p>{{ ticket.name }}</p>
+</div>
+<p class="part part-text">Say this code at the door. {% if ticket.status == "paid" %}It’s paid.{% else %}You pay €{{ ticket.kind.price|floatformat }} there.{% endif %} Keep the address of this page: it’s the only way back to it.</p>
+{% if ticket.status == "reserved" %}<form method="post">{% csrf_token %}<button>Give it back</button></form>{% endif %}
+{% else %}<p class="part">Somebody else can have it now. <a href="/">Back to the first page</a>.</p>{% endif %}
+{% endblock %}

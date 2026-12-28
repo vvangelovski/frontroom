@@ -1,0 +1,21 @@
+{% load tz %}<h2>{{ value.heading }}</h2>
+<div id="timetable-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>
+{% for day in days %}
+<h3 class="day">{{ day.date|date:"l j F" }}</h3>
+<div class="timetable" style="--rooms: {{ rooms|length }}">
+  {% for room in rooms %}<p class="room" style="--column: {{ forloop.counter|add:1 }}">{{ room }}</p>{% endfor %}
+  {% for start, line in day.starts %}<p class="clock" style="--at: {{ line }}" aria-hidden="true">{{ start|date:"H:i" }}</p>{% endfor %}
+  {% for session in day.sessions %}
+  <article class="session session-{{ session.kind }}{% if session.is_cancelled %} is-cancelled{% elif session.is_on %} is-on{% endif %}" style="--at: {{ session.line }}; --rows: {{ session.lines }}; --column: {% if session.column %}{{ session.column }}{% else %}2 / -1{% endif %}">
+    <p class="when">{{ session.start|date:"H:i" }} to {{ session.end|date:"H:i" }}{% if session.room %}, {{ session.room }}{% endif %}{% if session.is_on %} <strong>On now</strong>{% endif %}</p>
+    <h4>{% if session.kind == "break" %}{{ session.title }}{% else %}<a href="{{ session.get_absolute_url }}">{{ session.title }}</a>{% endif %}</h4>
+    {% if session.speakers.all %}<p>{{ session.speakers.all|join:", " }}</p>{% endif %}
+    {% if session.is_cancelled %}<p class="notice">Cancelled</p>{% endif %}
+    {% if session.notice %}<p class="notice">{{ session.notice }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% empty %}
+<p>The programme isn’t out yet.</p>
+{% endfor %}
+</div>

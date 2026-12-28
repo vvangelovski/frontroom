@@ -1,0 +1,110 @@
+# frontroom
+
+**Websites where visitors look things up or send something in, and staff look after the records behind them.**
+
+[Wagtail](https://wagtail.org/) has the pages, and [Django Backroom](https://github.com/vvangelovski/django-backroom)
+has the data. Frontroom puts the two in one site: blocks that show your own models on a Wagtail page,
+forms for visitors, one login, and an admin for the data that looks like the one for the pages.
+
+> **This is early.** Names and settings will change, it isn't on PyPI yet, and we know of no site that
+> runs on it in public. Try it, and pin the commit you try.
+
+| What visitors see | The page, in Wagtail | The records, in Backroom |
+| --- | --- | --- |
+| [![Holiday homes with a search for free nights](docs/images/rentals-website.webp)](docs/images/rentals-website.webp) | [![The same page in Wagtail's editor](docs/images/rentals-pages.webp)](docs/images/rentals-pages.webp) | [![The list of bookings, with a button to confirm a request](docs/images/rentals-data.webp)](docs/images/rentals-data.webp) |
+
+## Start a site
+
+It needs Python 3.12 or later.
+
+```sh
+pip install "frontroom @ git+https://github.com/vvangelovski/frontroom"
+frontroom new mends --name "Town Mends" --data places --data-label "Places"
+```
+
+That makes a folder with a working site, and prints the commands that run it. `places` is the app for your
+models, still empty. Begin with `SPEC.md`, one page of questions: who may do what, what has to hold when
+two people press at once, and what strangers may never see. Each answer becomes a test.
+
+## Records on a page
+
+A block says which records to show, how to filter them, and which form visitors can send:
+
+```python
+class PlacesBlock(DataBlock):
+    heading = blocks.CharBlock(default="Places")
+
+    def get_records(self, value, request):
+        return Place.objects.filter(status="published")
+
+    def filter_records(self, records, filters):
+        return records.filter(name__icontains=filters["q"])
+
+    class Meta:
+        template = "website/blocks/places.html"
+        filter_class = PlaceFilter  # An ordinary form.
+        form_class = PlaceForm  # What strangers can send.
+```
+
+Editors put it on any page. Staff work on the records with an ordinary `ModelAdmin`.
+
+## What's in it
+
+| Part | What it does |
+| --- | --- |
+| [`datablocks`](src/frontroom/datablocks.py) | `DataBlock` and `DataPageMixin`: records, filters and forms on a Wagtail page |
+| [`forms`](src/frontroom/forms.py) | `PublicFormMixin` for forms that strangers send, with a trap for programs, and a limit for each address |
+| [`urls`](src/frontroom/urls.py) | Pages at `/cms/`, data at `/data/`, and one login that takes each person to what they may use |
+| [Theme](src/frontroom/static/frontroom/backroom-theme.css) | Backroom in colours and type close to Wagtail's, light or dark as chosen there |
+| [`admin`](src/frontroom/admin.py) | `OwnedAdmin`, for people who may only see what's theirs |
+| [Live parts](src/frontroom/static/frontroom/live.js) and [maps](src/frontroom/templates/frontroom/map.html) | Parts of a page that update by themselves, and places on a map with Leaflet |
+| [`seeding`](src/frontroom/seeding.py) | Helpers for commands that fill a site with made-up data and accounts |
+| [`testing`](src/frontroom/testing.py) | Checks for every site: who gets in where, every link and admin page, labels, and texts that may not leak |
+
+The settings are in [`conf.py`](src/frontroom/conf.py). To add it to a Wagtail site that you have, follow
+["In a site that exists"](src/frontroom/.agents/skills/frontroom/SKILL.md#in-a-site-that-exists).
+
+## Examples
+
+Three complete sites, with made-up data and tests. The README of each says how to run it.
+
+| Site | Shows |
+| --- | --- |
+| [Directory](examples/directory) | Search and a map, entries that strangers send and editors publish, owners who change only their own |
+| [Event](examples/event) | A timetable that updates by itself, and tickets where the last one is sold once |
+| [Rentals](examples/rentals) | Search by days, a calendar of free nights, and bookings that can't overlap |
+
+| The event's website | Its sessions in Backroom |
+| --- | --- |
+| [![A timetable with two rooms side by side](docs/images/event-website.webp)](docs/images/event-website.webp) | [![The sessions, with a notice for each that can be changed in the list](docs/images/event-data.webp)](docs/images/event-data.webp) |
+
+## With a coding agent
+
+The package brings a skill for Claude Code, Codex, Cursor and the like: the order to build in, a small site
+from beginning to end, patterns for the hard parts, and mistakes to avoid. Install the package, then say what
+you need:
+
+> We lend tools to our neighbours. They look for one on the website and ask for it. Two of us say yes or
+> no. Build it with frontroom. First read `frontroom/.agents/skills/frontroom/SKILL.md` in the installed
+> package.
+
+The code in its [walkthrough](src/frontroom/.agents/skills/frontroom/references/walkthrough.md) is run by our
+tests, so it's a tutorial for people too.
+
+## What it doesn't do
+
+- No payments, no email and no accounts for visitors. Add what you need.
+- The website's templates are in English. Override them for another language.
+- Wagtail's admin has to be at `/cms/`, and Backroom at `/data/`.
+- A new site has settings for your own computer. Its README lists what to change before it goes public.
+
+It's tested on Django 5.2 and 6.1, with Wagtail 8.1 and Backroom 0.1.0b9.
+
+## Work on it
+
+```sh
+pip install tox
+tox -e django61,lint
+```
+
+[MIT license](LICENSE). Leaflet, which comes with it, has [its own](src/frontroom/static/frontroom/vendor/leaflet/LICENSE).

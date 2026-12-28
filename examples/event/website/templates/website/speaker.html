@@ -1,0 +1,10 @@
+{% extends "frontroom/base.html" %}
+{% block title %}{{ speaker.name }}{% endblock %}
+{% block content %}
+<div class="opening"><h1>{{ speaker.name }}</h1><p class="intro">{{ speaker.about }}</p></div>
+<div class="part part-text">
+  {% if speaker.website %}<p><a href="{{ speaker.website }}">Website</a></p>{% endif %}
+  <h2>On the programme</h2>
+  <ul>{% for session in speaker.sessions.all %}<li><a href="{{ session.get_absolute_url }}">{{ session.title }}</a>, {{ session.start|date:"l H:i" }}{% if session.is_cancelled %} (cancelled){% endif %}</li>{% endfor %}</ul>
+</div>
+{% endblock %}

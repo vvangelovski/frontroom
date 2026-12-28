@@ -1,0 +1,6 @@
+<h2>{{ value.heading }}</h2>
+<ul class="speakers">
+  {% for speaker in records %}
+  <li><h3><a href="{% url 'speaker' speaker.slug %}">{{ speaker.name }}</a></h3><p>{{ speaker.about }}</p></li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,10 @@
+<h2>{{ value.heading }}</h2>
+<ul class="kinds">
+  {% for kind in records %}
+  <li><h3>{{ kind.name }}</h3><p>{{ kind.about }}</p><p class="price">€{{ kind.price|floatformat }}</p>
+  <p class="quiet">{% if kind.left < 1 %}Sold out{% elif kind.left < 10 %}{{ kind.left }} left{% else %}Available{% endif %}</p></li>
+  {% empty %}
+  <li>There’s nothing on sale at the moment.</li>
+  {% endfor %}
+</ul>
+{% if records %}{% include "frontroom/form.html" with title="Reserve one" button="Reserve" %}{% endif %}

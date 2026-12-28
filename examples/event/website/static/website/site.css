@@ -1,0 +1,42 @@
+/* Small Web Days: printed programme, dark green ink on pale blue paper with a yellow marker. */
+:root {
+  --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --ink: #142b25;
+  --quiet: #4b6159;
+  --paper: #eef4f8;
+  --wash: #dde8ef;
+  --line: #b4c6cf;
+  --brand: #14503f;
+  --top: #14503f;
+  --good: #ffe36e;
+  --mark: #ffe36e;
+  --radius: 0px;
+  --width: 70rem;
+}
+h1, h2 { font-weight: 400; }
+.day { margin: 2rem 0 0.75rem; }
+.timetable { display: grid; gap: 0.4rem; }
+.timetable :is(.room, .clock) { display: none; }
+.session { min-width: 0; padding: 0.6rem 0.8rem; background: #fff; border-inline-start: 4px solid var(--brand); }
+.session :is(p, h4) { margin: 0; }
+.session h4 { font: 600 1.05rem/1.3 var(--font); }
+.session p { font-size: 0.95rem; }
+.session-break { background: var(--wash); border-color: var(--line); }
+.session-workshop { border-inline-start-style: double; border-inline-start-width: 7px; }
+.is-on { background: var(--mark); }
+.is-cancelled :is(h4, .when) { text-decoration: line-through; }
+.notice { display: inline-block; margin: 0.3rem 0 0; padding: 0 0.4rem; font-weight: 600; background: var(--mark); }
+.is-on .notice { background: #fff; }
+@media (width >= 48rem) {
+  .timetable { grid-template-columns: 3.5rem repeat(var(--rooms), minmax(0, 1fr)); grid-auto-rows: minmax(1.9rem, auto); gap: 0 0.5rem; }
+  .timetable .room { display: block; grid-row: 1; grid-column: var(--column); margin: 0; font-weight: 600; }
+  .timetable .clock { display: block; grid-row: var(--at); grid-column: 1; margin: 0; font-variant-numeric: tabular-nums; color: var(--quiet); }
+  .session { grid-row: var(--at) / span var(--rows); grid-column: var(--column); margin-bottom: 0.35rem; }
+}
+.speakers, .kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 1.5rem 2rem; margin: 0; padding: 0; list-style: none; }
+.speakers p, .kinds p { margin: 0.2rem 0 0; }
+.kinds li { padding-top: 0.8rem; border-top: 2px solid var(--brand); }
+.price { font-family: var(--font-display); font-size: 2rem; line-height: 1.2; }
+.stub { width: fit-content; min-width: min(20rem, 100%); padding: 1.25rem 1.5rem; background: #fff; border: 2px dashed var(--brand); }
+.stub p { margin: 0; }
+.stub .code { font: 700 2.6rem/1.3 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; }

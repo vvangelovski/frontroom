@@ -1,0 +1,27 @@
+{% load i18n static frontroom wagtailcore_tags wagtailuserbar %}{% get_current_language as language %}<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% site_name as name %}<title>{% block title %}{% endblock %} | {{ name }}</title>
+  {% block head %}{% endblock %}
+  {% frontroom_setting "ICON" as icon %}{% if icon %}<link rel="icon" href="{% static icon %}">{% endif %}
+  <link rel="stylesheet" href="{% static 'frontroom/site.css' %}">
+  {% frontroom_setting "STYLES" as styles %}{% for file in styles %}<link rel="stylesheet" href="{% static file %}">{% endfor %}
+  <script src="{% static 'frontroom/live.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top">
+    <a class="name" href="/">{% block brand %}{{ name }}{% endblock %}</a>
+    <nav aria-label="Main">
+      {% wagtail_site as site %}{% for item in site.root_page.get_children.live.in_menu %}
+      <a href="{% pageurl item %}"{% if item.pk == page.pk %} aria-current="page"{% endif %}>{{ item.title }}</a>
+      {% endfor %}{% block menu %}{% endblock %}
+    </nav>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+  <footer class="bottom">{% block footer %}{{ name }}{% endblock %}</footer>
+  {% wagtailuserbar %}
+</body>
+</html>
