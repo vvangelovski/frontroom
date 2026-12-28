@@ -1,0 +1,16 @@
+<div id="times-{{ block_id }}" data-live="{{ live }}">
+  {% if records %}
+  <h2>{% if records.is_today %}Free today{% else %}Free on {{ records.day|date:"l j F" }}{% endif %}</h2>
+  <div class="comb" aria-hidden="true">
+    {% for tooth in records.teeth %}<i{% if tooth.is_free %} class="is-free"{% endif %}>{% if tooth.at.minute == 0 %}<b>{{ tooth.at|date:"G" }}</b>{% endif %}</i>{% endfor %}
+  </div>
+  <p class="comb-key">Each tooth is a quarter of an hour. The long ones are free.</p>
+  <ul class="next">
+    {% for stylist, start in records.stylists %}<li>{{ stylist }} from {{ start|date:"H:i" }}</li>{% endfor %}
+  </ul>
+  {% else %}
+  <h2>Everything is taken for two weeks</h2>
+  <p>Later days are open: choose a service to see them.</p>
+  {% endif %}
+</div>
+<p><a class="button" href="#prices">Choose what you need</a></p>

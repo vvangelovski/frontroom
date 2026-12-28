@@ -1,0 +1,80 @@
+/* Cowlick: the blue of the jar that combs stand in, a blonde comb, and black hair. */
+@font-face { font-family: Chango; src: url("fonts/chango.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Albert Sans"; src: url("fonts/albert-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --font: "Albert Sans", system-ui, sans-serif;
+  --font-display: Chango, var(--font);
+  --ink: #14202b;
+  --quiet: #4d5f6d;
+  --wash: #e4f1f7;
+  --line: #bcd3de;
+  --brand: #0a6a8f;
+  --top: #0a6a8f;
+  --blonde: #ffd45e;
+  --radius: 14px;
+  --width: 70rem;
+}
+h1 { line-height: 1.05; letter-spacing: -0.01em; }
+h2, h3 { font-family: var(--font); font-weight: 750; letter-spacing: -0.01em; }
+h2 { font-size: 1.75rem; }
+.top .name { font-weight: 400; font-size: 1.35rem; }
+
+/* The first page: everything about today stands in the jar. */
+.page-home main { padding-top: 0; }
+.page-home .opening, .part-times { margin: 0 calc(50% - 50vw); padding-inline: var(--gutter); color: #fff; background: var(--brand); }
+.page-home .opening { padding-block: 2.5rem 0; }
+.page-home .opening h1 { max-width: 14ch; font-size: clamp(2.4rem, 7.5vw, 5rem); }
+.page-home .intro { color: #fff; }
+.part-times { padding-block: 2.5rem 3rem; }
+.part-times .button { color: var(--ink); background: var(--blonde); }
+.part-times :focus-visible { outline-color: #fff; }
+.part-times .live-note { color: #fff; }
+.comb { display: flex; margin-top: 1rem; padding-top: 2.6rem; background: linear-gradient(var(--blonde) 2.6rem, transparent 0); border-radius: 1.3rem 1.3rem 0 0; }
+.comb i { position: relative; flex: 1; height: 1.1rem; }
+.comb i::before { content: ""; position: absolute; inset: -1px 22% 0; background: var(--blonde); border-radius: 0 0 1rem 1rem; }
+.comb i:not(.is-free)::before { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 45% 62%, 0 90%); }
+.comb .is-free { height: 8rem; }
+.comb b { position: absolute; bottom: calc(100% + 0.5rem); inset-inline-start: 0; color: var(--ink); font-size: 1rem; line-height: 1; }
+.comb i:first-child b { inset-inline-start: 0.7rem; }
+.comb-key { margin: 0.75rem 0 0; }
+.next { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin: 0.5rem 0 1.5rem; padding: 0; list-style: none; font-size: 1.2rem; font-weight: 650; }
+
+.prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 2rem 3rem; }
+.prices ul { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.prices li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding-block: 0.8rem; border-top: 1px solid var(--line); }
+.prices li a { font-size: 1.15rem; font-weight: 650; }
+.prices p { grid-column: 1 / -1; margin: 0.15rem 0 0; }
+.price { font-weight: 650; font-variant-numeric: tabular-nums; }
+.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.people p { margin: 0.4rem 0 0; }
+
+.booking { display: grid; gap: 2rem; margin-top: 2rem; }
+.booking > * { min-width: 0; }
+.booking .panel { margin: 0; scroll-margin-top: 1rem; background: var(--wash); border: 0; }
+.booking .panel p { margin: 0; }
+.picker { display: grid; gap: 1.75rem; scroll-margin-top: 1rem; }
+.picker > section { min-width: 0; }
+.picker h2 { margin-bottom: 0.75rem; font-size: 1.3rem; }
+.picker h3 { margin: 0.75rem 0 0.4rem; font-size: 1rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.choices a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; font-weight: 600; text-decoration: none; border: 1px solid #6b8ea0; border-radius: 99rem; font-variant-numeric: tabular-nums; }
+.picker a:hover { background: var(--wash); }
+.picker [aria-current] { color: #fff; background: var(--brand); border-color: var(--brand); }
+.picker a[aria-current]:hover { background: var(--brand); }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; margin: 0; padding: 0; list-style: none; text-align: center; }
+.days :is(a, p) { display: grid; margin: 0; padding: 0.4rem 0; line-height: 1.25; font-size: 0.9rem; text-decoration: none; border-radius: 0.6rem; }
+.days a { border: 1px solid #6b8ea0; }
+.days p { color: var(--quiet); border: 1px solid transparent; }
+.days b { font-size: 1.25rem; }
+.days p b { font-weight: 400; text-decoration: line-through; }
+.more { display: flex; justify-content: space-between; min-height: 1.6rem; margin: 0.6rem 0 0; }
+details { margin-top: 1rem; }
+summary { min-height: 2.75rem; color: var(--brand); font-weight: 600; cursor: pointer; }
+@media (width >= 58rem) {
+  .booking { grid-template-columns: minmax(0, 1fr) 24rem; gap: 3.5rem; align-items: start; }
+  .booking .panel { position: sticky; top: 1rem; }
+}
+@media (width < 40rem) {
+  .comb .is-free { height: 5.5rem; }
+  .comb b { font-size: 0.8rem; }
+}

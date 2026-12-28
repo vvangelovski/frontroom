@@ -1,0 +1,38 @@
+{% load static %}
+<div class="board-head">
+  <h2>{{ part.day|date:"l j F" }}{% if part.day == part.today %} <span class="br-label br-label-info">Today</span>{% endif %}</h2>
+  <p>{{ part.count }} booking{{ part.count|pluralize }}, €{{ part.sum|floatformat:"0" }}</p>
+  <nav aria-label="Day">
+    <a class="br-button" href="{{ part.before_url }}">Day before</a>
+    <a class="br-button" href="{{ part.today_url }}">Today</a>
+    <a class="br-button" href="{{ part.after_url }}">Day after</a>
+  </nav>
+</div>
+{% if part.columns %}
+<div class="board" style="--rows: {{ part.rows }}; --columns: {{ part.columns|length }}">
+  <div class="board-hours" aria-hidden="true">{% for hour in part.hours %}<span style="--at: {{ hour.at }}">{{ hour.time|date:"H:i" }}</span>{% endfor %}</div>
+  {% for column in part.columns %}
+  <section aria-label="{{ column.stylist }}">
+    <h3>{{ column.stylist }}{% if column.is_away %} <span class="br-label">Away</span>{% endif %}</h3>
+    <div class="board-lane">
+      {% for drawn in column.pieces %}{% if not drawn.it %}
+      {% if part.may_add %}<a class="board-gap" style="--at: {{ drawn.at }}; --rows-of: {{ drawn.rows }}" href="{% url 'admin:salon_booking_add' %}?stylist={{ column.stylist.pk }}&amp;starts={{ drawn.starts|date:'Y-m-d\TH:i' }}">Free {{ drawn.starts|date:"H:i" }} to {{ drawn.ends|date:"H:i" }}</a>{% else %}<p class="board-gap" style="--at: {{ drawn.at }}; --rows-of: {{ drawn.rows }}">Free {{ drawn.starts|date:"H:i" }} to {{ drawn.ends|date:"H:i" }}</p>{% endif %}
+      {% else %}
+      <article class="board-booking is-{{ drawn.it.status }}{% if drawn.rows < 3 %} is-short{% endif %}{% if drawn.rows == 1 %} is-tiny{% endif %}" style="--at: {{ drawn.at }}; --rows-of: {{ drawn.rows }}">
+        <h4><a href="{{ drawn.url }}">{{ drawn.it.name }}</a></h4>
+        <p>{{ drawn.it.starts|date:"H:i" }} {{ drawn.it.service }}{% if drawn.it.status != "booked" %}, {{ drawn.it.get_status_display|lower }}{% endif %}{% if drawn.is_late %} <strong>Not here yet</strong>{% endif %}{% if drawn.is_outside %} <strong>{{ column.stylist }} isn’t at work</strong>{% endif %}</p>
+        {# The form is outside of the part, see index.html. #}
+        {% if drawn.step %}<button class="br-button" form="board-step" formaction="{{ drawn.step }}" aria-label="{{ drawn.label }}: {{ drawn.it.name }}">{{ drawn.label }}</button>{% endif %}
+      </article>
+      {% endif %}{% endfor %}
+      {% if part.now_at %}<i class="board-now" style="--at: {{ part.now_at }}"></i>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<p class="br-empty">Nobody works on this day.</p>
+{% endif %}
+{% if part.gone %}
+<p class="board-gone">Not coming: {% for booking in part.gone %}<a href="{% url 'admin:salon_booking_change' booking.pk %}">{{ booking.name }}</a>, {{ booking.starts|date:"H:i" }} with {{ booking.stylist }} ({{ booking.get_status_display|lower }}){% if not forloop.last %}; {% endif %}{% endfor %}</p>
+{% endif %}

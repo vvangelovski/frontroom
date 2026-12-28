@@ -1,0 +1,14 @@
+{% autoescape off %}Hello {{ booking.name }},
+
+{% if kind == "booked" %}You have an appointment:{% elif kind == "moved" %}Your appointment has moved. It's now:{% elif kind == "cancelled" %}This appointment is cancelled, and you don't have to do anything:{% else %}We're expecting you soon:{% endif %}
+
+{{ booking.service }} with {{ booking.stylist }}
+{{ booking.starts|date:"l j F Y, H:i" }}
+
+{% if kind == "cancelled" %}To book another one:
+{{ link }}{% else %}To see, move or cancel it:
+{{ link }}
+You can do that until three hours before.{% endif %}
+
+{{ salon }}
+{% endautoescape %}

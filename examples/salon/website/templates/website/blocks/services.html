@@ -1,0 +1,18 @@
+<h2 id="prices">{{ value.heading }}</h2>
+{% regroup records by get_group_display as groups %}
+<div class="prices">
+  {% for group in groups %}
+  <section>
+    <h3>{{ group.grouper }}</h3>
+    <ul>
+      {% for service in group.list %}
+      <li>
+        <a href="{{ service.get_absolute_url }}">{{ service.name }}</a>
+        <span class="price">{% if service.is_from %}from {% endif %}€{{ service.price|floatformat:"-2" }}</span>
+        <p>{{ service.about }} <span class="quiet">{{ service.minutes }} minutes.</span></p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

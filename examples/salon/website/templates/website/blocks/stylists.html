@@ -1,0 +1,11 @@
+<h2>{{ value.heading }}</h2>
+<ul class="people">
+  {% for stylist in records %}
+  <li>
+    <h3>{{ stylist }}</h3>
+    <p>{{ stylist.about }}</p>
+    {% regroup stylist.hours.all by get_weekday_display as days %}
+    <p class="quiet">{% if days %}In on {% for day in days %}{{ day.grouper }}{% if forloop.revcounter == 2 %} and {% elif not forloop.last %}, {% endif %}{% endfor %}.{% endif %}</p>
+  </li>
+  {% endfor %}
+</ul>

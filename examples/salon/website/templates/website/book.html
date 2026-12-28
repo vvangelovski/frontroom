@@ -1,0 +1,24 @@
+{% extends "frontroom/base.html" %}
+{% block title %}Book: {{ service }}{% endblock %}
+{% block content %}
+<div class="opening">
+  <h1>{{ service }}</h1>
+  <p class="intro">{{ service.about }} {{ service.minutes }} minutes, {% if service.is_from %}from {% endif %}€{{ service.price|floatformat:"-2" }}.</p>
+</div>
+{% if picker.is_gone %}<p class="problem" role="alert">{{ gone }}</p>{% endif %}
+<div class="booking">
+  {% include "website/_picker.html" %}
+  {% if picker.time and not picker.is_gone %}
+  <form method="post" class="panel" id="details" action="{{ request.get_full_path }}#details">
+    <h2>{{ picker.time|date:"l j F, H:i" }}</h2>
+    <p>{{ service }} with {% firstof picker.stylist "whoever is free" %}</p>
+    {% csrf_token %}
+    {% include "frontroom/fields.html" %}
+    <p class="help">You pay at the salon. You can move or cancel until three hours before.</p>
+    <button>Book this time</button>
+  </form>
+  {% else %}
+  <p class="panel quiet" id="details">Choose a time. Then we ask for your name and email, and that’s all.</p>
+  {% endif %}
+</div>
+{% endblock %}

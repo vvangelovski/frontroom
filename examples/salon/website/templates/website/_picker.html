@@ -1,0 +1,30 @@
+{# Needs picker. Every choice is a link, so it works without JavaScript and with the way back. #}
+{% load frontroom %}
+<div class="picker" id="picker" data-live="15">
+  <section>
+    <h2>With whom?</h2>
+    <ul class="choices">
+      <li><a href="{% query stylist='' time='' %}#picker"{% if not picker.stylist %} aria-current="true"{% endif %}>Anyone</a></li>
+      {% for stylist in picker.stylists %}<li><a href="{% query stylist=stylist.slug time='' %}#picker"{% if stylist == picker.stylist %} aria-current="true"{% endif %}>{{ stylist }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  <section>
+    <h2>Which day?</h2>
+    <ul class="days">
+      {% for one in picker.days %}
+      <li>{% if one.count %}<a href="{% query day=one.day|date:'Y-m-d' time='' %}#picker"{% if one.is_chosen %} aria-current="true"{% endif %}><span>{{ one.day|date:"D" }}</span> <b>{{ one.day|date:"j" }}</b> <span>{{ one.day|date:"M" }}</span></a>{% else %}<p><span>{{ one.day|date:"D" }}</span> <b>{{ one.day|date:"j" }}</b> <span>{{ one.day|date:"M" }}</span><span class="unseen">, nothing free</span></p>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <p class="more">{% if picker.earlier %}<a href="{% query day=picker.earlier|date:'Y-m-d' time='' %}#picker">Earlier days</a>{% endif %} {% if picker.later %}<a href="{% query day=picker.later|date:'Y-m-d' time='' %}#picker">Later days</a>{% endif %}</p>
+  </section>
+  <section>
+    <h2>{{ picker.day|date:"l j F" }}</h2>
+    {% for name, times in picker.parts %}{% if times %}
+    <h3>{{ name }}</h3>
+    <ul class="choices times">
+      {% for time in times %}<li><a href="{% query time=time|date:'Y-m-d\TH:i' day='' %}#details"{% if time == picker.time %} aria-current="true"{% endif %}>{{ time|date:"H:i" }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}{% endfor %}
+    {% if not picker.parts.0.1 and not picker.parts.1.1 %}<p>Nothing is free on this day. Try another one{% if picker.stylist %}, or anyone instead of {{ picker.stylist }}{% endif %}.</p>{% endif %}
+  </section>
+</div>

@@ -9,10 +9,10 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 class ExampleTests(unittest.TestCase):
     """Each has tests of its own, in website/tests.py."""
 
-    def check(self, name):
+    def check(self, name, *apps):
         folder = EXAMPLES / name
         manage(folder, "check")
-        manage(folder, "test", "website")
+        manage(folder, "test", "website", *apps)
 
     def test_directory(self):
         self.check("directory")
@@ -22,6 +22,9 @@ class ExampleTests(unittest.TestCase):
 
     def test_rentals(self):
         self.check("rentals")
+
+    def test_salon(self):
+        self.check("salon", "salon")
 
 
 if __name__ == "__main__":

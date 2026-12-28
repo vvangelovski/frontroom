@@ -66,17 +66,22 @@ The settings are in [`conf.py`](src/frontroom/conf.py). To add it to a Wagtail s
 
 ## Examples
 
-Three complete sites, with made-up data and tests. The README of each says how to run it.
+Four complete sites, with made-up data and tests. The README of each says how to run it.
 
 | Site | Shows |
 | --- | --- |
 | [Directory](examples/directory) | Search and a map, entries that strangers send and editors publish, owners who change only their own |
 | [Event](examples/event) | A timetable that updates by itself, and tickets where the last one is sold once |
 | [Rentals](examples/rentals) | Search by days, a calendar of free nights, and bookings that can't overlap |
+| [Salon](examples/salon) | Appointments by the quarter hour, where nobody is booked twice, moving and cancelling, reminders, and a day view that updates by itself |
 
 | The event's website | Its sessions in Backroom |
 | --- | --- |
 | [![A timetable with two rooms side by side](docs/images/event-website.webp)](docs/images/event-website.webp) | [![The sessions, with a notice for each that can be changed in the list](docs/images/event-data.webp)](docs/images/event-data.webp) |
+
+| The salon's website | Its day in Backroom |
+| --- | --- |
+| [![The free quarter hours of the day, drawn as the teeth of a comb](docs/images/salon-website.webp)](docs/images/salon-website.webp) | [![The bookings of each stylist side by side, with a button for who has arrived](docs/images/salon-data.webp)](docs/images/salon-data.webp) |
 
 ## With a coding agent
 

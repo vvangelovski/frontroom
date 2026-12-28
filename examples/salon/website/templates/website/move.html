@@ -1,0 +1,24 @@
+{% extends "frontroom/base.html" %}
+{% block title %}Move your appointment{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block content %}
+<div class="opening">
+  <h1>Move it</h1>
+  <p class="intro">{{ service }}, now on {{ booking.starts|date:"l j F, H:i" }} with {{ booking.stylist }}. That stays yours until you’ve chosen another time.</p>
+</div>
+{% if picker.is_gone %}<p class="problem" role="alert">{{ gone }}</p>{% endif %}
+<div class="booking">
+  {% include "website/_picker.html" %}
+  {% if picker.time and not picker.is_gone %}
+  <form method="post" class="panel" id="details" action="{{ request.get_full_path }}#details">
+    <h2>{{ picker.time|date:"l j F, H:i" }}</h2>
+    <p>{{ service }} with {% firstof picker.stylist "whoever is free" %}</p>
+    {% csrf_token %}
+    <button>Move it here</button>
+    <p><a href="{{ booking.get_absolute_url }}">Leave it as it is</a></p>
+  </form>
+  {% else %}
+  <p class="panel quiet" id="details">Choose a time. <a href="{{ booking.get_absolute_url }}">Leave it as it is</a></p>
+  {% endif %}
+</div>
+{% endblock %}

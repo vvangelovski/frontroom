@@ -1,0 +1,12 @@
+{% extends "backroom/index.html" %}
+{% block head %}{{ block.super }}
+{# After "Arrived", the page stays where it was scrolled to. #}
+<meta name="turbo-refresh-method" content="morph">
+<meta name="turbo-refresh-scroll" content="preserve">
+{% endblock %}
+{% block dashboard %}
+{# The token is different each time. Inside the board, it would look like a change every time. #}
+<form id="board-step" method="post" hidden>{% csrf_token %}</form>
+{{ block.super }}
+{% endblock %}
+{% block recent %}{% endblock %}

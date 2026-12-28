@@ -1,0 +1,24 @@
+{% extends "frontroom/base.html" %}
+{% block title %}Your appointment{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block content %}
+<div class="opening">
+  <h1>{% if booking.status == "cancelled" %}Cancelled{% elif booking.status == "booked" %}{{ booking.starts|date:"l j F, H:i" }}{% else %}{{ booking.get_status_display }}{% endif %}</h1>
+  <p class="intro">{{ booking.service }} with {{ booking.stylist }}{% if booking.status != "booked" %}, {{ booking.starts|date:"l j F, H:i" }}{% endif %}</p>
+</div>
+<div class="part part-text">
+  {% if is_late %}<p class="problem" role="alert">This can’t be cancelled here any more. Please call us.</p>{% endif %}
+  {% if booking.status == "booked" %}
+  <p>It takes {{ booking.minutes }} minutes and costs {% if booking.service.is_from %}from {% endif %}€{{ booking.price|floatformat:"-2" }}.{% if booking.email %} We’ve emailed you the address of this page.{% endif %}</p>
+  {% if can_change %}
+  <p><a class="button" href="{% url 'move' booking.code %}">Move it</a></p>
+  <details>
+    <summary>Cancel it</summary>
+    <form method="post">{% csrf_token %}<p>The time goes to somebody else then.</p><button>Yes, cancel it</button></form>
+  </details>
+  {% else %}<p>It’s less than three hours away. To change it, please call us.</p>{% endif %}
+  {% elif booking.status == "cancelled" or booking.status == "missed" %}
+  <p><a class="button" href="/#prices">Book another time</a></p>
+  {% endif %}
+</div>
+{% endblock %}
