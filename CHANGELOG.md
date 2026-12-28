@@ -13,3 +13,8 @@ for coding agents and six example sites.
 - A guide to `OwnedAdmin`, with what it doesn't limit.
 - A second skill, `frontroom-deploy`: a site on a server of its own, with Docker or Podman. Tried in
   virtual machines, not yet on a rented server.
+- Live parts: one request for all that are due, one at a time, and none for a part that somebody is using.
+  Old numbers get a note when there's no answer. A part that the server doesn't show any more is emptied.
+- `live` is empty in Wagtail's preview and for a block without an id that lasts. Write
+  `{% if live %} data-live="{{ live }}"{% endif %}`.
+- A guide to live parts beside a form, and browser tests in CI.

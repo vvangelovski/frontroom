@@ -48,7 +48,8 @@ class PlacesBlock(DataBlock):
 
 Editors put it on any page, also twice, and inside your own layouts. Staff work on the records with an
 ordinary `ModelAdmin`. [The guide to data blocks](docs/blocks.md) has layouts, several searches on a page, and
-forms with rules of their own.
+forms with rules of their own. [Live parts beside a form](docs/live.md) shows the last place going while somebody
+types, without losing what they typed.
 
 ## What's in it
 
@@ -59,7 +60,7 @@ forms with rules of their own.
 | [`urls`](src/frontroom/urls.py) | Pages at `/cms/`, data at `/data/`, and one login that takes each person to what they may use |
 | [Theme](src/frontroom/static/frontroom/backroom-theme.css) | Backroom in colours and type close to Wagtail's, light or dark as chosen there |
 | [`admin`](src/frontroom/admin.py) | `OwnedAdmin`, for people who may only see what's theirs. [What it limits and what it doesn't](docs/owners.md) |
-| [Live parts](src/frontroom/static/frontroom/live.js) and [maps](src/frontroom/templates/frontroom/map.html) | Parts of a page that update by themselves, and places on a map with Leaflet |
+| [Live parts](src/frontroom/static/frontroom/live.js) and [maps](src/frontroom/templates/frontroom/map.html) | [Parts of a page that update by themselves](docs/live.md), and places on a map with Leaflet |
 | [`seeding`](src/frontroom/seeding.py) | Helpers for commands that fill a site with made-up data and accounts |
 | [`testing`](src/frontroom/testing.py) | Checks for every site: who gets in where, every link and admin page, labels, and texts that may not leak |
 
@@ -136,6 +137,7 @@ It's tested on Django 5.2 and 6.1, with Wagtail 8.1 and Backroom 0.1.0b9.
 ```sh
 pip install tox
 tox -e django61,lint
+tox -e browser    # Needs a browser: playwright install chromium, or CHROMIUM=/path/to/it
 ```
 
 [MIT license](LICENSE). Leaflet, which comes with it, has [its own](src/frontroom/static/frontroom/vendor/leaflet/LICENSE).

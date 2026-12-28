@@ -108,8 +108,16 @@ needed.
 
 ## Parts that update by themselves
 
-Give the element an `id` and `data-live="15"`; `frontroom/live.js` fetches the page every 15 seconds and swaps that part.
-Don't put a form inside. For more than a few hundred people at once, cache the page for a few seconds.
+Set `live = 15` in the block's `Meta`, and in its template
+`<div id="places-{{ block_id }}"{% if live %} data-live="{{ live }}"{% endif %}>`. `frontroom/live.js` fetches the page
+every 15 seconds, once for all parts that are due, and swaps them. Outside a block, write `data-live="15"`.
+
+- Put what changes in the part, and the form, its errors and the search beside it. Then nobody loses what
+  they typed when the last place goes. A part that somebody has filled in isn't updated any more.
+- Keep full records in `get_records` and mark them as full. Otherwise the one that somebody chose is gone.
+- The number on the page reserves nothing. Check again while saving, as above.
+- No `aria-live` or `role="status"` on the part: the script says each change once.
+- For more than a few hundred people at once, cache the page for a few seconds.
 
 ## A timetable
 

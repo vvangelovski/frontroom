@@ -200,5 +200,5 @@ def enrol(course, name, email):
 | `find_data_block(block_id)` | Finds blocks in layouts too. Returns the `id`, `block`, `value` and `parents` |
 | A search with fields of your own markup | Add `kept_searches`, as above, if there's another search on the page |
 
-A part that updates by itself changes only the element with its own id. Still put no form inside one: what
-somebody is typing would be lost.
+A part that updates by itself changes only the element with its own id. Still put no form inside one: a part
+that somebody has filled in isn't updated any more. [Live parts beside a form](live.md) shows how it's done.
