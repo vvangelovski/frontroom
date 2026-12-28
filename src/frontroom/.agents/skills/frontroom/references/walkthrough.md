@@ -333,9 +333,6 @@ Add that page and a menu to the settings. In the changes on this page, add the l
      ],
 ```
 
-**With 0.1.0b1**, also add a line `"wagtail.sites",` above `"wagtail.users",` in `INSTALLED_APPS`. That version leaves it out, and without it
-Wagtail's list of all pages breaks for `admin`. Is the line there already? Then there's nothing to do.
-
 ```sh
 python manage.py check
 ```
@@ -725,7 +722,7 @@ The last line should be `OK`.
 | `no such table: tools_tool` | The database doesn't know your models yet: `makemigrations tools`, then `migrate` |
 | `There are pages already.` or `There are tools already.` | The command ran before. That's fine, or start again as above |
 | `frontroom.E002` | `DataPageMixin` is missing or isn't first: `class ContentPage(DataPageMixin, Page)` |
-| `'wagtailsites' is not a registered namespace` | `"wagtail.sites"` is missing in `INSTALLED_APPS`: see the end of step 3 |
+| `'wagtailsites' is not a registered namespace` | The site was made with 0.1.0b1. Add `"wagtail.sites",` above `"wagtail.users",` in `INSTALLED_APPS` |
 | A change with `-` and `+` doesn't fit | Compare the file with the lines without a sign. They show where the change goes |
 
 [All checks and what they mean](https://github.com/vvangelovski/frontroom/blob/main/docs/checks.md).

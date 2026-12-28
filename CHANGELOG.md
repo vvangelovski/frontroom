@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0b2
+
+2026-12-28. A correction for sites made with `frontroom new`, and documentation. Nothing to migrate, and Backroom 0.1.0b10 is still enough.
 
 - [A page that leads to every guide](docs/README.md), and new ones: [a tutorial](docs/tutorial.md), [how it works](docs/how-it-works.md),
   [the examples](docs/examples.md) and [deployment](docs/deployment.md). The settings are listed in [the public API](docs/compatibility.md#settings).

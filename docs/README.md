@@ -1,7 +1,7 @@
 # Frontroom documentation
 
 Frontroom shows records from your Django models on Wagtail pages, and takes forms from visitors. These pages are for the
-beta 0.1.0b1.
+beta 0.1.0b2.
 
 New here? [Try the restaurant](../README.md#try-the-restaurant), then follow [the tutorial](tutorial.md).
 

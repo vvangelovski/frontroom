@@ -1,4 +1,4 @@
 Django>=5.2,<6.2
 wagtail==8.1.1
 django-backroom==0.1.0b10
-frontroom==0.1.0b1
+frontroom==0.1.0b2
