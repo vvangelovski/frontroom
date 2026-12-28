@@ -4,8 +4,10 @@ import unittest
 from pathlib import Path
 
 import frontroom
+from frontroom.conf import DEFAULTS
 
-GUIDE = Path(__file__).resolve().parents[1] / "docs/compatibility.md"
+ROOT = Path(__file__).resolve().parents[1]
+GUIDE = ROOT / "docs/compatibility.md"
 PACKAGE = Path(frontroom.__file__).parent
 
 
@@ -40,9 +42,27 @@ class CompatibilityTests(unittest.TestCase):
         blocks = set(re.findall(r"{% block (\w+) %}", base))
         self.assertEqual(set(re.findall(r"`(\w+)`", named)), blocks)
 
+    def test_the_settings(self):
+        """Every one, and no other."""
+        table = GUIDE.read_text(encoding="utf-8").split("## Settings\n")[1].split("\n## ")[0]
+        self.assertEqual(re.findall(r"^\| `([A-Z_]+)` \|", table, re.M), list(DEFAULTS))
+
+    def test_the_example_in_the_readme(self):
+        """It's the one from the tutorial, whose code is run."""
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        piece = re.search(r"^`website/blocks.py`\n\n```python\n.*?^```$", text, re.M | re.S)[0]
+        self.assertIn(piece, (GUIDE.parent / "tutorial.md").read_text(encoding="utf-8"))
+
     def test_the_links(self):
-        """Every guide's links to files and headings in the repository lead somewhere."""
-        pages = [*GUIDE.parent.glob("*.md"), GUIDE.parents[1] / "README.md"]
+        """All links and pictures to files and headings in the repository lead somewhere."""
+        pages = [
+            *ROOT.glob("*.md"),
+            *GUIDE.parent.glob("*.md"),
+            *ROOT.glob("examples/*/*.md"),
+            ROOT / "lab/README.md",
+            *PACKAGE.glob(".agents/skills/*/*.md"),
+            *PACKAGE.glob(".agents/skills/*/references/*.md"),
+        ]
         for page in pages:
             for link in re.findall(r"\]\((?!https?:)([^)\s]+)\)", page.read_text("utf-8")):
                 path, _, heading = link.partition("#")
@@ -52,10 +72,24 @@ class CompatibilityTests(unittest.TestCase):
                     if heading:
                         self.assertIn(heading, self.headings(target))
 
+    def test_the_links_of_the_copy(self):
+        """The tutorial in the skill has whole addresses, of files that are here."""
+        page = PACKAGE / ".agents/skills/frontroom/references/walkthrough.md"
+        links = re.findall(
+            r"\]\(https://[\w./]+/vvangelovski/frontroom/(?:blob/)?main/([^)#]+)",
+            page.read_text(encoding="utf-8"),
+        )
+        self.assertGreater(len(links), 5)
+        for link in links:
+            with self.subTest(link=link):
+                self.assertTrue((ROOT / link).is_file())
+
     def headings(self, path):
-        """As GitHub names them."""
-        found = re.findall(r"^#+ (.+)$", path.read_text(encoding="utf-8"), re.M)
-        return [re.sub(r"[^\w\- ]", "", text.lower()).replace(" ", "-") for text in found]
+        """As GitHub names them, and the names from before that still work."""
+        text = path.read_text(encoding="utf-8")
+        found = re.findall(r"^#+ (.+)$", text, re.M)
+        names = [re.sub(r"[^\w\- ]", "", one.lower()).replace(" ", "-") for one in found]
+        return names + re.findall(r'<a id="([\w-]+)">', text)
 
 
 if __name__ == "__main__":
