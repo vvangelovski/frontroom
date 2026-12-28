@@ -87,6 +87,55 @@ class BrowserTests(SiteChecks, StaticLiveServerTestCase):
         floor.get_by_role("button", name=f"Served order {order.number}", exact=True).click()
         expect(mine).to_contain_text("Served")
 
+    def test_the_two_windows_of_the_readme(self):
+        """Its steps, with what's in the database after each part. Change both together."""
+        before = Order.objects.count()
+        staff = self.open(reverse("floor", args=["old-mill"]), "mill-manager", (1280, 800))
+        link = staff.get_by_role("link", name="Order for them at Table 4")
+        phone = self.open(link.get_attribute("href"))
+        staff.get_by_role("link", name="Kitchen").click()
+        phone.get_by_role("button", name="Add Coffee").click()
+        phone.get_by_role("link", name="Check and send").click()
+        phone.get_by_role("button", name="Send to the kitchen").click()
+        expect(phone.locator("#messages")).to_contain_text("is at the kitchen")
+
+        order = Order.objects.latest("pk")
+        self.assertEqual(Order.objects.count(), before + 1)
+        ticket = staff.locator(f"#order-{order.pk}")
+        expect(ticket).to_contain_text("Table 4")
+        ticket.get_by_role("button", name="Start").click()
+        mine = phone.locator(".sent li", has_text=f"Order {order.number}")
+        expect(mine).to_contain_text("Being cooked")
+        ticket.get_by_role("button", name="Ready").click()
+        expect(mine).to_contain_text("Ready")
+        staff.get_by_role("link", name="Tables").click()
+        staff.get_by_role("button", name=f"Served order {order.number}", exact=True).click()
+        expect(mine).to_contain_text("Served")
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.DONE)
+
+        # The kitchen runs out while the guest looks at what they chose.
+        staff.get_by_role("link", name="Kitchen").click()
+        phone.get_by_role("button", name="Add Shopska").click()
+        phone.get_by_role("button", name="Add Coffee").click()
+        expect(phone.locator(".basket")).to_contain_text("2 things")
+        phone.get_by_role("link", name="Check and send").click()
+        staff.locator(".stock").get_by_role("button", name="Shopska").click()
+        expect(staff.locator(".stock").get_by_role("button", name="Shopska")).to_contain_text(
+            "Sold out"
+        )
+        send = phone.get_by_role("button", name="Send to the kitchen")
+        send.click()
+        expect(phone.locator("#messages")).to_contain_text("Just sold out: Shopska. Take it off")
+        self.assertEqual(Order.objects.count(), before + 1)
+        phone.get_by_role("button", name="One Shopska less").click()
+        expect(phone.locator(".lines li")).to_have_count(1)
+        send.click()
+        expect(phone.locator("#messages")).to_contain_text("is at the kitchen")
+        self.assertEqual(Order.objects.count(), before + 2)
+        last = Order.objects.latest("pk")
+        self.assertEqual([line.name for line in last.lines.all()], ["Coffee"])
+
     def test_calling_a_waiter(self):
         phone = self.open(self.table.get_absolute_url())
         floor = self.open(reverse("floor", args=["old-mill"]), "mill-waiter")

@@ -9,6 +9,9 @@ forms for visitors, one login, and an admin for the data that looks like the one
 > **This is early.** Names and settings will change, it isn't on PyPI yet, and we know of no site that
 > runs on it in public. Try it, and pin the commit you try.
 
+**[Try the restaurant](examples/restaurant/README.md#run-it)** on your own computer, in two windows: a guest orders in
+one, and the kitchen gets it in the other. It takes Python, and a few minutes.
+
 | What visitors see | The page, in Wagtail | The records, in Backroom |
 | --- | --- | --- |
 | [![Holiday homes with a search for free nights](docs/images/rentals-website.webp)](docs/images/rentals-website.webp) | [![The same page in Wagtail's editor](docs/images/rentals-pages.webp)](docs/images/rentals-pages.webp) | [![The list of bookings, with a button to confirm a request](docs/images/rentals-data.webp)](docs/images/rentals-data.webp) |

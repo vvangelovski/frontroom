@@ -5,6 +5,8 @@ import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+# The database and the pictures. Another empty folder is a fresh start that deletes nothing.
+DATA_DIR = Path(os.environ.get("DATA_DIR", BASE_DIR)).resolve()
 SECRET_KEY = os.environ.get("SECRET_KEY", "for-this-computer-only")
 DEBUG = os.environ.get("DEBUG", "1") == "1"
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
@@ -15,7 +17,7 @@ LANGUAGE_CODE = "en-gb"
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = DATA_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
@@ -67,7 +69,7 @@ TEMPLATES = [
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": DATA_DIR / "db.sqlite3",
         # Two people saving at once wait for each other, instead of getting an error.
         "OPTIONS": {"transaction_mode": "IMMEDIATE"},
         # The browser tests ask many things at once, and one shared in memory can't do that.

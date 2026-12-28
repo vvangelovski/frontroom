@@ -7,11 +7,14 @@ login. What the site has to do is in [SPEC.md](SPEC.md).
 
 ## Run it
 
-It needs Python 3.12 or later. From the root of the repository:
+It needs git, Python 3.12 or later, and a browser. On Debian and Ubuntu, `venv` is a package of its own, such as
+`python3.12-venv`. No Node, no Docker and no database server.
 
 ```sh
-python -m venv .venv
-. .venv/bin/activate          # on Windows: .venv\Scripts\activate
+git clone https://github.com/vvangelovski/frontroom
+cd frontroom
+python3 -m venv .venv
+. .venv/bin/activate             # on Windows: py -m venv .venv, then .venv\Scripts\activate
 pip install -e . Pillow segno    # segno draws the QR codes
 cd examples/restaurant
 python manage.py migrate
@@ -20,7 +23,11 @@ python manage.py seed_website
 python manage.py runserver
 ```
 
-The website is at <http://localhost:8000/>. The password is `example` for everyone:
+If `PGDATABASE` is set in your shell, `unset` it first: the site would use that database. The seeds are for an
+empty one, and `seed_website` replaces the pages that are there.
+
+The website is at <http://localhost:8000/>. Is that port taken? Add another one, as in `runserver 8010`, and use it in
+the addresses below. The password is `example` for everyone:
 
 | Name | Has |
 | --- | --- |
@@ -31,18 +38,72 @@ The website is at <http://localhost:8000/>. The password is `example` for everyo
 | `mill-cook`, `station-cook` | The kitchen screen, and marking dishes as sold out |
 | `writer` | Only the pages |
 
-To start again, delete `db.sqlite3` and `media`, and go on from `migrate`.
+## Try it with two windows
 
-## Try it in five minutes
+One window is the staff's. The other is a guest's phone, so it has to be a **private window** or another browser:
+then it isn't logged in. Put them side by side. Don't reload anything: both look for news every three or four
+seconds, while they can be seen.
 
-1. Log in as `mill-manager` at <http://localhost:8000/service/> and open *Kitchen* and *Tables* of Old Mill in
-   two windows. Press *Turn sound on* in the kitchen.
-2. In *Tables*, open table 7 and follow *Order for them*. In a private window, that address is a guest's phone.
-3. Order something. It's in the kitchen within three seconds. Press *Start* and *Ready*, and watch the pepper on
-   the guest's page turn from green to red.
-4. Mark a dish as sold out in the kitchen, and see it change in the menu.
-5. Call a waiter, ask for the bill, and then close the table. The guest's page stops taking orders.
-6. Order for pickup at *Station*, which is open day and night. Old Mill only takes pickup orders from 11.
+![A guest's phone beside the kitchen, three times: the order arrives, is being cooked, and a dish that sold out is refused](../../docs/images/restaurant-two-windows.webp)
+
+| | Where | Do this | What you see |
+| --- | --- | --- | --- |
+| 1 | Staff | Open <http://localhost:8000/service/old-mill/floor/> and log in as `mill-manager`, password `example` | The tables of Old Mill. Table 4 is open, and somebody there has ordered already |
+| 2 | Staff | At table 4, copy the address of the link *Order for them* | An address like `/t/3rvhuwjrc8eb/`. It's what the QR code on that table has in it, and it's different in each copy of this site |
+| 3 | Guest | Open that address in the private window | *Table 4*, and the menu with a button *Add* at each dish |
+| 4 | Staff | Follow *Kitchen* at the top | The orders to start, and those that are cooking |
+| 5 | Guest | Add a *Coffee*, at the bottom of the menu. Press *Check and send*, then *Send to the kitchen* | *Order 4 is at the kitchen.* Remember the number |
+| 6 | Staff | Wait | A new ticket with that number, *Table 4* and the coffee |
+| 7 | Staff | Press *Start* on it, then *Ready* | At the guest: *Being cooked*, then *Ready*, and the pepper turns from green to red |
+| 8 | Staff | Follow *Tables*, and press *Served* at that order | At the guest: *Served* |
+
+### The kitchen runs out
+
+| | Where | Do this | What you see |
+| --- | --- | --- | --- |
+| 1 | Guest | Add a *Shopska* and a *Coffee*, press *Check and send*, and stop there | Both, not sent yet |
+| 2 | Staff | In *Kitchen*, press *Shopska* under *What we're out of* | *Sold out* beside it |
+| 3 | Guest | Press *Send to the kitchen* | *Just sold out: Shopska. Take it off your order, and send the rest.* Nothing was sent |
+| 4 | Guest | Press the minus at Shopska, then *Send to the kitchen* | The order goes, with the coffee alone |
+
+The menu shows *Sold out* by itself. The page *Check and send* doesn't: it says so when the guest sends or changes
+something. That page has a form that somebody is filling in, so it stays as it is. The rule isn't on the page
+anyway. `place_order()` in [`dining/service.py`](dining/service.py) looks again while it saves.
+
+### Whose work that was
+
+| Part | Where it comes from | Change it |
+| --- | --- | --- |
+| The first page and *How it works* | **Wagtail**, at `/cms/` | Log in as `writer` and change a heading |
+| Dishes, prices, tables, and the list of all orders | **Backroom**, at `/data/`, from an ordinary `admin.py` | Log in as `office`, change the price of Coffee, and watch the guest's menu |
+| The menu that takes orders, the screens for staff, and the rules | **This example's own Django code**: `website/views.py`, `dining/screens.py` and `dining/service.py` | In an editor |
+| The restaurants and favourites on the first page, one login for everyone, and the matching look | **Frontroom** joins the two: `website/blocks.py` has the blocks | |
+
+The screens here keep up in [a way of their own](#how-live-works). For parts of a Wagtail page that do, Frontroom has
+[another one](../../docs/live.md).
+
+### More to try
+
+- Press *Turn sound on* in the kitchen, and order something.
+- Call a waiter, or ask for the bill. It's in *Tables*. Once everything is served, press *Paid, close*: the guest's
+  page stops taking orders.
+- Order for pickup at *Station*, which is open day and night. Old Mill only takes pickup orders from 11.
+
+### Start again
+
+Stop the server, and give it a new empty folder. Nothing is deleted:
+
+```sh
+export DATA_DIR=$(mktemp -d)     # in PowerShell: $env:DATA_DIR = "C:\some\new\folder"
+python manage.py migrate
+python manage.py seed_dining
+python manage.py seed_website
+python manage.py runserver
+```
+
+Without `DATA_DIR`, the site is back at the first one: `db.sqlite3` and `media` in this folder. Log in again after a
+change, and take the address of the table again. The accounts have a password that everyone knows, so this is for your own
+computer only. The seeds refuse to run without `DEBUG`, or where there are restaurants already.
 
 **With a real phone** on the same network: `ALLOWED_HOSTS=192.168.1.20 python manage.py runserver 0.0.0.0:8000`
 with your computer's own address, then open `/service/old-mill/cards/` at that address and scan a card.
