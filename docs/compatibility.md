@@ -45,6 +45,8 @@ A page number is one more field of your `filter_class`. Frontroom has no pages o
 
 Frontroom opens no transaction around `save()`. Who gets the last place is up to your function.
 
+A few sentences in forms are [in English only](extending.md#words-that-stay-english).
+
 ## Templates
 
 | | What |
@@ -129,6 +131,12 @@ tried that, or a phone in the hand.
 
 [Taking it out of a site](existing-site.md#take-it-out-again) is part of what's supported: our tests put Frontroom in a
 Wagtail site, check that its addresses stay the same, and take it out without losing what editors wrote.
+
+They do that with [several kinds of site](../tests/hosts/README.md), made for the tests: a block in a layout, pages in two languages, a user model without
+`username`, an admin with rules of its own, two Wagtail sites in one project, and what `wagtail start` makes. Not tried: Wagtail's
+workflows, `wagtail-localize` and other packages, data blocks in snippets, databases other than SQLite and PostgreSQL, and a real site of somebody else.
+
+**Frontroom keeps no sites or customers apart.** `get_records` and your `ModelAdmin` do. [How to](extending.md#several-sites-and-languages).
 
 ## Next
 

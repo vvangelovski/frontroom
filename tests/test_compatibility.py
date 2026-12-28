@@ -59,6 +59,7 @@ class CompatibilityTests(unittest.TestCase):
             *ROOT.glob("*.md"),
             *GUIDE.parent.glob("*.md"),
             *ROOT.glob("examples/*/*.md"),
+            ROOT / "tests/hosts/README.md",
             ROOT / "lab/README.md",
             *PACKAGE.glob(".agents/skills/*/*.md"),
             *PACKAGE.glob(".agents/skills/*/references/*.md"),
@@ -71,6 +72,17 @@ class CompatibilityTests(unittest.TestCase):
                     self.assertTrue(target.exists())
                     if heading:
                         self.assertIn(heading, self.headings(target))
+
+    def test_the_code_with_a_link(self):
+        """In docs/extending.md, and it's in that file."""
+        page = GUIDE.parent / "extending.md"
+        pieces = re.findall(
+            r"^From \[.+?\]\((\S+)\):\n\n```\w+\n(.*?)^```$", page.read_text("utf-8"), re.M | re.S
+        )
+        self.assertGreater(len(pieces), 5)
+        for path, piece in pieces:
+            with self.subTest(path=path):
+                self.assertIn(piece, (page.parent / path).read_text("utf-8"))
 
     def test_the_links_of_the_copy(self):
         """The tutorial in the skill has whole addresses, of files that are here."""

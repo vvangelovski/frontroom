@@ -1,5 +1,15 @@
 # Changelog
 
+## Not released yet
+
+Tests and documentation. The package itself is as in 0.1.0b2.
+
+- [Extending Frontroom in your own project](docs/extending.md): your own markup, business rules, look and work for staff, several sites and
+  languages, and what isn't possible yet.
+- [The guide for an existing site](docs/existing-site.md) says in which order to begin, what often goes wrong, and four ways to take
+  something out. New in the last one: blocks in a layout, `OwnedAdmin`, and what to do when the code is gone already.
+- Tests that take [eight kinds of Wagtail site](tests/hosts/README.md) through that guide and back, on one database each.
+
 ## 0.1.0b2
 
 2026-12-28. A correction for sites made with `frontroom new`, and documentation. Nothing to migrate, and Backroom 0.1.0b10 is still enough.

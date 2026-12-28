@@ -21,6 +21,7 @@ to install.
 - [Taking it out again](existing-site.md#take-it-out-again). **Read this before you delete a block from the code**, or editors lose
   what they wrote
 - [Only Backroom, for your staff](existing-site.md#only-backroom-for-your-staff), without Frontroom
+- [Extending it](extending.md): your own markup, business rules, look and work for staff, and what isn't possible
 
 ## Understand it
 
@@ -33,6 +34,9 @@ to install.
 | Put a block inside a layout, or two on one page | [Blocks in a layout](blocks.md#in-a-layout), [several searches on a page](blocks.md#several-searches-on-a-page) |
 | Show a long list in pages | [Pagination](blocks.md#pagination) |
 | Save a form through my own function, or show a receipt | [Custom form handling](blocks.md#custom-form-handling) |
+| Use my own markup or my own styles | [Your own markup](extending.md#your-own-markup), [your own look](extending.md#your-own-look) |
+| Use the business rules that I have | [The rules that you have](extending.md#the-rules-that-you-have) |
+| Keep several sites or languages apart | [Several sites and languages](extending.md#several-sites-and-languages) |
 | Show places on a map | [Maps](blocks.md#maps) |
 | Update numbers while somebody fills in a form | [Live parts](live.md) |
 | Let staff see only their own records | [Ownership](owners.md) |

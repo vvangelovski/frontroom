@@ -247,4 +247,4 @@ that somebody has filled in isn't updated any more. [Live parts beside a form](l
 
 ## Next
 
-[Live parts beside a form](live.md), or [every name that's meant for your code](compatibility.md).
+[Live parts beside a form](live.md), [your own markup, rules and look](extending.md), or [every name that's meant for your code](compatibility.md).

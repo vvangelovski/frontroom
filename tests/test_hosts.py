@@ -1,12 +1,13 @@
 """
 Six kinds of Wagtail site, and one that's two of them. Each goes through docs/existing-site.md on one database: before, with
-a block, with Backroom, and without both again.
+a block, with Backroom, and without both again. tests/hosts/README.md says what's looked at where, and how to run one.
 
     python tests/test_hosts.py                  # All, as many at once as there are processors.
     python tests/test_hosts.py members sites    # Only these.
 """
 
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -122,6 +123,12 @@ class HostTests(GoingThrough):
             with self.subTest(host=name):
                 one.result()
                 print(f"{name}: {hosts[name].count} checks", flush=True)
+
+    def test_the_block_that_stays(self):
+        guide = (Path(__file__).resolve().parents[1] / "docs/existing-site.md").read_text("utf-8")
+        [piece] = re.findall(r"^class OldTalksBlock.*?(?=^```$)", guide, re.M | re.S)
+        folder = Path(__file__).resolve().parent / "hosts/plain/keep"
+        self.assertIn(piece, (folder / "home/models.py").read_text("utf-8"))
 
     def test_plain_without_the_conversion(self):
         """What the guide warns of, and its other way: a block of the host's own with the same name and fields."""

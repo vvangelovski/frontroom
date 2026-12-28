@@ -10,7 +10,9 @@ editors wrote.
 The site here is [a small one](../tests/existing_site) with the layout that `wagtail start` makes: Wagtail's admin at
 `/admin/`, Django's at `/django-admin/`, a base template of its own, and an app `talks` with a form that works. Our
 tests apply each change on this page to it as it's written. They check that what worked before still does, and then
-take it all out again.
+take it all out again. They do the same with [other sites](../tests/hosts/README.md) that differ from it: a layout
+with streams in it, two languages, a user model without `username`, an admin with rules of its own, several sites, two
+of these together, and what `wagtail start` makes.
 
 Is there no site yet? Then follow [the tutorial](tutorial.md), and you don't need this page.
 
@@ -23,6 +25,24 @@ Is there no site yet? Then follow [the tutorial](tutorial.md), and you don't nee
 - What you have is right: `python manage.py check` has no errors. [Before you install it](checks.md#before-you-install-it)
   shows how to look at the versions and at what pip would change.
 - A copy of the database, and a branch. Try it on your own computer first.
+- You know what the page shows today, and who may do what. Write down a few addresses and accounts to look at afterwards.
+
+**In which order.** After each of these you can stop, and go on another day:
+
+1. One block on one page that isn't important (steps 1 and 3 to 7).
+2. Backroom for staff (step 2), or not at all. The block doesn't need it.
+3. More of it: [your own markup, rules, searches and live numbers](extending.md).
+
+**What often goes wrong:**
+
+| Mistake | What happens |
+| --- | --- |
+| `get_records` returns all records | Visitors see what isn't public, and can choose it in the form. That method is the only limit |
+| Several sites or languages, and `get_records` doesn't ask which one | Each site shows and takes the records of all. Frontroom doesn't keep them apart. [How to](extending.md#several-sites-and-languages) |
+| The form saves by itself, and not through your function | The last seat is sold twice |
+| `{% block_anchor %}` is missing in a layout | After sending, the browser stays at the top of the page |
+| The rule in step 6 is missing | People see a field *Leave this empty*, fill it in, and their form is refused |
+| The block is deleted from the code before its content | [What editors wrote is lost](#take-it-out-again) |
 
 ## Which addresses it takes
 
@@ -259,7 +279,16 @@ Next, let the block [keep up to date while somebody types](live.md), or read abo
 
 ## Take it out again
 
-**Not by deleting the block from the code first.** Wagtail then shows the page without it and says nothing. The next time
+First say what you mean by it. These are four different things:
+
+| You want | Do this | What's kept |
+| --- | --- | --- |
+| No form for a while | Return `None` from [`get_form`](blocks.md#what-you-can-override) | The block, its words and the list. Nobody can send anything, also not from a page that's still open |
+| The block off one page | An editor deletes it in Wagtail | Older versions of the page have it, and going back brings it back |
+| No Backroom, but the block | Put the old line back in `urls.py` | Everything. Django's admin is at the same address again |
+| Nothing of Frontroom in the project | Steps 1 to 4 | Pages, drafts, older versions, bookings and permissions. The block becomes text |
+
+For the last one, **don't begin by deleting the block from the code.** Wagtail then shows the page without it and says nothing. The next time
 somebody saves that page, what an editor wrote in the block is gone. So the content goes first, then the code. Try it
 on a copy of the database, and keep a backup.
 
@@ -286,6 +315,8 @@ for model in get_page_models():
 ```sh
 python manage.py shell -v0 < find_blocks.py
 ```
+
+It looks at pages. If you put a data block in a snippet or a setting as well, look there yourself.
 
 **2. Turn it into something that stays**, while the block is still in the code. Here the heading becomes text with a link
 to the form that you had. This changes the page, its drafts and its old versions:
@@ -320,6 +351,10 @@ class Migration(migrations.Migration):
     ]
 ```
 
+**A block in a layout needs a line of its own.** The path is the way to the stream that the block is in, such as
+`(TalksToText(), "columns.left")` and `(TalksToText(), "columns.right")` for a layout `columns` with two streams, beside the one with `""`.
+Without that line the block stays, and step 1 still finds it.
+
 It can't be undone, except from the backup. Run `migrate` and then step 1 again: it finds nothing. Editors shouldn't save
 pages between these steps, or it may come back from a page that was open.
 
@@ -332,6 +367,11 @@ python manage.py migrate
 
 The migrations stay. They need Wagtail, and nothing of ours.
 
+If your `admin.py` uses `OwnedAdmin`, **write its rules yourself before you take it out**. Without them everybody with the permission
+sees and changes the records of everybody. It's a `get_queryset` and a `formfield_for_foreignkey`:
+[the same admin without it](../tests/hosts/members/host/talks/admin.py), and [with it](../tests/hosts/members/staff/talks/admin.py). Log in
+as somebody who owns one record, and look.
+
 **4. Take out Backroom.** Put the old line back in `urls.py`. Then drop its two tables while it's still installed, take
 both apps out of the settings, and uninstall:
 
@@ -341,3 +381,29 @@ pip uninstall frontroom django-backroom
 ```
 
 Bookings that came through the block are ordinary records of yours, and stay.
+
+Two rows are left in Django's table of content types, without permissions. `python manage.py remove_stale_contenttypes --include-stale-apps`
+shows them, and asks before it deletes them. It also finds those of other apps that you took out earlier, so read the list.
+
+## If the code is gone already
+
+Don't save any page, and put the block back into the code. As long as nobody saved, everything is still in the database.
+
+There's also a way without a conversion: a block of your own, with the same name in the stream and the same fields.
+It shows the words of the old one, on pages, in drafts and in older versions, and it needs nothing of ours:
+
+`home/models.py`
+
+```python
+class OldTalksBlock(blocks.StructBlock):
+    """For what editors wrote while Frontroom was here, also in old versions."""
+
+    heading = blocks.CharBlock()
+
+    class Meta:
+        template = "home/blocks/old_talks.html"
+        label = "Talks (old)"
+```
+
+Then `("talks", OldTalksBlock())` in the stream. [The whole example](../tests/hosts/plain/keep/home). What was saved in the meantime
+doesn't come back by itself. Older versions of the page still have it, and going back to one works again with this block.
