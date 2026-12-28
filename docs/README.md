@@ -40,6 +40,7 @@ to install.
 | Show places on a map | [Maps](blocks.md#maps) |
 | Update numbers while somebody fills in a form | [Live parts](live.md) |
 | Let staff see only their own records | [Ownership](owners.md) |
+| Let visitors come back to something of their own, and change it | [Something of their own](self-service.md), an experiment |
 | Change the colours, the logo or the templates | [Change the look](how-it-works.md#change-the-look) |
 | Find out what's wrong with my setup | [Troubleshooting](#troubleshooting) |
 

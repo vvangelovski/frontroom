@@ -103,6 +103,7 @@ The screens here keep up in [a way of their own](#how-live-works). For parts of 
 
 ### More to try
 
+- Order something, then open *How it works* on the same phone. Its last part is [a block with the guest's own orders](../../docs/self-service.md).
 - Press *Turn sound on* in the kitchen, and order something.
 - Call a waiter, or ask for the bill. It's in *Tables*. Once everything is served, press *Paid, close*: the guest's
   page stops taking orders.

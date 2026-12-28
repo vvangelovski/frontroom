@@ -17,7 +17,7 @@ class DataBlockTests(unittest.TestCase):
 
     def test_the_code_in_the_guides(self):
         """Each piece under the name of a file is in that file."""
-        for name in ["blocks.md", "live.md", "owners.md"]:
+        for name in ["blocks.md", "live.md", "owners.md", "self-service.md"]:
             guide = SITE.parents[1] / "docs" / name
             text = guide.read_text(encoding="utf-8")
             pieces = re.findall(r"^`([\w/.]+)`\n\n```\w+\n(.*?)^```$", text, re.M | re.S)

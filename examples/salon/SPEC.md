@@ -14,6 +14,9 @@ cancel themselves. The salon sees the day fill up while it happens.
 - **Booking**: service, stylist, start, minutes, price as it was when booked, name, email, phone, a note
   from the customer, the salon's own note, status.
 - **Quarter**: one quarter of an hour of one stylist, taken by one booking. Nobody edits these.
+- **Event**: what happened to a booking, for its customer. Written when it's saved, never made up later.
+- **Private link**: a way to one booking, until a day after it or until staff stop it. Only a fingerprint is kept.
+- **Access entry**: who came in with an account or a link, and what they did. For the salon only.
 
 ## Statuses
 
@@ -33,6 +36,7 @@ cancel themselves. The salon sees the day fill up while it happens.
 | desk | no | yes | all bookings, the stylists with their hours, and time off; reads services |
 | ivo (a stylist) | no | yes | their own day and bookings. Marks arrived, done, didn't come |
 | writer | yes | no | the pages |
+| nora, tomas (customers) | no | no | their own bookings, on the website |
 
 ## Pages
 
@@ -40,13 +44,16 @@ cancel themselves. The salon sees the day fill up while it happens.
   blocks for the three.
 - Prices, and Find us: by hand in Wagtail, the first with the price list.
 - One service with its free times, and the form to book: from the records.
-- One booking, and the page to move it: from the records, at an address nobody can guess.
+- Your visits: written in Wagtail, with a block for one booking and one for the list of an account.
+- One booking, and the page to move it: from the records, at an address nobody can guess. From before there was *Your visits*.
+- A page to ask for a new link.
 
 ## What strangers can send
 
 - A booking: time, stylist, name, email, phone, note. It's booked at once; nobody has to confirm it. They get
-  its page, and an email with the address of that page.
-- On that page: cancel, or move to another free time. Both until 3 hours before the start.
+  its page, and an email with a private link.
+- On that page, and on *Your visits*: cancel, or move to another free time. Both until 3 hours before the start.
+- An email address, to get a new link. The answer is the same whether we know the address or not.
 
 ## Must hold
 
@@ -58,6 +65,10 @@ cancel themselves. The salon sees the day fill up while it happens.
 - 09:00 is 09:00 on the days when the clocks change.
 - One reminder for each booking and time, also when two processes send at once.
 - Price, status, end and salon's note are never taken from the public form.
+- Opening a link changes nothing. A link has one booking and never a list.
+- Whether somebody may see or change a booking is asked each time, and once more under the lock.
+- What a customer decides about is what they saw. If the salon changed it meanwhile, they look again.
+- Another email address or account on a booking stops every link from before.
 
 ## Must never show
 
@@ -71,5 +82,5 @@ draws the free quarter hours of a day as its teeth.
 
 ## Not now
 
-Payment and deposits, SMS, accounts for customers, more languages, two services in one visit, a stylist
+Payment and deposits, SMS, making an account on the website, more languages, two services in one visit, a stylist
 who works on two people while colour takes, repeating bookings.

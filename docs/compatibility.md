@@ -69,6 +69,15 @@ A few sentences in forms are [in English only](extending.md#words-that-stay-engl
 
 The restaurant's pages keep up in a way of their own, with Turbo. That code is the example's.
 
+## Something of their own
+
+| | What | Guide |
+| --- | --- | --- |
+| Experimental | `frontroom.private.PrivateDataBlock` with `get_own` and `get_sample`, and `is_sample` in the template | [Self-service](self-service.md) |
+| Experimental | `frontroom.private.PrivatePageMixin`, in the place of `DataPageMixin` | The same |
+
+Private links, what people can do and the history of a record are code of the salon example. They're not part of the package.
+
 ## Addresses, middleware and settings
 
 | | What | Guide |

@@ -2,8 +2,15 @@
 
 ## Not released yet
 
-Tests and documentation. The package itself is as in 0.1.0b2.
+One experiment, tests and documentation. There's nothing to migrate in the package.
 
+- **Experimental:** `frontroom.private`, for a block that shows visitors something of their own. Editors see made-up values in the preview, and the
+  page stays out of shared caches. [The guide](docs/self-service.md) says what's left to you, which is most of it.
+- The salon example: customers come back with an account, or with a link from an email that ends and that staff can stop. They see the state and
+  the history of an appointment, move it and cancel it. **If you copied the salon:** its emails have the new link instead of `/bookings/CODE/`,
+  which goes on working. The migration `salon.0002` adds two empty columns and three tables, and
+  [going back deletes what's in them](docs/self-service.md#migrations-and-back-again).
+- The restaurant example: a block with a guest's own orders, on the page *How it works*.
 - [Extending Frontroom in your own project](docs/extending.md): your own markup, business rules, look and work for staff, several sites and
   languages, and what isn't possible yet.
 - [The guide for an existing site](docs/existing-site.md) says in which order to begin, what often goes wrong, and four ways to take

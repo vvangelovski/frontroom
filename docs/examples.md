@@ -57,6 +57,8 @@ kitchen.
 
 **Take from it:** a rule in the database that keeps a stylist from being booked twice. The reminders by email are the example's own code.
 
+**An experiment:** customers sign in, or open a private link from an email, to [see, move or cancel their own](self-service.md).
+
 [![The free quarter hours of the day, drawn as the teeth of a comb](images/salon-website.webp)](images/salon-website.webp)
 
 [![The bookings of each stylist side by side in Backroom, with a button for who has arrived](images/salon-data.webp)](images/salon-data.webp)

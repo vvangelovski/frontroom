@@ -74,15 +74,18 @@ class CompatibilityTests(unittest.TestCase):
                         self.assertIn(heading, self.headings(target))
 
     def test_the_code_with_a_link(self):
-        """In docs/extending.md, and it's in that file."""
-        page = GUIDE.parent / "extending.md"
-        pieces = re.findall(
-            r"^From \[.+?\]\((\S+)\):\n\n```\w+\n(.*?)^```$", page.read_text("utf-8"), re.M | re.S
-        )
-        self.assertGreater(len(pieces), 5)
-        for path, piece in pieces:
-            with self.subTest(path=path):
-                self.assertIn(piece, (page.parent / path).read_text("utf-8"))
+        """It's in that file."""
+        for name, least in [("extending.md", 6), ("self-service.md", 5)]:
+            page = GUIDE.parent / name
+            pieces = re.findall(
+                r"^From \[.+?\]\((\S+)\):\n\n```\w+\n(.*?)^```$",
+                page.read_text("utf-8"),
+                re.M | re.S,
+            )
+            self.assertGreaterEqual(len(pieces), least)
+            for path, piece in pieces:
+                with self.subTest(page=name, path=path):
+                    self.assertIn(piece, (page.parent / path).read_text("utf-8"))
 
     def test_the_links_of_the_copy(self):
         """The tutorial in the skill has whole addresses, of files that are here."""

@@ -43,7 +43,8 @@ take the money at the counter.
 
 ## Pages
 
-- Home and "How it works": Wagtail. Home has blocks with the restaurants and favourite dishes.
+- Home and "How it works": Wagtail. Home has blocks with the restaurants and favourite dishes,
+  and "How it works" one with what this browser has ordered in the last day.
 - `/at/`: all restaurants, with a search if there are more than six.
 - `/at/old-mill/`: the menu of one restaurant, and pickup orders.
 - `/t/CODE/`: the same menu for one table. This is what the QR code opens.
