@@ -46,7 +46,9 @@ class PlacesBlock(DataBlock):
         form_class = PlaceForm  # What strangers can send.
 ```
 
-Editors put it on any page. Staff work on the records with an ordinary `ModelAdmin`.
+Editors put it on any page, also twice, and inside your own layouts. Staff work on the records with an
+ordinary `ModelAdmin`. [The guide to data blocks](docs/blocks.md) has layouts, several searches on a page, and
+forms with rules of their own.
 
 ## What's in it
 

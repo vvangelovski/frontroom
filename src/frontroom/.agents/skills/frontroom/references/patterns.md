@@ -26,6 +26,14 @@ To search through a many-to-many field, use a subquery. A join shows records twi
 Q(name__icontains=word) | Q(pk__in=Place.objects.filter(kinds__name__icontains=word))
 ```
 
+## Two on a page, and layouts
+
+A data block works inside a `StructBlock`, `StreamBlock` or `ListBlock`, and more than once on a page. Around each,
+the layout has `<section id="{% block_anchor child %}">{% include_block child %}</section>` (`{% load frontroom %}`). Use
+`fields.html` and `{% query %}` for the search, never `request.GET`: with two searches the names get the id of the
+block in front. A layout that some people don't see needs `accepts_block()` on the page. All of it:
+<https://github.com/vvangelovski/frontroom/blob/main/docs/blocks.md>.
+
 ## Strangers send, staff publish
 
 The model has `submitted`, `published` and `hidden`, default `submitted` and `editable=False`. The form saves
@@ -54,6 +62,8 @@ unless `FRONTROOM["TILES"]` says otherwise. The same places have to be in a list
 map. Without GeoDjango, staff type the two coordinates.
 
 ## The last one of something
+
+Raise `ValidationError` in `save()` to show it in the form, or go to another page:
 
 ```python
 @transaction.atomic

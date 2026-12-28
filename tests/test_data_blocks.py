@@ -1,3 +1,4 @@
+import re
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,16 @@ class DataBlockTests(unittest.TestCase):
         manage(SITE, "makemigrations", "--check", "--dry-run")
         manage(SITE, "check")
         manage(SITE, "test")
+
+    def test_the_code_in_the_guides(self):
+        """Each piece under the name of a file is in that file."""
+        for guide in (SITE.parents[1] / "docs").glob("*.md"):
+            text = guide.read_text(encoding="utf-8")
+            pieces = re.findall(r"^`([\w/.]+)`\n\n```\w+\n(.*?)^```$", text, re.M | re.S)
+            self.assertTrue(pieces, guide)
+            for name, piece in pieces:
+                with self.subTest(guide=guide.name, name=name):
+                    self.assertIn(piece, (SITE / name).read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

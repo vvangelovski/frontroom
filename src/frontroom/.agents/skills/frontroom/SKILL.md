@@ -64,8 +64,8 @@ Paths are from this skill's folder. Do them in this order.
    another address of Wagtail's admin break, so say so first.
 3. Settings: compare with `../../../site_template/config/settings.py`, mostly `FRONTROOM` and `BACKROOM`. All of
    `FRONTROOM` is in `../../../conf.py`.
-4. `DataPageMixin` before `Page` on the page model with data blocks. A template of your own has to pass on the
-   `block_id`, as `frontroom/page.html` does.
+4. `DataPageMixin` before `Page` on the page model with data blocks. A template of your own needs
+   an element with `id="block-{{ block.id }}"` around each block, as `frontroom/page.html` has.
 
 ## Rules that keep the sites alike
 
