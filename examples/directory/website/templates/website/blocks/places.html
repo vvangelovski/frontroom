@@ -1,11 +1,11 @@
-<h2>{{ value.heading }}</h2>
+{% load frontroom %}<h2>{{ value.heading }}</h2>
 <form class="filters" action="#block-{{ block_id }}">
   {% include "frontroom/fields.html" with form=filters %}
   <button>Search</button>
 </form>
 <div class="found">
   <div>
-    <p class="quiet" role="status">{{ records|length }} place{{ records|length|pluralize }}{% if request.GET.q or request.GET.kind %}. <a href="{{ request.path }}">Show all</a>{% endif %}</p>
+    {% with count=records.paginator.count %}<p class="quiet" role="status">{{ count }} place{{ count|pluralize }}{% if records.has_other_pages %}, page {{ records.number }} of {{ records.paginator.num_pages }}{% endif %}{% if request and filters.q.value or request and filters.kind.value %}. <a href="{% query q="" kind="" page="" %}#block-{{ block_id }}">Show all</a>{% endif %}</p>{% endwith %}
     <ul class="places">
       {% for place in records %}
       <li>
@@ -17,6 +17,17 @@
       <li>Nobody here does that yet. Try another word.</li>
       {% endfor %}
     </ul>
+    {% if request and records.has_other_pages %}
+    <nav class="pages" aria-label="Pages of “{{ value.heading }}”">
+      <ul>
+        {% if records.has_previous %}<li><a rel="prev" href="{% if records.number == 2 %}{% query page="" %}{% else %}{% query page=records.previous_page_number %}{% endif %}#block-{{ block_id }}">Previous</a></li>{% endif %}
+        {% for number in numbers %}
+        <li>{% if number == records.paginator.ELLIPSIS %}<span>{{ number }}</span>{% else %}<a href="{% if number == 1 %}{% query page="" %}{% else %}{% query page=number %}{% endif %}#block-{{ block_id }}" aria-label="Page {{ number }}"{% if number == records.number %} aria-current="page"{% endif %}>{{ number }}</a>{% endif %}</li>
+        {% endfor %}
+        {% if records.has_next %}<li><a rel="next" href="{% query page=records.next_page_number %}#block-{{ block_id }}">Next</a></li>{% endif %}
+      </ul>
+    </nav>
+    {% endif %}
   </div>
   {% if value.show_map %}{% with map_id="map-"|add:block_id %}<div>{% include "frontroom/map.html" %}</div>{% endwith %}{% endif %}
 </div>

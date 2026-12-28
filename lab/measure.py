@@ -298,7 +298,7 @@ def ticket(site, count, given):
 
 
 def search(site, count, given):
-    """A directory with many entries, and people who look for a few of them."""
+    """A directory with many entries, and people who look for a few of them, or for all."""
     site.python(
         "import random\n"
         "from places.models import Kind, Place\n"
@@ -306,7 +306,8 @@ def search(site, count, given):
         f"have, want = Place.objects.count(), {count}\n"
         "words = 'amber birch cedar dune ember fjord grove heath iris jade'.split()\n"
         "Place.objects.bulk_create([Place(name=f'{random.choice(words)} {n}', slug=f'made-{n}',\n"
-        "    summary='Mends things', street=f'Lane {n}', area=random.choice(words), status='published')\n"
+        "    summary='Mends things', street=f'Lane {n}', area=random.choice(words), status='published',\n"
+        "    latitude=random.uniform(41.9, 42.1), longitude=random.uniform(21.3, 21.5))\n"
         "    for n in range(have, want)], batch_size=5000)\n"
         "kinds = list(Kind.objects.all())\n"
         "through = Place.kinds.through\n"
@@ -318,21 +319,72 @@ def search(site, count, given):
     chance, meter = random.Random(SEED), Meter(site)
     visitor = Visitor(site)
     visitor.get("/?q=nothing-has-this")  # Warm.
-    counts = {}
+
+    def stored(what, words):
+        """What the page should find, asked of the database without the site."""
+        have = " AND ".join(
+            f"(concat_ws('|', p.name, p.summary, p.street, p.area) ILIKE '%{word}%' OR EXISTS ("
+            "SELECT 1 FROM places_place_kinds t JOIN places_kind k ON k.id = t.kind_id "
+            f"WHERE t.place_id = p.id AND k.name ILIKE '%{word}%'))"
+            for word in words
+        )
+        return site.sql(
+            f"SELECT {what} FROM places_place p WHERE status = 'published' AND {have or 'true'}"
+        )
+
+    def entries(text):
+        """The links in the list, not those in the data for the map."""
+        return re.findall(r'<h3><a href="/places/([\w-]+)/"', text)
+
+    seen, is_right, is_small = {}, [], []
     with meter:
-        for kind, asked in [
-            ("one entry", lambda: f"/?q=%20{chance.randrange(count // 2, count)}"),
-            ("a word that many have", lambda: "/?q=amber"),
-            ("everything", lambda: "/"),
+        for kind, asked, times in [
+            ("one entry", lambda: f"?q={chance.randrange(count // 2, count)}", 30),
+            ("a word that many have", lambda: "?q=amber", 8),
+            ("everything", lambda: "", 8),
+            ("everything, last page", lambda: "?page=999999", 8),
         ]:
             until = time.monotonic() + 40
-            for _ in range(30 if kind == "one entry" else 8):
-                answer = meter.note(kind, visitor.get, asked())
+            for _ in range(times):
+                query = asked()
+                answer = meter.note(kind, visitor.get, f"/{query}")
                 if answer:
-                    counts[kind] = answer.text.count('href="/places/')
+                    words = [query.removeprefix("?q=")] if "q=" in query else []
+                    total = int(stored("count(*)", words))
+                    said = re.search(r'role="status">\s*(\d+) place', answer.text)
+                    rows, markers = len(entries(answer.text)), answer.text.count('"lat": ')
+                    is_right.append(bool(said) and int(said[1]) == total)
+                    wanted = min(total, 25)
+                    if "last" in kind:
+                        wanted = (total - 1) % 25 + 1
+                    is_small.append(max(rows, markers) <= wanted == rows and answer.size < 100_000)
+                    seen[kind] = {"found": total, "entries": rows, "markers": markers}
                 if time.monotonic() > until:
                     break
-    return meter, {"seen": {"rows": count, "entries_on_the_page": counts}}
+        # From page to page, by the links. All of the word would be 760 pages in the largest size.
+        words = ["amber"] if count <= 1_000 else ["amber", "77"]
+        address, walked, pages = f"/?q={'+'.join(words)}", [], 0
+        while address and pages < 200:
+            answer = meter.note("from page to page", visitor.get, address)
+            pages += 1
+            walked += entries(answer.text) if answer else []
+            following = answer and re.search(r'rel="next" href="([^"#]+)', answer.text)
+            address = following and "/" + following[1].replace("&amp;", "&")
+    expected = stored("string_agg(slug, ' ' ORDER BY name, id)", words).split()
+    requests = meter.summary()["requests"]
+    return meter, {
+        "each page says how many the database has": all(is_right),
+        "never more than 25 entries, 25 markers and 100 KB": all(is_small),
+        "from page to page, each entry comes once and in order": walked == expected,
+        # One more is to count them.
+        "no query for each row": requests["everything"]["queries"]
+        <= requests["one entry"]["queries"] + 1,
+        "seen": {
+            "rows": count,
+            "pages": seen,
+            "walked": {"pages": pages, "entries": len(walked), "expected": len(expected)},
+        },
+    }
 
 
 def salon(site, count, given):

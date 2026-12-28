@@ -7,6 +7,18 @@ from frontroom.forms import PublicFormMixin
 from places.models import Kind, Place
 
 
+class PageField(forms.Field):
+    """The number of a page. ``None``, so the first one, for everything that isn't a number from 1 up."""
+
+    widget = forms.HiddenInput
+
+    def to_python(self, value):
+        value = value or ""
+        # Nobody has a page with ten digits, and Python takes its time for one with thousands.
+        is_number = value.isascii() and value.isdigit()
+        return int(value.lstrip("0")[:9] or 0) or None if is_number else None
+
+
 class PlaceFilter(forms.Form):
     q = forms.CharField(required=False, label="Search", max_length=100)
     kind = forms.ModelChoiceField(
@@ -16,6 +28,12 @@ class PlaceFilter(forms.Form):
         label="What’s broken",
         empty_label="Anything",
     )
+    # Here, so that it's kept with the search, and gets a name of its own beside another list.
+    page = PageField(required=False)
+
+    def hidden_fields(self):
+        """Not in the form: a new search begins at its first page."""
+        return []
 
 
 class PlaceForm(PublicFormMixin, forms.ModelForm):

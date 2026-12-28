@@ -16,6 +16,9 @@
 .places { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .places li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .places p { margin: 0.2rem 0 0; }
+.pages ul { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.pages a, .pages span { display: grid; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.6rem; place-items: center; }
+.pages [aria-current] { background: var(--ink); color: var(--wash); border-radius: var(--radius); }
 .kinds { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
 .place { display: grid; gap: 2rem; }
 .place h2 { margin-bottom: 0.75rem; }
