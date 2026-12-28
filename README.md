@@ -191,4 +191,12 @@ With `E2E_TRACES=traces`, a browser test that fails leaves a recording there, fo
 
 [The lab](lab/README.md) has what takes longer: many people at once, and drills for a server that fails.
 
-[MIT license](LICENSE). Leaflet, which comes with it, has [its own](src/frontroom/static/frontroom/vendor/leaflet/LICENSE).
+Frontroom is under the [MIT license](LICENSE). What comes with it from others keeps its own:
+
+- [Leaflet](src/frontroom/static/frontroom/vendor/leaflet/LICENSE), for the maps: BSD-2-Clause.
+- In the restaurant that `frontroom demo` runs, [Turbo](examples/restaurant/live/static/live/vendor/turbo.LICENSE): MIT, with
+  [Idiomorph](examples/restaurant/live/static/live/vendor/idiomorph.LICENSE) inside it: 0BSD.
+- Its typefaces, [Yanone Kaffeesatz](examples/restaurant/website/static/website/fonts/yanone-kaffeesatz.OFL.txt) and
+  [Commissioner](examples/restaurant/website/static/website/fonts/commissioner.OFL.txt): SIL Open Font License 1.1.
+
+A site made with `frontroom new` has none of the restaurant's files.

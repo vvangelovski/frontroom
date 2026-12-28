@@ -16,6 +16,7 @@ import urllib.request
 import venv
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from email import message_from_bytes
 from http.cookiejar import CookieJar
 from pathlib import Path
 from urllib.parse import urlencode, urljoin
@@ -32,6 +33,8 @@ CLEAN = {name: value for name, value in os.environ.items() if not name.startswit
 CLUTTER = re.compile(
     r"\.sqlite3|\.pyc$|\.env$|\.pem$|/(media|\.venv|venv|node_modules|\.tox|\.git)/"
 )
+# When something new from others comes along, name its license in pyproject.toml and the README too.
+LICENSES = "MIT AND BSD-2-Clause AND 0BSD AND OFL-1.1"
 SETTINGS = """\
 DOMAIN=clean.example.org
 SECRET_KEY=only-for-this-test-0123456789-0123456789-0123456789-0123456789
@@ -53,8 +56,21 @@ def run(*command, folder=ROOT, code=0, **environment):
 def look_inside(names):
     if clutter := [name for name in names if CLUTTER.search(name)]:
         sys.exit(f"These don't belong in there: {clutter}")
-    if sum(name.endswith("LICENSE") for name in names) < 2:
-        sys.exit("The license of Frontroom or of Leaflet is missing.")
+
+
+def look_at_licenses(wheel):
+    """Each license that comes along is named, and pip finds its text."""
+    [metadata] = [name for name in wheel.namelist() if name.endswith(".dist-info/METADATA")]
+    told = message_from_bytes(wheel.read(metadata))
+    if told["License-Expression"] != LICENSES:
+        sys.exit(f"The wheel says that it's under {told['License-Expression']}")
+    place = metadata.replace("METADATA", "licenses/")
+    texts = {wheel.read(place + name) for name in told.get_all("License-File")}
+    for name in wheel.namelist():
+        if name.endswith(("LICENSE", ".OFL.txt")) and wheel.read(name) not in texts:
+            sys.exit(f"{name} isn't in license-files")
+    if len(texts) != 6:
+        sys.exit(f"Another number of licenses: {told.get_all('License-File')}")
 
 
 def compare(source, target, leave_out=()):
@@ -222,6 +238,7 @@ with tempfile.TemporaryDirectory() as place:
     [second] = (place / "second").glob("*.whl")
     with zipfile.ZipFile(first) as one, zipfile.ZipFile(second) as other:
         look_inside(one.namelist())
+        look_at_licenses(one)
         if {i.filename: i.CRC for i in one.infolist()} != {
             i.filename: i.CRC for i in other.infolist()
         }:

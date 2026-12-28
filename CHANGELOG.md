@@ -44,3 +44,4 @@ for coding agents and six example sites.
 - The directory, event and rentals examples run on PostgreSQL with `PGDATABASE`, as the others did.
 - [What you can build on](docs/compatibility.md): what's supported, what's an experiment and what's private.
 - For each change, CI also runs the tests on PostgreSQL, and a short round in Firefox and WebKit.
+- The package names the licenses of what comes with it from others, beside MIT: BSD-2-Clause, 0BSD and OFL-1.1.

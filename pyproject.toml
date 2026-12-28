@@ -7,7 +7,9 @@ name = "frontroom"
 dynamic = ["version", "readme"]
 description = "Data-driven websites with Wagtail for the pages and Django Backroom for the data"
 requires-python = ">=3.12"
-license = "MIT"
+# Frontroom itself is under MIT. The rest is for what comes with it: Leaflet (BSD-2-Clause), and in the
+# restaurant that "frontroom demo" runs, Turbo (MIT) with Idiomorph (0BSD) inside, and two typefaces (OFL-1.1).
+license = "MIT AND BSD-2-Clause AND 0BSD AND OFL-1.1"
 license-files = [
   "LICENSE",
   "src/frontroom/static/frontroom/vendor/leaflet/LICENSE",
