@@ -1,6 +1,7 @@
 """
 A guest's phone and the screens for staff, open at the same time. Without Playwright and a browser
-these are skipped. CHROMIUM can be the path of a browser that's there already.
+these are skipped. CHROMIUM can be the path of a browser that's there already, and E2E_BROWSER another
+one: "firefox" or "webkit". Those with the tag "browsers" run in all three in CI.
 """
 
 import os
@@ -8,9 +9,11 @@ import re
 from unittest import skipUnless
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.test import tag
 from django.urls import reverse
 
 from dining.models import Branch, MenuItem, Order
+from frontroom.browsers import close_after, connect_again, cut_off, launch_browser
 from frontroom.testing import SiteChecks
 
 try:
@@ -30,7 +33,7 @@ class BrowserTests(SiteChecks, StaticLiveServerTestCase):
         super().setUpClass()
         cls.play = sync_playwright().start()
         cls.addClassCleanup(cls.play.stop)
-        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+        cls.browser = launch_browser(cls.play)
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
@@ -45,7 +48,7 @@ class BrowserTests(SiteChecks, StaticLiveServerTestCase):
 
     def open(self, address, name=None, size=(390, 844)):
         context = self.browser.new_context(viewport={"width": size[0], "height": size[1]})
-        self.addCleanup(context.close)
+        close_after(self, context)
         page = context.new_page()
         page.set_default_timeout(10_000)
         page.on("pageerror", lambda error: self.errors.append(str(error)))
@@ -54,9 +57,11 @@ class BrowserTests(SiteChecks, StaticLiveServerTestCase):
             page.fill("[name=username]", name)
             page.fill("[name=password]", "example")
             page.click("button[type=submit]")
-            page.wait_for_url(f"**{address}")
+            # The whole address, because the one of the login ends in this one too.
+            page.wait_for_url(self.live_server_url + address)
         return page
 
+    @tag("browsers")
     def test_an_order_goes_around(self):
         """Nobody reloads anything."""
         phone = self.open(self.table.get_absolute_url())
@@ -86,6 +91,22 @@ class BrowserTests(SiteChecks, StaticLiveServerTestCase):
         expect(mine).to_contain_text("Ready")
         floor.get_by_role("button", name=f"Served order {order.number}", exact=True).click()
         expect(mine).to_contain_text("Served")
+
+    @tag("browsers")
+    def test_a_guest_presses_twice(self):
+        """One order, and the kitchen gets it in the page that it has open."""
+        before = Order.objects.count()
+        kitchen = self.open(reverse("kitchen", args=["old-mill"]), "mill-cook", (1280, 800))
+        kitchen.evaluate("window.isTheSame = true")
+        phone = self.open(self.table.get_absolute_url())
+        phone.get_by_role("button", name="Add Coffee").click()
+        phone.get_by_role("link", name="Check and send").click()
+        phone.get_by_role("button", name="Send to the kitchen").dblclick()
+        expect(phone.locator("#messages")).to_contain_text("is at the kitchen")
+        order = Order.objects.latest("pk")
+        expect(kitchen.locator(f"#order-{order.pk}")).to_contain_text("Coffee")
+        self.assertTrue(kitchen.evaluate("window.isTheSame"))
+        self.assertEqual(Order.objects.count(), before + 1)
 
     def test_the_two_windows_of_the_readme(self):
         """Its steps, with what's in the database after each part. Change both together."""
@@ -165,15 +186,16 @@ class BrowserTests(SiteChecks, StaticLiveServerTestCase):
         floor.get_by_role("button", name="Close Table 1").click()
         expect(phone.get_by_role("button", name="Add Coffee")).to_have_count(0)
 
+    @tag("browsers")
     def test_no_connection(self):
         """The kitchen has to know that nothing new will show, and catch up by itself."""
         kitchen = self.open(reverse("kitchen", args=["old-mill"]), "mill-cook")
         note = kitchen.locator("[data-live-down]")
-        kitchen.context.set_offline(True)
+        cut_off(kitchen)
         expect(note).to_be_visible(timeout=15_000)
         order = Order.objects.get(branch=self.mill, status="new")
         Order.objects.filter(pk=order.pk).update(status="cancelled")
-        kitchen.context.set_offline(False)
+        connect_again(kitchen)
         expect(kitchen.locator(f"#order-{order.pk}")).to_have_count(0)
         expect(note).to_be_hidden()
 

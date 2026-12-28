@@ -1,6 +1,7 @@
 """
 Somebody fills in a form while others change the records. Without Playwright and a browser these are
-skipped. CHROMIUM can be the path of a browser that's there already.
+skipped. CHROMIUM can be the path of a browser that's there already, and E2E_BROWSER another one: "firefox"
+or "webkit". Those with the tag "browsers" run in all three in CI.
 
 The clock of each page stands still. A test moves it on, so nothing here waits for a timer.
 """
@@ -11,10 +12,12 @@ from unittest import skipUnless
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.cache import cache
+from django.test import tag
 from wagtail.models import Locale, Page
 
 from courses.models import Course, Enrolment
 from courses.services import enrol
+from frontroom.browsers import close_after, connect_again, cut_off, launch_browser
 from frontroom.seeding import add_page, make_user, make_website
 
 from .models import ContentPage, SchoolPage
@@ -45,7 +48,7 @@ class BrowserCase(StaticLiveServerTestCase):
         super().setUpClass()
         cls.play = sync_playwright().start()
         cls.addClassCleanup(cls.play.stop)
-        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+        cls.browser = launch_browser(cls.play)
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
@@ -84,7 +87,7 @@ class BrowserCase(StaticLiveServerTestCase):
 
     def open(self, address="/", client=None, **options):
         context = self.browser.new_context(viewport={"width": 900, "height": 600}, **options)
-        self.addCleanup(context.close)
+        close_after(self, context)
         if client:
             cookie = client.cookies["sessionid"].value
             context.add_cookies(
@@ -219,6 +222,7 @@ class LastSeatTests(BrowserCase):
             self.assertEqual(search.input_value(), text)
             expect(self.part(page, block_id, "list").locator("li")).to_have_text(names)
 
+    @tag("browsers")
     def test_the_last_place_goes_while_somebody_types(self):
         for name, address in [("frontroom's base", "/"), ("a base of its own", "/school/")]:
             with self.subTest(name):
@@ -290,6 +294,7 @@ class LastSeatTests(BrowserCase):
         self.assertEqual(self.form(page).locator("[name=name]").input_value(), "Mira Example")
         self.assert_searches_kept(page)
 
+    @tag("browsers")
     def test_typing_starts_after_the_look(self):
         page = self.open()
         held = self.hold(page)
@@ -368,17 +373,18 @@ class LookTests(BrowserCase):
         page.clock.run_for(31_000)
         expect(page.locator("#fast + .live-note")).to_contain_text("may be out of date")
 
+    @tag("browsers")
     def test_the_connection_goes_and_comes_back(self):
         page = self.open()
         self.form(page).locator("[name=name]").fill("Mira")
-        page.context.set_offline(True)
+        cut_off(page)
         note = page.locator(f'[id="availability-{RIGHT}"] + .live-note')
         page.clock.run_for(20_000)
         expect(note).to_contain_text("may be out of date")
         expect(self.part(page)).to_contain_text("Drawing: 1 left")
         page.clock.run_for(20_000)
         self.wait_for_looks(page, 2)
-        page.context.set_offline(False)
+        connect_again(page)
         page.clock.run_for(20_000)
         expect(note).to_be_hidden()
         page.clock.run_for(20_000)
@@ -392,6 +398,7 @@ class LookTests(BrowserCase):
         self.assertIn("up to date again", heard[1])
         self.assertIn("Changed", heard[2])
 
+    @tag("browsers")
     def test_answers_that_are_no_good(self):
         """An error, another kind of file, or an id that's there twice change nothing."""
         page = self.open()
@@ -492,6 +499,7 @@ class LookTests(BrowserCase):
         self.assertEqual(len(page.looks), 2)
         self.assertIn("1 left", page.evaluate("old.textContent"))
 
+    @tag("browsers")
     def test_what_somebody_uses_is_left_alone(self):
         parts = {
             "link": (20, '<a href="#a">0</a>'),

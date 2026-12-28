@@ -138,10 +138,10 @@ commands = [["python", "tests/clean_install.py"]]
 deps = ["Django~=6.1.0", "Pillow", "psycopg[binary]", "whitenoise~=6.12", "segno>=1.6,<2", "stripe>=17.2,<18"]
 commands = [["python", "tests/postgres.py", { replace = "posargs", extend = true }]]
 
-# Not in env_list, because it needs a browser.
+# Not in env_list, because it needs a browser. With E2E_BROWSER=firefox or webkit, a short round in that one.
 [tool.tox.env.browser]
 deps = ["playwright>=1.60,<2", "segno>=1.6,<2"]
-pass_env = ["CHROMIUM", "PLAYWRIGHT_BROWSERS_PATH"]
+pass_env = ["CHROMIUM", "E2E_BROWSER", "E2E_TRACES", "PLAYWRIGHT_BROWSERS_PATH"]
 commands = [
   ["python", "tests/browser.py"],
 ]

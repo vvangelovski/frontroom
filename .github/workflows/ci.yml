@@ -31,8 +31,19 @@ jobs:
             os: ubuntu-24.04
           - env: browser
             python: "3.13"
-    name: ${{ matrix.env }}
+            browser: chromium
+          # A short round: what tends to differ from one browser to another.
+          - env: browser
+            python: "3.13"
+            browser: firefox
+          - env: browser
+            python: "3.13"
+            browser: webkit
+    name: ${{ matrix.env }}${{ matrix.browser && format(', {0}', matrix.browser) }}
     timeout-minutes: 30
+    env:
+      E2E_BROWSER: ${{ matrix.browser }}
+      E2E_TRACES: ${{ matrix.browser && 'traces' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,5 +55,13 @@ jobs:
       - if: matrix.env == 'browser'
         run: |
           tox -e browser --notest
-          .tox/browser/bin/playwright install --with-deps chromium
+          .tox/browser/bin/playwright install --with-deps ${{ matrix.browser }}
       - run: tox -e ${{ matrix.env }}
+      # Only the made-up people of the tests are in there. "playwright show-trace FILE" opens one.
+      - if: failure() && matrix.env == 'browser'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traces-${{ matrix.browser }}
+          path: traces
+          if-no-files-found: ignore
+          retention-days: 7
