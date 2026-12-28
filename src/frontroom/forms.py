@@ -28,12 +28,14 @@ class PublicFormMixin:
 
 def too_many(request, name="form", limit=20, seconds=600):
     """
-    Whether this address sent too many. Counts per server process with Django's default cache,
-    and per proxy if there's one in front: set both right before going public.
+    Whether this address sent too many. Never lets more than ``limit`` through in ``seconds``, also when
+    they come at the same moment. Counts per server process with Django's default cache, and per
+    proxy if there's one in front: set both right before going public. ``check --deploy`` looks.
     """
+    # Each form takes a place, and that one is free again after a while. One number to count up would
+    # be shorter, but only Redis and Memcached do that in one step, and others start the time again.
     key = f"frontroom-sent-{name}-{request.META.get('REMOTE_ADDR')}"
-    cache.add(key, 0, seconds)
-    try:
-        return cache.incr(key) > limit
-    except ValueError:  # It ran out in between.
-        return False
+    places = [f"{key}-{number}" for number in range(limit)]
+    taken = cache.get_many(places)
+    # False if somebody else was quicker. Then the next one.
+    return not any(cache.add(place, 1, seconds) for place in places if place not in taken)

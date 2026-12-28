@@ -1,14 +1,16 @@
 import re
+import time
 from html.parser import HTMLParser
 from unittest import mock
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.template import Context, Template
-from django.test import Client, RequestFactory, TestCase
+from django.test import Client, RequestFactory, SimpleTestCase, TestCase
 from wagtail.models import Page
 
 from courses.models import Course, Enrolment, Topic
+from frontroom.forms import too_many
 from frontroom.seeding import make_user, make_website
 
 from .models import ContentPage
@@ -465,3 +467,34 @@ class SaveTests(BlockTests):
             self.assertRaisesMessage(RuntimeError, "Broken"),
         ):
             self.send(RIGHT)
+
+
+class LimitTests(SimpleTestCase):
+    """``lab/limits.py`` in the repository looks at the same with several processes."""
+
+    def setUp(self):
+        cache.clear()
+        self.now = time.time()
+        clock = mock.patch("django.core.cache.backends.locmem.time.time", lambda: self.now)
+        clock.start()
+        self.addCleanup(clock.stop)
+
+    def send(self, times, who="1.1.1.1"):
+        request = RequestFactory().post("/", REMOTE_ADDR=who)
+        return [too_many(request, limit=3, seconds=60) for _ in range(times)]
+
+    def test_each_form_counts_for_a_while(self):
+        self.assertEqual(self.send(1), [False])
+        self.now += 40
+        self.assertEqual(self.send(4), [False, False, True, True])
+        self.assertEqual(self.send(1, "2.2.2.2"), [False])
+        # The first one is over, and only that. Those that were refused didn't start it again.
+        self.now += 30
+        self.assertEqual(self.send(2), [False, True])
+        self.now += 100
+        self.assertEqual(self.send(4), [False, False, False, True])
+
+    def test_somebody_else_is_quicker(self):
+        """The same moment: none of them sees the others when it looks."""
+        with mock.patch.object(type(caches["default"]), "get_many", return_value={}):
+            self.assertEqual(self.send(5), [False, False, False, True, True])

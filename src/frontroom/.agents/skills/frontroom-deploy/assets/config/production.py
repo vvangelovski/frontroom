@@ -52,6 +52,8 @@ CACHES = {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
         "LOCATION": "django_cache",
         "TIMEOUT": 600,
+        # Above this it forgets some of them, the limit too. Django's own number is 300.
+        "OPTIONS": {"MAX_ENTRIES": 10_000},
     }
 }
 
@@ -93,6 +95,9 @@ if ENV.get("EMAIL_HOST"):
     EMAIL_HOST_PASSWORD = ENV.get("EMAIL_PASSWORD", "")
     EMAIL_USE_TLS = ENV.get("EMAIL_TLS", "1") == "1"
     EMAIL_TIMEOUT = 15
+else:
+    # So the page to log in doesn't offer a mail that never comes.
+    WAGTAIL_PASSWORD_RESET_ENABLED = False
 DEFAULT_FROM_EMAIL = ENV.get("EMAIL_FROM") or f"website@{DOMAIN}"
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 WAGTAILADMIN_NOTIFICATION_FROM_EMAIL = DEFAULT_FROM_EMAIL
