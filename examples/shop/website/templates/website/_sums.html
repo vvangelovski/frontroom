@@ -1,0 +1,7 @@
+{% load sauces %}
+<dl class="sums">
+  <div><dt>Bottles</dt><dd>{{ quote.goods|euros }}</dd></div>
+  <div><dt>{% if quote.is_pickup %}Collect it{% elif quote.country %}Shipping to {{ quote.country }}{% else %}Shipping{% endif %}</dt><dd>{% if quote.shipping is None %}{% if quote.problem %}Not possible{% else %}Choose where to{% endif %}{% elif quote.shipping %}{{ quote.shipping|euros }}{% else %}Free{% endif %}</dd></div>
+  <div class="all"><dt>Total</dt><dd>{{ quote.total|euros }}</dd></div>
+</dl>
+{% if quote.due %}<p class="say"><b>It goes out after {{ quote.due|date:"j F" }}</b>, when we’ve bottled {% if quote.is_mixed %}the last of it. If you want the rest sooner, make two orders{% else %}it{% endif %}.</p>{% endif %}

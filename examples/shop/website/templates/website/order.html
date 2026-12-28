@@ -1,0 +1,52 @@
+{% extends "website/base.html" %}{% load sauces %}
+{% block title %}Order {{ order.number }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block content %}
+<div class="opening">
+  {% if order.status == "new" and can_pay %}
+  <h1>Not paid yet</h1>
+  <p class="intro">We hold your bottles until {{ closes|date:"H:i" }}.</p>
+  {% elif order.status == "new" and order.is_held %}
+  <h1>Did you pay?</h1>
+  <p class="intro">Then we hear about it in a few minutes. Load this page again. If you didn’t, start again with what’s left.</p>
+  {% elif order.status == "new" or order.status == "expired" %}
+  <h1>Never paid</h1>
+  <p class="intro">So we don’t hold these bottles any more. You can put them back in the basket, if they’re still there.</p>
+  {% elif order.status == "paid" and order.is_pulled %}
+  <h1>We’re looking into it</h1>
+  <p class="intro">We’ve stopped selling a batch that’s in your order. You hear from us by email.</p>
+  {% elif order.status == "paid" and order.planned %}
+  <h1>Paid, now we cook</h1>
+  <p class="intro">We bottle the last of it on {{ order.planned.due|date:"j F" }}, and {% if order.is_pickup %}you can collect it{% else %}send everything{% endif %} after that. You get an email.</p>
+  {% elif order.status == "paid" %}
+  <h1>Paid, thank you</h1>
+  <p class="intro">{% if order.is_pickup %}You get an email when it’s ready to collect{% else %}We pack it next. You get an email when it’s on its way{% endif %}.</p>
+  {% elif order.status == "sent" %}
+  <h1>{% if order.is_pickup %}Ready to collect{% else %}On its way{% endif %}</h1>
+  <p class="intro">{% if order.is_pickup %}{{ address }}.{% elif order.tracking %}The tracking number is {{ order.tracking }}.{% else %}It left on {{ order.sent|date:"j F" }}.{% endif %}</p>
+  {% else %}
+  <h1>{% if order.status == "cancelled" %}Cancelled{% else %}Refunded{% endif %}</h1>
+  <p class="intro">{% if not refund %}There was nothing to pay back.{% elif refund.done %}{% if refund.reason == "Paid too late" %}Your payment came after we had stopped holding the bottles, and somebody else has them. {% endif %}We gave back {{ refund.amount|euros }} on {{ refund.done|date:"j F" }}. Your bank can take a few days to show it.{% else %}You get back {{ refund.amount|euros }}. That can take a while.{% endif %}</p>
+  {% endif %}
+  <p>Order {{ order.number }}. Keep the address of this page: it always shows how things are.</p>
+</div>
+{% if is_trouble %}<p class="problem" role="alert">The page for the payment doesn’t open at the moment. Nothing was paid. Try again in a minute.</p>{% endif %}
+{% if is_late and order.status != "cancelled" %}<p class="problem" role="alert">This can’t be cancelled here any more. Answer our email instead.</p>{% endif %}
+{% if order.status == "new" or order.status == "expired" or order.status == "paid" and order.planned and not order.is_pulled %}
+<form method="post" class="buttons">
+  {% csrf_token %}
+  {% if order.status == "paid" %}<button class="quiet-button" name="cancel" value="1">Cancel and get {{ order.total|euros }} back</button>
+  {% else %}{% if can_pay %}<button name="pay" value="1">Pay {{ order.total|euros }}</button>{% endif %}<button class="quiet-button" name="change" value="1">{% if order.is_held %}Change the order{% else %}Put it back in the basket{% endif %}</button>{% endif %}
+</form>
+{% endif %}
+<section class="summary part">
+  <h2>What’s in it</h2>
+  <ul>
+    {% for line in order.lines.all %}<li>{{ line.quantity }} × {{ line.product }}, batch {{ line.batch.number }}{% if line.text %}, for {{ line.text }}{% endif %} <b>{{ line.sum|euros }}</b></li>{% endfor %}
+  </ul>
+  <dl class="sums">
+    <div><dt>{% if order.is_pickup %}Collect it{% else %}Shipping to {{ order.city }}, {{ order.country }}{% endif %}</dt><dd>{% if order.shipping %}{{ order.shipping|euros }}{% else %}Free{% endif %}</dd></div>
+    <div class="all"><dt>Total</dt><dd>{{ order.total|euros }}</dd></div>
+  </dl>
+</section>
+{% endblock %}

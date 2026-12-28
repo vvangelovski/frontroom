@@ -1,0 +1,5 @@
+{% extends "frontroom/base.html" %}{% load sauces %}
+{% block menu %}{% basket_count as count %}<a class="to-basket" href="{% url 'basket' %}">Basket{% if count %} <b>{{ count }}</b>{% endif %}</a>{% endblock %}
+{% block footer %}Mild Panic, Fermentation Lane 9, 2000 Maribor, Slovenia. This is a made-up shop: nothing is for sale, and nobody sends anything.
+{# The inside of every bottle, see _bottle.html. #}
+<svg class="shapes" width="0" height="0" aria-hidden="true"><clipPath id="inside"><path d="M24 26h12v34c0 14 16 17 16 34v88a10 10 0 0 1-10 10H18a10 10 0 0 1-10-10V94c0-17 16-20 16-34z"/></clipPath></svg>{% endblock %}

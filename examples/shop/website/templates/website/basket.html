@@ -1,0 +1,47 @@
+{% extends "website/base.html" %}{% load sauces %}
+{% block title %}Basket{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="opening"><h1>Basket</h1></div>
+{% if is_changed %}<p class="problem" role="alert">Something changed while you were ordering. Have a look before you go on.</p>{% endif %}
+{% if unpaid %}<p class="say">You have an order that isn’t paid yet. We hold its bottles until {{ unpaid.held_until|date:"H:i" }}. <a href="{{ unpaid.get_absolute_url }}">Pay it or change it</a></p>{% endif %}
+{% if quote.items %}
+<form method="post" class="basket">
+  {% csrf_token %}
+  {# Pressing Enter in a field sends the first button. #}
+  <button class="unseen" tabindex="-1">Update</button>
+  <ul class="lines">
+    {% for item in quote.items %}
+    <li>
+      <div>
+        <h2><a href="{{ item.product.get_absolute_url }}">{{ item.product }}</a></h2>
+        <p>{{ item.product.price|euros }} each{% if item.text %}, made for {{ item.text }}{% endif %}{% if item.offer.kind == "advance" %}, bottled {{ item.offer.due|date:"j F" }}{% endif %}</p>
+        {% if item.problem %}<p class="wrong" role="alert">{{ item.problem }}</p>{% endif %}
+      </div>
+      {% if item.quantity %}
+      <div class="how-many"><label for="n-{{ item.key }}">Bottles<span class="unseen"> of {{ item.product }}</span></label><input type="number" id="n-{{ item.key }}" name="n-{{ item.key }}" value="{{ item.quantity }}" min="0" max="{{ item.product.most }}"></div>
+      <p class="sum">{{ item.sum|euros }}</p>
+      <button class="link" name="remove" value="{{ item.key }}">Take out<span class="unseen"> {{ item.product }}</span></button>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% if quote.count %}
+  <div class="end">
+    <div class="where">
+      {% include "frontroom/fields.html" with form=where %}
+      {% if quote.is_pickup %}<p class="help">{{ address }}. We send an email when it’s ready.</p>{% elif quote.country %}<p class="help">Takes {{ quote.country.zone.takes }}.{% if quote.missing %} For {{ quote.missing|euros }} more, shipping is free.{% endif %}</p>{% endif %}
+      {% if quote.problem %}<p class="wrong" role="alert">{{ quote.problem }}</p>{% endif %}
+      <button class="quiet-button">Update the basket</button>
+    </div>
+    <div>
+      {% include "website/_sums.html" %}
+      <button name="order" value="1">Go to the address</button>
+    </div>
+  </div>
+  {% endif %}
+</form>
+{% else %}
+<p>There’s nothing in it. <a href="/">Have a look at the shelf</a>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "website/base.html" %}{% load sauces %}
+{% block title %}Your address{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="opening"><h1>{% if quote.is_pickup %}Who collects it?{% else %}Where to?{% endif %}</h1></div>
+<div class="checkout">
+  <form method="post" class="panel" id="address">
+    {% csrf_token %}
+    <input type="hidden" name="seen" value="{{ quote.seen }}">
+    {% if quote.is_pickup %}<p>Collect it at {{ address }}. We send an email when it’s ready.</p>{% else %}<p>To {{ quote.country }}. <a href="{% url 'basket' %}">Another country</a></p>{% endif %}
+    {% include "frontroom/fields.html" %}
+    <button>{% if quote.total %}Order and pay {{ quote.total|euros }}{% else %}Order{% endif %}</button>
+    <p class="help">You pay on the next page. We hold your bottles for 30 minutes.</p>
+  </form>
+  <section class="summary">
+    <h2>Your order</h2>
+    <ul>
+      {% for item in quote.items %}<li>{{ item.quantity }} × {{ item.product }}{% if item.text %}, for {{ item.text }}{% endif %} <b>{{ item.sum|euros }}</b></li>{% endfor %}
+    </ul>
+    {% include "website/_sums.html" %}
+    <p><a href="{% url 'basket' %}">Change the basket</a></p>
+  </section>
+</div>
+{% endblock %}

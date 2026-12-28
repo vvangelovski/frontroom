@@ -1,0 +1,20 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ label.name }}{% if batch %}, batch {{ batch.number }}{% endif %}</title>
+  <link rel="stylesheet" href="{% static 'shop/print.css' %}">
+</head>
+<body class="labels">
+  {% for text in count %}
+  <section>
+    <h1>{{ label.name }}</h1>
+    {% if text %}<p class="for">Made for {{ text }}</p>{% endif %}
+    {% include "shop/_label.html" %}
+    {% if label.nutrition %}<p>100 ml have: {% for name, amount in label.nutrition %}{{ name }} {{ amount }}{% if forloop.counter > 2 %} g{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+    <p>{% if batch %}Best before {{ batch.best_before|date:"j F Y" }}. Batch {{ batch.number }}.{% else %}Best before and batch are added for each batch.{% endif %}</p>
+    <p>Mild Panic, {{ address }}</p>
+  </section>
+  {% endfor %}
+</body>
+</html>

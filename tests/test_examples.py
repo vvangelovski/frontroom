@@ -26,6 +26,9 @@ class ExampleTests(unittest.TestCase):
     def test_salon(self):
         self.check("salon", "salon")
 
+    def test_shop(self):
+        self.check("shop", "shop")
+
 
 if __name__ == "__main__":
     unittest.main()

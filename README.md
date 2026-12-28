@@ -66,7 +66,7 @@ The settings are in [`conf.py`](src/frontroom/conf.py). To add it to a Wagtail s
 
 ## Examples
 
-Four complete sites, with made-up data and tests. The README of each says how to run it.
+Five complete sites, with made-up data and tests. The README of each says how to run it.
 
 | Site | Shows |
 | --- | --- |
@@ -74,6 +74,7 @@ Four complete sites, with made-up data and tests. The README of each says how to
 | [Event](examples/event) | A timetable that updates by itself, and tickets where the last one is sold once |
 | [Rentals](examples/rentals) | Search by days, a calendar of free nights, and bookings that can't overlap |
 | [Salon](examples/salon) | Appointments by the quarter hour, where nobody is booked twice, moving and cancelling, reminders, and a day view that updates by itself |
+| [Shop](examples/shop) | Hot sauce in small batches: limited stock, orders in advance, a basket, Stripe, shipping by weight, and labels made from the recipe |
 
 | The event's website | Its sessions in Backroom |
 | --- | --- |
@@ -82,6 +83,10 @@ Four complete sites, with made-up data and tests. The README of each says how to
 | The salon's website | Its day in Backroom |
 | --- | --- |
 | [![The free quarter hours of the day, drawn as the teeth of a comb](docs/images/salon-website.webp)](docs/images/salon-website.webp) | [![The bookings of each stylist side by side, with a button for who has arrived](docs/images/salon-data.webp)](docs/images/salon-data.webp) |
+
+| The shop's website | Its orders and batches in Backroom |
+| --- | --- |
+| [![Seven bottles on a shelf, each as full as what's left of its batch](docs/images/shop-website.webp)](docs/images/shop-website.webp) | [![What to pack today, and how many bottles each batch has left](docs/images/shop-data.webp)](docs/images/shop-data.webp) |
 
 ## With a coding agent
 

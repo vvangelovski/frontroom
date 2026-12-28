@@ -1,0 +1,14 @@
+{% extends "website/base.html" %}{% load sauces %}
+{% block title %}Pretend to pay{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block content %}
+<div class="opening">
+  <h1>Pretend to pay</h1>
+  <p class="intro">This stands in for the payment page of Stripe, because the shop has no key for it. No money moves, so there’s no card to fill in.</p>
+</div>
+<form method="post" class="buttons part">
+  {% csrf_token %}
+  <button name="yes" value="1">Say that {{ order.total|euros }} are paid</button>
+  <button class="quiet-button">Go back without paying</button>
+</form>
+{% endblock %}

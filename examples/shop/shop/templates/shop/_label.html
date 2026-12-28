@@ -1,0 +1,4 @@
+{# What the law wants on the bottle, the same here and on the website. Needs label. #}
+<p class="label-kind">{{ label.kind }}, {{ label.ml }} ml</p>
+<p><b>Ingredients:</b> {% for part in label.ingredients %}{% include "shop/_ingredient.html" %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% if label.may_contain %} May contain {{ label.may_contain }}.{% endif %}</p>
+<p>{{ label.storage }}</p>

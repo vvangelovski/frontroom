@@ -1,0 +1,13 @@
+{% load sauces %}
+<h2 class="unseen">Our sauces</h2>
+<div id="shelf-{{ block_id }}" data-live="{{ live }}">
+<ul class="shelf">
+  {% for product, offer in records %}
+  <li>
+    <a href="{{ product.get_absolute_url }}">{% include "website/_bottle.html" %}<strong>{{ product.name }}</strong></a>
+    <p>{{ product.price|euros }}, {% include "website/_offer.html" %}</p>
+  </li>
+  {% endfor %}
+</ul>
+</div>
+<p class="shelf-key">Each bottle is as full as its batch. The drops say how hot it is, from one to five.</p>

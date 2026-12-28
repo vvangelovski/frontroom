@@ -1,0 +1,11 @@
+/* Backroom's sidebar in the plum of the shop, light or dark. */
+.br-sidebar {
+  --br-panel: light-dark(#3a0a20, #1b1b1b);
+  --br-surface: light-dark(#2a0616, #272727);
+  --br-hover: light-dark(#551433, #333);
+  --br-chosen: light-dark(#6d1c43, #3a3a3a);
+  --br-muted: light-dark(#edc6d3, #c4c4c4);
+  --br-line: light-dark(#5e2540, #3a3a3a);
+  --br-control: light-dark(#b0788d, #7a7a7a);
+  --br-accent: #ff9db8;
+}

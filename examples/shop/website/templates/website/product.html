@@ -1,0 +1,45 @@
+{% extends "website/base.html" %}{% load sauces %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block head %}<meta name="description" content="{{ product.kind }}, {{ product.ml }} ml, {{ product.price|euros }}">{% endblock %}
+{% block content %}
+<div class="sauce-page">
+  <div class="big" id="level" data-live="20">{% include "website/_bottle.html" %}<p>{% if offer.kind == "now" %}{{ offer.left }} of {{ offer.of }} left{% elif offer.kind == "advance" %}{{ offer.left }} of {{ offer.of }} left to order in advance{% elif offer.kind == "soon" %}Sold out until {{ offer.due|date:"F" }}{% else %}Sold out{% endif %}</p></div>
+  <div class="opening">
+    <h1 style="--melted: {{ product|melted }}">{{ product.name }}</h1>
+    <p class="intro">{{ product.kind }}, {{ product.ml }} ml, {{ product.price|euros }}</p>
+    <p class="heat">Heat {{ product.get_heat_display }}</p>
+    {{ product.about|linebreaks }}
+
+    {% if offer.can_order %}
+    {% if offer.kind == "advance" %}<p class="say"><b>We bottle this on {{ offer.due|date:"j F" }}.</b> You pay now and get it after that. Until it’s bottled you can cancel and get all your money back.</p>{% endif %}
+    <form method="post" class="panel buy">
+      {% csrf_token %}
+      {% include "frontroom/fields.html" %}
+      <button>{% if offer.kind == "advance" %}Order in advance{% else %}Put in the basket{% endif %}</button>
+      <p class="help">{{ product.most }} per order at most.</p>
+    </form>
+    {% elif is_noted %}
+    <p class="thanks" role="status">Noted. You get one email when it’s back, and then we delete your address.</p>
+    {% else %}
+    <form method="post" class="panel">
+      {% csrf_token %}
+      <h2>{% if offer.kind == "soon" %}Back in {{ offer.due|date:"F" }}{% else %}Sold out{% endif %}</h2>
+      <p>{% if offer.kind == "soon" %}We bottle the next batch around {{ offer.due|date:"j F" }}.{% else %}We haven’t planned the next batch yet.{% endif %} You can get one email when it’s here.</p>
+      {% include "frontroom/fields.html" %}
+      <button>Tell me</button>
+    </form>
+    {% endif %}
+  </div>
+  <section class="sticker">
+    <h2>On the label</h2>
+    {% include "shop/_label.html" %}
+    {% if label.nutrition %}
+    <table>
+      <caption>100 ml have</caption>
+      {% for name, amount in label.nutrition %}<tr><th scope="row">{{ name }}</th><td>{{ amount }}{% if forloop.counter > 2 %} g{% endif %}</td></tr>{% endfor %}
+    </table>
+    {% endif %}
+    <p>{% if offer.kind == "now" %}{% for one in offer.batches %}Batch {{ one.number }}, best before {{ one.best_before|date:"F Y" }}.{% if not forloop.last %} {% endif %}{% endfor %}{% elif batch %}Batch {{ batch.number }}. The best before date is on the bottle.{% endif %} Made by Mild Panic, {{ address }}.</p>
+  </section>
+</div>
+{% endblock %}

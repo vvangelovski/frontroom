@@ -1,0 +1,1 @@
+{% if offer.kind == "now" %}{{ offer.left }} of {{ offer.of }} left{% elif offer.kind == "advance" %}order now, bottled {{ offer.due|date:"j F" }}{% elif offer.kind == "soon" %}back in {{ offer.due|date:"F" }}{% else %}sold out{% endif %}

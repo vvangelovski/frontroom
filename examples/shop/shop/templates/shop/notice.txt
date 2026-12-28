@@ -1,0 +1,10 @@
+{% autoescape off %}Hello,
+
+you asked us to tell you when {{ product }} is back. It is:
+
+{{ link }}
+
+This is the only email you get about it. We’ve deleted your address.
+
+{{ shop }}
+{% endautoescape %}

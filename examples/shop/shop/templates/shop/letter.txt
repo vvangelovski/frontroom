@@ -1,0 +1,19 @@
+{% autoescape off %}Hello {{ order.name }},
+
+{% if kind == "paid" %}Thank you. Your order is paid, and these are yours:
+{% elif kind == "too_late" %}Your payment arrived after we had stopped holding your bottles, and somebody else has them now. We’re giving you back all of it, €{{ order.total }}. It wasn’t possible to send:
+{% elif kind == "sent" %}Your order is on its way{% if order.tracking %}. The tracking number is {{ order.tracking }}{% endif %}. In the box:
+{% elif kind == "collect" %}Your order is ready. Collect it at {{ address }}. Waiting for you:
+{% elif kind == "cancelled" %}Your order is cancelled, and you get back all of it, €{{ order.total }}. It was for:
+{% elif kind == "refunded" %}You get back what you paid, €{{ order.total }}, for this order:
+{% elif kind == "delayed" %}The date for your order has changed. We bottle the last of it on {{ order.planned.due|date:"j F Y" }}, and it goes out after that. If that doesn’t suit you, you can cancel on the page below and get your money back.
+{% endif %}
+{% for line in order.lines.all %}{{ line.quantity }} x {{ line.product }}, batch {{ line.batch.number }}{% if line.text %}, for {{ line.text }}{% endif %}
+{% endfor %}{% if kind == "paid" and order.planned %}
+Part of it isn’t bottled yet. We plan that for {{ order.planned.due|date:"j F Y" }}, and send everything together after it.
+{% endif %}
+Everything about your order:
+{{ link }}
+
+{{ shop }}
+{% endautoescape %}

@@ -1,0 +1,8 @@
+<h2>{{ value.heading }}</h2>
+{% if records %}
+<ol class="next">
+  {% for batch in records %}
+  <li><time datetime="{{ batch.due|date:'Y-m-d' }}">{{ batch.due|date:"j F" }}</time> <span><a href="{{ batch.product.get_absolute_url }}">{{ batch.product }}</a>, batch {{ batch.number }}. {% if batch.left %}{{ batch.left }} of {{ batch.in_advance }} can still be ordered in advance.{% elif batch.in_advance %}All that could be ordered in advance are gone. The rest goes on sale when it’s bottled.{% else %}On sale when it’s bottled.{% endif %}</span></li>
+  {% endfor %}
+</ol>
+{% else %}<p>Nothing is planned at the moment.</p>{% endif %}

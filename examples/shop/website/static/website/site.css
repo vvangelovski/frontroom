@@ -1,0 +1,131 @@
+/* Mild Panic: the pink of the medicine you take afterwards, and bottles of pale green glass. The
+   sauces are the only other colours. The names melt with the heat, see .sauce-page h1. */
+@font-face { font-family: "Climate Crisis"; src: url("fonts/climate-crisis.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Familjen Grotesk"; src: url("fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
+  --font: "Familjen Grotesk", system-ui, sans-serif;
+  --font-display: "Climate Crisis", var(--font);
+  --pink: #ff9db8;
+  --ink: #3a0a20;
+  --quiet: #6d4354;
+  --paper: #fff;
+  --wash: #ffe9ef;
+  --line: #e8bccb;
+  --brand: #3a0a20;
+  --top: var(--pink);
+  --on-top: var(--ink);
+  --good: #d5efe4;
+  --radius: 4px;
+  --width: 72rem;
+}
+body { font-size: 1.125rem; }
+h1 { font-weight: 400; font-size: clamp(2.2rem, 6.2vw, 4.5rem); line-height: 1; letter-spacing: 0; word-spacing: 0.12em; font-variation-settings: "YEAR" 1979; }
+h2, h3 { font-family: var(--font); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.7rem; }
+.top .name { font-size: 1.35rem; font-weight: 400; font-variation-settings: "YEAR" 2021; }
+.to-basket b { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; margin-inline-start: 0.4rem; padding-inline: 0.35rem; color: var(--pink); background: var(--ink); border-radius: 1rem; font-size: 0.95rem; line-height: 1; }
+.shapes { position: absolute; }
+.bottom { border: 0; }
+
+/* Bottles */
+.bottle { display: block; width: 100%; overflow: visible; }
+.glass { fill: #d5efe4; }
+.sauce { fill: var(--sauce); transform: translateY(calc((100 - var(--level)) * 1.36px)); transition: transform 0.8s ease-out; }
+.edge { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.cap { fill: var(--ink); }
+.drops { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
+/* Not made yet: only drawn. */
+:is(.is-advance, .is-soon) :is(.edge, .cap) { stroke-dasharray: 5 4; }
+:is(.is-advance, .is-soon) .cap { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+:is(.is-advance, .is-soon) .glass { fill: none; }
+.is-advance .sauce { opacity: 0.45; }
+
+/* The first page: the shelf stands in the pink. */
+.page-home main { padding-top: 0; }
+.page-home .opening, .part-shelf { margin: 0 calc(50% - 50vw); padding-inline: var(--gutter); background: var(--pink); }
+.page-home .opening { padding-block: 2rem 0; }
+.page-home .opening h1 { max-width: 16ch; font-variation-settings: "YEAR" 2021; }
+.page-home .intro { color: var(--ink); }
+.opening .intro + p { margin-block-start: 0.75rem; }
+.part-shelf { padding-block: 2.5rem 2rem; }
+.part-shelf .live-note { color: var(--ink); }
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 40%), 1fr)); gap: 0 1rem; margin: 0; padding: 0; list-style: none; text-align: center; }
+.shelf li { display: grid; grid-template-rows: subgrid; grid-row: span 2; margin-bottom: 1.5rem; }
+.shelf a { display: grid; align-content: start; text-decoration: none; }
+.shelf a:hover strong { text-decoration: underline; }
+.shelf .bottle { width: 5.6rem; margin-inline: auto; }
+/* The board they stand on. Each piece covers the gap too, so that it's one. */
+.shelf strong { position: relative; margin-top: 0.4rem; padding-top: 1.1rem; font-size: 1.15rem; line-height: 1.2; }
+.shelf strong::before { content: ""; position: absolute; top: -0.55rem; inset-inline: -0.5rem; height: 0.8rem; background: var(--ink); }
+.shelf p { margin: 0.2rem 0 0; line-height: 1.35; }
+.shelf-key { margin: 0.5rem 0 0; }
+
+.next { margin: 0; padding: 0; list-style: none; max-width: 48rem; }
+.next li { display: grid; grid-template-columns: 9rem 1fr; gap: 0 1rem; padding-block: 0.8rem; border-top: 2px solid var(--ink); }
+.next time { font-weight: 700; }
+.zone { max-width: 42rem; margin-bottom: 2rem; }
+.zone p { margin: 0.3rem 0; }
+.zone ul { margin: 0.6rem 0; padding: 0; list-style: none; }
+.zone li { display: flex; justify-content: space-between; padding-block: 0.35rem; border-top: 1px solid var(--line); }
+
+/* One sauce */
+.sauce-page { display: grid; gap: 2rem 4rem; }
+.sauce-page > * { min-width: 0; }
+.sauce-page h1 { max-width: none; font-variation-settings: "YEAR" var(--melted); }
+.big { padding: 2rem 1rem 1rem; text-align: center; background: var(--pink); }
+.big .bottle { width: 11rem; margin-inline: auto; }
+.big p { margin: 1rem 0 0; font-weight: 700; }
+.heat { font-weight: 700; }
+.sauce-page .panel, .checkout .panel { margin-top: 1.5rem; }
+.panel { background: var(--wash); border: 0; }
+.panel p, .panel h2 { margin: 0; }
+.buy .field-n input { max-width: 7rem; }
+.say { max-width: 44rem; padding: 0.8rem 1rem; background: var(--good); border-radius: var(--radius); }
+.sticker { padding: 1.25rem 1.5rem; border: 3px solid var(--ink); border-radius: 1rem; }
+.sticker p { margin: 0.6rem 0 0; }
+.sticker .label-kind { font-weight: 700; }
+.sticker table { width: 100%; max-width: 24rem; margin-top: 1rem; border-collapse: collapse; }
+.sticker caption { padding-bottom: 0.3rem; font-weight: 700; text-align: start; }
+.sticker :is(th, td) { padding: 0.15rem 0; font-weight: 400; text-align: start; border-top: 1px solid var(--line); }
+.sticker td { text-align: end; font-variant-numeric: tabular-nums; }
+
+/* Basket, address, order */
+.basket { margin-top: 2rem; }
+.lines { margin: 0; padding: 0; list-style: none; }
+.lines li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.5rem 1.5rem; padding-block: 1.1rem; border-top: 2px solid var(--ink); }
+.lines h2 { font-size: 1.35rem; }
+.lines p { margin: 0; }
+.wrong { color: var(--error); font-weight: 700; }
+.how-many { display: flex; align-items: center; gap: 0.6rem; }
+.how-many input { width: 5rem !important; }
+.sum, .sums dd, .summary li b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sum { text-align: end; }
+.end { display: grid; gap: 2rem 4rem; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+.where { display: grid; gap: 0.8rem; align-content: start; }
+.where .help { margin: 0; }
+.sums { margin: 0 0 1.25rem; }
+.sums div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem; }
+.sums dd { margin: 0; }
+.sums .all { font-size: 1.35rem; font-weight: 700; border-top: 1px solid var(--line); }
+.link { min-height: 2.75rem; padding: 0; color: var(--brand); font-weight: 400; text-decoration: underline; background: none; justify-self: end; }
+.quiet-button { color: var(--ink); background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.checkout { display: grid; gap: 2rem 4rem; }
+.checkout > * { min-width: 0; }
+.checkout .panel { max-width: none; }
+.summary ul { margin: 1rem 0; padding: 0; list-style: none; }
+.summary li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem; }
+.summary.part { max-width: 34rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+@media (width >= 48rem) {
+  .lines li { grid-template-columns: 1fr auto 6rem auto; }
+  .end { grid-template-columns: 1fr minmax(20rem, 26rem); }
+}
+@media (width >= 58rem) {
+  .sauce-page { grid-template-columns: 20rem 1fr; }
+  .big { grid-row: 1 / span 2; align-self: start; padding-block: 3rem 2rem; }
+  .checkout { grid-template-columns: 1fr 24rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sauce { transition: none; }
+}

@@ -1,0 +1,11 @@
+{% load sauces %}
+<h2>{{ value.heading }}</h2>
+{% for zone in records %}
+<section class="zone">
+  <h3>{{ zone }}</h3>
+  <p>{% for country in zone.countries.all %}{{ country }}{% if not forloop.last %}, {% endif %}{% endfor %}. It takes {{ zone.takes }}.</p>
+  <ul>{% for rate in zone.rates.all %}<li>Up to {{ rate.up_to|floatformat:"g" }} g <b>{{ rate.price|euros }}</b></li>{% endfor %}</ul>
+  {% if zone.free_from is not None %}<p>Free from {{ zone.free_from|euros }}.</p>{% endif %}
+</section>
+{% endfor %}
+<p class="quiet">One bottle weighs about 260 g, and the box 200 g.</p>

@@ -1,0 +1,13 @@
+/* For paper: labels of 9 by 5 cm, two in a row, and the slip that goes in the box. */
+@page { size: A4; margin: 1.2cm; }
+body { margin: 0; font: 8.5pt/1.35 system-ui, sans-serif; color: #000; }
+.labels { display: grid; grid-template-columns: repeat(2, 9cm); gap: 0.3cm; }
+.labels section { height: 5.6cm; padding: 0.3cm; border: 1px dashed #888; break-inside: avoid; overflow: hidden; }
+.labels h1 { margin: 0; font-size: 13pt; }
+.labels p { margin: 0.12cm 0 0; }
+.labels .label-kind { font-weight: 700; }
+.labels .for { font-size: 11pt; }
+.slip { max-width: 18cm; font-size: 11pt; }
+.slip address { margin: 1cm 0; font-size: 14pt; font-style: normal; }
+.slip table { width: 100%; border-collapse: collapse; }
+.slip :is(th, td) { padding: 0.2cm 0.3cm 0.2cm 0; text-align: left; border-bottom: 1px solid #888; }

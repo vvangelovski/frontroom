@@ -1,0 +1,14 @@
+{% extends "backroom/base.html" %}
+{% load backroom %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  <p>{{ order.name }}, {{ order.street }}, {{ order.postcode }} {{ order.city }}, {{ order.country }}. {% for line in order.lines.all %}{{ line }}{% if line.text %} (for {{ line.text }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% form form %}
+    <div class="br-form-buttons">
+      <button class="br-button br-button-primary">Mark as sent</button>
+      <a class="br-button" href="{% url 'admin:shop_order_change' order.pk %}">Not yet</a>
+    </div>
+  </form>
+{% endblock %}
