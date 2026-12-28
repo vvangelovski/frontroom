@@ -1,0 +1,12 @@
+<ul class="branches">
+  {% for branch in records %}
+  <li>
+    <h3>{{ branch.name }}</h3>
+    <p>{{ branch.about }}</p>
+    <p>{{ branch.address }}{% if branch.phone %}<br><a href="tel:{{ branch.phone|cut:' ' }}">{{ branch.phone }}</a>{% endif %}</p>
+    <p><strong>{% if branch.closes %}Open now{% else %}Closed now{% endif %}</strong></p>
+    <details><summary>Opening hours</summary><ul class="hours">{% for hours in branch.hours.all %}<li>{{ hours }}</li>{% endfor %}</ul></details>
+    <a class="button" href="{{ branch.get_absolute_url }}">{% if branch.closes and branch.takes_pickup %}Menu and pickup{% else %}Menu{% endif %}<span class="unseen"> of {{ branch.name }}</span></a>
+  </li>
+  {% endfor %}
+</ul>

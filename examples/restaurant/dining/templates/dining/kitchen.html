@@ -1,0 +1,23 @@
+{% extends "dining/screen.html" %}
+{% block title %}Kitchen, {{ branch }}{% endblock %}
+{% block heading %}Kitchen, {{ branch }}{% endblock %}
+{% block content %}
+<form method="post" action="{% url 'do' branch.slug %}" data-live-stamp="{{ live_stamp }}" data-live-every="{{ live_every }}">
+  {% csrf_token %}<input type="hidden" name="back" value="kitchen">
+  <div class="lanes">
+    <section aria-labelledby="new">
+      <h2 id="new">To start: {{ waiting|length }}</h2>
+      <ul class="tickets tickets-new">{% for order in waiting %}{% include "dining/ticket.html" with step="start" label="Start" late=10 %}{% empty %}<li class="nothing">Nothing waits.</li>{% endfor %}</ul>
+    </section>
+    <section aria-labelledby="cooking">
+      <h2 id="cooking">Cooking: {{ cooking|length }}</h2>
+      <ul class="tickets">{% for order in cooking %}{% include "dining/ticket.html" with step="ready" label="Ready" late=25 %}{% empty %}<li class="nothing">Nothing on the fire.</li>{% endfor %}</ul>
+    </section>
+  </div>
+  <section class="stock" aria-labelledby="stock">
+    <h2 id="stock">What we’re out of</h2>
+    <p class="quiet">Press a dish when it’s gone. Guests see it at once. Press it again when it’s back.</p>
+    <ul>{% for item in items %}<li id="item-{{ item.pk }}"><button name="do" value="{% if item.is_sold_out %}bring_back{% else %}sell_out{% endif %}:{{ item.pk }}" aria-pressed="{{ item.is_sold_out|yesno:'true,false' }}">{{ item.dish.name }}{% if item.is_sold_out %}<span class="out">Sold out</span>{% endif %}</button></li>{% endfor %}</ul>
+  </section>
+</form>
+{% endblock %}

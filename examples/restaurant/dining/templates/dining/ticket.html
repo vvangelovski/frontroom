@@ -1,0 +1,9 @@
+{# One order in the kitchen. data-alert is what makes a sound when it's new. #}
+<li class="ticket" id="order-{{ order.pk }}" data-since="{{ order.start_by|date:'c' }}" data-late="{{ late }}"{% if step == "start" %} data-alert="order-{{ order.pk }}"{% endif %}>
+  <header>
+    <h3><span class="number">{{ order.number }}</span> {{ order.place }}{% if order.name %} for {{ order.name }}{% endif %}</h3>
+    <p>{% if order.pickup_at %}Pickup at {{ order.pickup_at|time:"H:i" }}. {% endif %}<span data-wait>{% if order.start_by > now %}Start at {{ order.start_by|time:"H:i" }}{% else %}{{ order.start_by|timesince:now }}{% endif %}</span></p>
+  </header>
+  <ul>{% for line in order.lines.all %}<li><strong>{{ line.quantity }}</strong> {{ line.name }}{% if line.remark %}<em>{{ line.remark }}</em>{% endif %}</li>{% endfor %}</ul>
+  <button name="do" value="{{ step }}:{{ order.pk }}">{{ label }}<span class="unseen"> order {{ order.number }}</span></button>
+</li>

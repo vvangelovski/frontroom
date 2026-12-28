@@ -1,0 +1,14 @@
+{% extends "frontroom/base.html" %}{% load static restaurant %}
+{% block head %}
+<meta name="turbo-refresh-method" content="morph">
+<meta name="turbo-refresh-scroll" content="preserve">
+<meta name="turbo-prefetch" content="false">
+<meta name="theme-color" content="#ffd54a">
+<link rel="preload" href="{% static 'website/fonts/yanone-kaffeesatz-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<script src="{% static 'live/vendor/turbo.js' %}" defer></script>
+<script src="{% static 'live/live.js' %}" defer></script>
+{% endblock %}
+{% block menu %}{% few_branches as branches %}{% for branch in branches %}
+<a href="{{ branch.get_absolute_url }}"{% if request.path == branch.get_absolute_url %} aria-current="page"{% endif %}>{{ branch.name }}</a>{% empty %}
+<a href="{% url 'restaurants' %}">Restaurants</a>{% endfor %}{% endblock %}
+{% block footer %}Long Pepper is a made-up restaurant, and an example of a site made with Wagtail and Django Backroom.{% endblock %}

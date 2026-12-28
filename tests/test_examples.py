@@ -23,6 +23,9 @@ class ExampleTests(unittest.TestCase):
     def test_rentals(self):
         self.check("rentals")
 
+    def test_restaurant(self):
+        self.check("restaurant")
+
     def test_salon(self):
         self.check("salon", "salon")
 

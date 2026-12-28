@@ -1,0 +1,3 @@
+<h2>{{ value.heading }}</h2>
+{% include "website/branches.html" %}
+{% if count %}<p class="all"><a href="{% url 'restaurants' %}">All {{ count }} restaurants</a></p>{% endif %}

@@ -1,0 +1,7 @@
+{% extends "dining/screen.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block nav %}{% if user.is_staff %}<a href="{% url 'admin:index' %}" data-turbo="false">Backroom</a>{% endif %}{% endblock %}
+{% block content %}
+<ul class="choose">{% for branch, links in screens %}<li><h2>{{ branch }}</h2>{% for label, address in links %}<a class="button" href="{{ address }}">{{ label }}<span class="unseen"> of {{ branch }}</span></a> {% endfor %}</li>{% endfor %}</ul>
+{% endblock %}

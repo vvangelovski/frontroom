@@ -1,0 +1,23 @@
+{% extends "frontroom/base.html" %}{% load restaurant %}
+{% block title %}Order {{ order.number }}{% endblock %}
+{% block head %}{{ block.super }}<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">{% endblock %}
+{% block content %}
+<div class="progress" data-live-stamp="{{ live_stamp }}" data-live-every="{{ live_every }}">
+  <p class="number">Order {{ order.number }}</p>
+  {% include "website/pepper.html" with status=order.status id="big" %}
+  <h1 role="status">{{ order.guest_status }}</h1>
+  <p class="intro">
+    {% if order.status == "cancelled" %}Please talk to us{% if branch.phone %}, at {{ branch.phone }}{% endif %}.
+    {% elif order.status == "done" %}Enjoy it.
+    {% elif order.sitting_id %}We bring it to your table.
+    {% elif order.status == "ready" %}At {{ branch }}, {{ branch.address }}. Say the number and pay at the counter.
+    {% else %}Ready around {{ order.pickup_at|time:"H:i" }} at {{ branch }}, {{ branch.address }}. Keep this page open: it changes when we do something.{% endif %}
+  </p>
+  {% include "website/messages.html" %}
+  <ul class="lines">
+    {% for line in order.lines.all %}<li><div class="what"><h2>{{ line }}</h2>{% if line.remark %}<p class="quiet">{{ line.remark }}</p>{% endif %}</div><p class="price">{{ line.total|money }}</p></li>{% endfor %}
+  </ul>
+  <p class="bill">Together <strong>{{ order.total|money }}</strong></p>
+  {% if is_mine and not order.sitting_id %}<p><a href="{{ branch.get_absolute_url }}">Back to the menu</a></p>{% endif %}
+</div>
+{% endblock %}

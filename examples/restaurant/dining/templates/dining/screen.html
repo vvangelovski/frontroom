@@ -1,0 +1,33 @@
+{% load static frontroom %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | {% site_name %}</title>
+  <meta name="turbo-refresh-method" content="morph">
+  <meta name="turbo-refresh-scroll" content="preserve">
+  <meta name="turbo-prefetch" content="false">
+  <link rel="icon" href="{% static 'website/icon.svg' %}">
+  <link rel="stylesheet" href="{% static 'website/site.css' %}">
+  <link rel="stylesheet" href="{% static 'dining/screens.css' %}">
+  <script src="{% static 'live/vendor/turbo.js' %}" defer></script>
+  <script src="{% static 'live/live.js' %}" defer></script>
+  <script src="{% static 'dining/screens.js' %}" defer></script>
+</head>
+<body>
+  <header>
+    <h1>{% block heading %}{% endblock %}</h1>
+    <nav aria-label="Screens">{% block nav %}
+      {% if perms.dining.cook_order %}<a href="{% url 'kitchen' branch.slug %}"{% if request.resolver_match.url_name == "kitchen" %} aria-current="page"{% endif %}>Kitchen</a>{% endif %}
+      {% if perms.dining.serve_table %}<a href="{% url 'floor' branch.slug %}"{% if request.resolver_match.url_name == "floor" %} aria-current="page"{% endif %}>Tables</a>{% endif %}
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}" data-turbo="false">Backroom</a>{% endif %}
+      <button type="button" data-sound aria-pressed="false">Sound</button>
+    {% endblock %}</nav>
+  </header>
+  <main>
+    <div id="messages" role="status">{% for message in messages %}<p class="message message-{{ message.level_tag }}">{{ message }}</p>{% endfor %}</div>
+    <p class="message message-error" data-live-down role="alert" hidden>No connection. New orders don’t show here until it’s back.</p>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

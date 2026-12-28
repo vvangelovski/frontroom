@@ -1,0 +1,6 @@
+{# A pepper that ripens: status is new, cooking, ready, done or cancelled. The words beside it say the same. #}
+<svg class="pepper pepper-{{ status }}" viewBox="0 0 400 84" aria-hidden="true" focusable="false">
+  <clipPath id="pepper-{{ id }}"><path d="M56 42C54 20 82 9 118 12c74 5 142 8 200 27 30 10 54 19 76 13-13 22-54 26-94 21-68-7-146 2-194-3-30-3-49-10-50-28z"/></clipPath>
+  <g clip-path="url(#pepper-{{ id }})"><rect class="unripe" width="400" height="84"/><rect class="ripe" width="400" height="84"/><path class="shine" d="M88 27c60-9 130 0 190 13" fill="none" stroke-width="6" stroke-linecap="round"/></g>
+  <path class="stem" d="M60 21c13 3 18 12 17 22s-7 19-17 21c-5-6-7-13-8-20-9-3-15-11-23-17-6-4-13-4-19 0l-4-9c10-7 23-6 32 0 7 5 11 11 17 13 0-4 2-7 5-10z"/>
+</svg>

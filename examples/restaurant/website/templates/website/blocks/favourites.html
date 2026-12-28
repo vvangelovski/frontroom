@@ -1,0 +1,6 @@
+<h2>{{ value.heading }}</h2>
+<ul class="favourites">
+  {% for dish in records %}
+  <li><h3>{{ dish.name }}</h3><p>{{ dish.about }}</p></li>
+  {% endfor %}
+</ul>

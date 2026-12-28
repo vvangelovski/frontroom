@@ -1,0 +1,15 @@
+{% extends "frontroom/base.html" %}
+{% block title %}Our restaurants{% endblock %}
+{% block content %}
+<div class="opening"><h1>Our restaurants</h1></div>
+{% if can_search %}
+<form class="filters part" role="search">
+  <div class="field"><label for="q">Name, street or town</label><input id="q" name="q" type="search" value="{{ words }}" maxlength="100"></div>
+  <button>Search</button>
+</form>
+{% endif %}
+<div class="part">
+  <h2 class="unseen">{% if words %}Found{% else %}All of them{% endif %}</h2>
+  {% if records %}{% include "website/branches.html" %}{% else %}<p>We don’t have a restaurant there. <a href="{% url 'restaurants' %}">Show all</a>.</p>{% endif %}
+</div>
+{% endblock %}

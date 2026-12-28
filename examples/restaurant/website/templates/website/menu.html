@@ -1,0 +1,83 @@
+{% extends "frontroom/base.html" %}{% load restaurant %}
+{% block title %}{{ place.title }}{% endblock %}
+{% block head %}{{ block.super }}{% if place.table %}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endif %}{% endblock %}
+{% block body_class %}ordering{% endblock %}
+{% block content %}
+<div data-live-stamp="{{ live_stamp }}" data-live-every="{{ live_every }}">
+  <div class="opening">
+    <h1>{{ place.title }}</h1>
+    <p class="intro">
+      {% if place.table and place.can_order %}You’re at {{ branch }}. Order here, pay at the counter when you leave.
+      {% elif place.table %}This table isn’t open yet. Wave to us and we’ll open it, then you can order here. Until then, have a look.
+      {% elif place.can_order %}Order here and pick it up in about {{ branch.pickup_minutes }} minutes. You pay at the counter.
+      {% elif closes %}We don’t take pickup orders at the moment. Come in, or {% if branch.phone %}phone us at {{ branch.phone }}{% else %}look again later{% endif %}.
+      {% else %}We’re closed now, so you can’t order. This is our menu.{% endif %}
+    </p>
+  </div>
+  {% include "website/messages.html" %}
+
+  {% if place.table and place.can_order %}
+  <form method="post" action="{{ place.call_url }}" class="calls">
+    {% csrf_token %}
+    {% if called.waiter %}<p class="called">A waiter is on the way. You called at {{ called.waiter.created|time:"H:i" }}.</p>{% else %}<button name="kind" value="waiter" class="second">Call a waiter</button>{% endif %}
+    {% if called.bill %}<p class="called">We’re bringing the bill. You asked at {{ called.bill.created|time:"H:i" }}.</p>{% else %}<button name="kind" value="bill" class="second">The bill, please</button>{% endif %}
+  </form>
+  {% endif %}
+
+  {% if orders %}
+  <section class="sent" aria-labelledby="sent">
+    <h2 id="sent">{% if place.table %}Ordered at this table{% else %}Your orders{% endif %}</h2>
+    <ul>
+      {% for order in orders %}
+      <li>
+        {% include "website/pepper.html" with status=order.status id=order.pk %}
+        <div>
+          <p><strong>{% if place.table %}Order {{ order.number }}{% else %}<a href="{{ order.get_absolute_url }}">Order {{ order.number }}</a>{% endif %}: {{ order.guest_status }}</strong></p>
+          <p class="quiet">{% for line in order.lines.all %}<span class="one">{{ line }}{% if not forloop.last %},{% endif %}</span> {% endfor %}</p>
+        </div>
+        <p class="price">{{ order.total|money }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if place.table %}<p class="bill">Together so far <strong>{{ bill|money }}</strong></p>{% endif %}
+  </section>
+  {% endif %}
+
+  <nav class="sections" aria-label="Sections of the menu">
+    {% for section, items in sections %}<a href="#{{ section.slug }}">{{ section.name }}</a>{% endfor %}
+  </nav>
+  <form method="post" action="{{ place.basket_url }}">
+    {% csrf_token %}
+    {% for section, items in sections %}
+    <section class="course" id="{{ section.slug }}">
+      <h2>{{ section.name }}</h2>
+      <ul>
+        {% for item in items %}
+        <li id="dish-{{ item.pk }}"{% if item.is_sold_out %} class="is-out"{% endif %}>
+          <div class="what">
+            <h3>{{ item.dish.name }}</h3>
+            {% if item.dish.about %}<p>{{ item.dish.about }}</p>{% endif %}
+            {% if item.dish.diet or item.dish.is_hot %}<p class="traits">{% if item.dish.diet %}<span class="trait-{{ item.dish.diet }}">{{ item.dish.get_diet_display }}</span>{% endif %}{% if item.dish.is_hot %}<span class="trait-hot">Spicy</span>{% endif %}</p>{% endif %}
+            {% if item.dish.contains %}<p class="quiet">Contains {{ item.dish.contains }}</p>{% endif %}
+          </div>
+          <div class="take">
+            <p class="price">{{ item.price_here|money }}</p>
+            {% if item.is_sold_out %}<p class="out">Sold out</p>
+            {% elif place.can_order %}{% include "website/count.html" with quantity=item.chosen dish=item.dish %}{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% empty %}<p>There’s nothing on the menu here yet.</p>
+    {% endfor %}
+  </form>
+
+  {% if basket.count and place.can_order %}
+  <div class="basket">
+    <p><strong>{{ basket.count }} {{ basket.count|pluralize:"thing,things" }}, {{ basket.sum|money }}</strong><br>Not sent yet</p>
+    <a class="button" href="{{ place.order_url }}">Check and send</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

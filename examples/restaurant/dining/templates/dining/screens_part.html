@@ -1,0 +1,1 @@
+<div class="screens">{% for branch, links in part.branches %}<p><strong>{{ branch }}</strong>{% for label, address in links %} <a class="br-button" href="{{ address }}" data-turbo="false">{{ label }}</a>{% endfor %}</p>{% endfor %}</div>

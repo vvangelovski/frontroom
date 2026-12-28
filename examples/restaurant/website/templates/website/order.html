@@ -1,0 +1,35 @@
+{% extends "frontroom/base.html" %}{% load restaurant %}
+{% block title %}Check and send{% endblock %}
+{% block head %}{{ block.super }}<meta name="robots" content="noindex"><meta name="referrer" content="same-origin">{% endblock %}
+{% block content %}
+<p><a href="{{ place.url }}">Back to the menu</a></p>
+<div class="opening"><h1>Check and send</h1><p class="intro">{% if place.table %}{{ place.title }} at {{ branch }}{% else %}To pick up at {{ branch }}, {{ branch.address }}{% endif %}</p></div>
+{% include "website/messages.html" %}
+<form method="post" action="{{ place.order_url }}" class="review">
+  {% csrf_token %}
+  <input type="hidden" name="back" value="order">
+  {# The Enter key presses the first button. This one only keeps what was typed. #}
+  <button class="unseen" formaction="{{ place.basket_url }}" formnovalidate tabindex="-1" aria-hidden="true">Keep</button>
+  <ul class="lines">
+    {% for line in lines %}
+    <li{% if not line.can_order %} class="is-out"{% endif %}>
+      <div class="what">
+        <h2>{{ line.item.dish.name }}</h2>
+        {% if line.can_order %}
+        <label for="remark-{{ line.pk }}">A remark for the kitchen<span class="unseen"> about {{ line.item.dish.name }}</span></label>
+        <input id="remark-{{ line.pk }}" name="remark-{{ line.pk }}" value="{{ line.remark }}" maxlength="120" autocomplete="off">
+        {% else %}<p class="out">Sold out. Take it off to send the rest.</p>{% endif %}
+      </div>
+      <div class="take">
+        <p class="price">{{ line.total|money }}</p>
+        {% include "website/count.html" with item=line.item dish=line.item.dish quantity=line.quantity formaction=place.basket_url %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="bill">Together <strong>{{ basket.sum|money }}</strong></p>
+  {% if form %}<div class="about">{% include "frontroom/fields.html" %}</div>{% endif %}
+  <button class="send">Send to the kitchen</button>
+  <p class="quiet">You pay at the counter. After this, only we can change or cancel it.</p>
+</form>
+{% endblock %}

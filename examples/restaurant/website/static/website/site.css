@@ -1,0 +1,114 @@
+/* The look of Long Pepper. See frontroom/site.css for the variables. The screens for staff use this too. */
+@font-face { font-family: "Yanone Kaffeesatz"; font-weight: 200 700; font-display: swap; src: url("fonts/yanone-kaffeesatz-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Yanone Kaffeesatz"; font-weight: 200 700; font-display: swap; src: url("fonts/yanone-kaffeesatz-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+100-130, U+132-151, U+154-24F, U+1E00-1EFF; }
+@font-face { font-family: "Yanone Kaffeesatz"; font-weight: 200 700; font-display: swap; src: url("fonts/yanone-kaffeesatz-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+400-45F, U+490-491, U+2116; }
+@font-face { font-family: "Commissioner"; font-weight: 100 900; font-display: swap; src: url("fonts/commissioner-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Commissioner"; font-weight: 100 900; font-display: swap; src: url("fonts/commissioner-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+100-130, U+132-151, U+154-24F, U+1E00-1EFF; }
+@font-face { font-family: "Commissioner"; font-weight: 100 900; font-display: swap; src: url("fonts/commissioner-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+400-45F, U+490-491, U+2116; }
+:root {
+  --font: "Commissioner", system-ui, sans-serif;
+  --font-display: "Yanone Kaffeesatz", "Arial Narrow", sans-serif;
+  --sun: #ffd54a;
+  --pepper: #b5121b;
+  --stem: #1d6b45;
+  --ink: #20251f;
+  --quiet: #586054;
+  --wash: #f3f6ef;
+  --line: #d5dccf;
+  --brand: var(--stem);
+  --top: var(--sun);
+  --on-top: var(--ink);
+  --error: #a3121a;
+  --radius: 4px;
+  --width: 60rem;
+}
+h1 { font-size: clamp(3rem, 11vw, 5rem); line-height: 0.95; letter-spacing: 0; }
+h2 { font-size: 2.2rem; line-height: 1; }
+h3 { font-size: 1.65rem; line-height: 1.1; }
+.top .name { font-size: 1.9rem; color: var(--pepper); }
+.top nav { font-weight: 600; }
+
+/* The first page */
+.hero { margin: -3rem calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter) 3rem; background: var(--sun); }
+.hero .string { width: calc(100% + 2 * var(--gutter)); max-width: none; height: clamp(11rem, 24vw, 20rem); margin-inline: calc(-1 * var(--gutter)); object-fit: cover; object-position: 62% top; }
+.hero h1 { margin-top: 0.5rem; font-size: clamp(5.5rem, 25vw, 15rem); line-height: 0.78; color: var(--pepper); }
+.hero .intro { color: var(--ink); }
+.branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 2.5rem 4rem; margin: 0; padding: 0; list-style: none; }
+.branches h3 { font-size: 2.6rem; color: var(--pepper); }
+.branches p { margin-block: 0.6rem; }
+.branches details { margin-block: 0.6rem 1.2rem; }
+summary { min-height: 1.75rem; cursor: pointer; }
+.hours { margin: 0.5rem 0; padding: 0; list-style: none; }
+.favourites { columns: 18rem; column-gap: 4rem; margin: 0; padding: 0; list-style: none; }
+.favourites li { break-inside: avoid; padding-bottom: 1.25rem; }
+.favourites p { margin: 0; }
+
+/* Messages */
+.message { margin: 1rem 0; padding: 0.7rem 1rem; font-weight: 600; background: var(--good); border-radius: var(--radius); }
+.message-error { color: #fff; background: var(--error); }
+
+/* The menu */
+.ordering main { padding-top: 1.75rem; }
+.second { color: var(--stem); background: var(--paper); border: 2px solid var(--stem); }
+.calls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+.calls button { flex: 1 1 9rem; justify-content: center; }
+.called { flex: 1 1 100%; margin: 0; padding: 0.6rem 1rem; background: var(--sun); border-radius: var(--radius); }
+.sections { position: sticky; top: 0; z-index: 2; display: flex; gap: 1.5rem; overflow-x: auto; margin: 2rem calc(-1 * var(--gutter)) 0; padding-inline: var(--gutter); background: var(--paper); border-bottom: 2px solid var(--ink); scrollbar-width: none; }
+.sections a { flex: none; display: inline-flex; align-items: center; min-height: 3rem; font: 600 1.4rem var(--font-display); color: var(--ink); text-decoration: none; }
+.sections a:hover { color: var(--pepper); }
+.sections :focus-visible { outline-offset: -3px; }
+.course { padding-top: 2.25rem; scroll-margin-top: 2.5rem; }
+.course h2 { color: var(--pepper); font-size: 2.6rem; }
+:is(.course, .sent) ul, .lines { margin: 0; padding: 0; list-style: none; }
+.course li, .lines li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+.what { flex: 1; min-width: 0; max-width: 60ch; }
+.what p { margin: 0.2rem 0 0; line-height: 1.45; }
+.what .quiet { font-size: 0.95rem; }
+.traits { display: flex; gap: 0.8rem; font-size: 0.95rem; font-weight: 600; }
+.trait-vegetarian, .trait-vegan { color: var(--stem); }
+.trait-hot { color: var(--pepper); }
+.take { display: flex; flex-direction: column; align-items: end; justify-content: space-between; gap: 0.6rem; }
+.price { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.add { min-width: 6.5rem; justify-content: center; }
+.count { display: flex; align-items: center; min-width: 6.5rem; justify-content: space-between; font-weight: 700; font-variant-numeric: tabular-nums; }
+.count button { width: 2.75rem; padding: 0; justify-content: center; font-size: 1.4rem; line-height: 1; }
+.count span { min-width: 1.75rem; text-align: center; }
+.is-out .what :not(.out) { color: var(--quiet); }
+.out { margin: 0; font-weight: 700; color: var(--pepper); }
+.basket { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 2rem calc(-1 * var(--gutter)) -5rem; padding: 0.8rem var(--gutter) max(0.8rem, env(safe-area-inset-bottom)); background: var(--sun); }
+.basket p { margin: 0; line-height: 1.35; }
+.basket .button { flex: none; }
+.basket .button, .send { color: #fff; background: var(--pepper); }
+
+/* What was sent. A pepper ripens as the order gets on. */
+.sent { margin-top: 2rem; }
+.sent li { display: flex; align-items: center; gap: 1rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
+.sent li p { margin: 0; line-height: 1.4; }
+.sent li > div { flex: 1; min-width: 0; }
+.sent .one { display: inline-block; }
+.sent .pepper { flex: none; width: 5.5rem; }
+.bill { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding-block: 1rem; font-size: 1.15rem; }
+.pepper { display: block; }
+.pepper .stem { fill: var(--stem); }
+.pepper .unripe { fill: #58a34c; }
+.pepper .ripe { fill: var(--pepper); transform: scaleX(0); transition: transform 1.2s ease-in-out; }
+.pepper .shine { stroke: #fff; opacity: 0.35; }
+.pepper-cooking .ripe { transform: scaleX(0.55); }
+.pepper-ready .ripe, .pepper-done .ripe { transform: none; }
+.pepper-cancelled :is(.unripe, .stem) { fill: #9aa196; }
+.progress { max-width: 40rem; }
+.progress .number { margin: 0; font: 600 1.8rem var(--font-display); }
+.progress .pepper { width: min(100%, 34rem); margin: 1.5rem 0; }
+.progress .lines { margin-top: 2rem; }
+.lines h2 { font-size: 1.65rem; }
+
+/* Before sending */
+.review { max-width: 40rem; margin-top: 1.5rem; }
+.review label { font-size: 0.95rem; font-weight: 400; color: var(--quiet); }
+.review .about { display: grid; gap: 1.1rem; margin-block: 1rem 1.5rem; }
+.review .about label { font-size: inherit; font-weight: 600; color: inherit; }
+.send { width: 100%; min-height: 3.5rem; justify-content: center; margin-bottom: 1rem; font-size: 1.2rem; }
+
+@media (prefers-reduced-motion: reduce) { .pepper .ripe { transition: none; } }
+
+.all { margin-top: 2rem; font-weight: 600; }

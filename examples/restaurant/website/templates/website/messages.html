@@ -1,0 +1,2 @@
+<div id="messages" role="status">{% for message in messages %}<p class="message message-{{ message.level_tag }}">{{ message }}</p>{% endfor %}</div>
+<p class="message message-error" data-live-down hidden>No connection. This page shows how things were. It goes on by itself.</p>

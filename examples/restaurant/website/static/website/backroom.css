@@ -1,0 +1,28 @@
+/* The green of the peppers' stems, instead of Frontroom's teal. */
+:root {
+  --br-brand: #1d6b45;
+  --br-accent: light-dark(#1d6b45, #5cc48f);
+  --br-chosen: light-dark(#e7f3ec, #1c3b2b);
+  --brand-dusk: light-dark(#17412d, #e4e4e4);
+}
+.br-sidebar {
+  --br-panel: light-dark(#17412d, #1b1b1b);
+  --br-surface: light-dark(#0f3221, #272727);
+  --br-hover: light-dark(#215539, #333);
+  --br-chosen: light-dark(#296746, #3a3a3a);
+  --br-muted: light-dark(#cfe3d7, #c4c4c4);
+  --br-line: light-dark(#2f6448, #3a3a3a);
+  --br-control: light-dark(#7ba68e, #7a7a7a);
+  --br-accent: #ffd54a;
+}
+.screens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+}
+.screens p {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}

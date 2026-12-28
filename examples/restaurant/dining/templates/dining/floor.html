@@ -1,0 +1,53 @@
+{% extends "dining/screen.html" %}{% load restaurant %}
+{% block title %}Tables, {{ branch }}{% endblock %}
+{% block heading %}Tables, {{ branch }}{% endblock %}
+{% block content %}
+<form method="post" action="{% url 'do' branch.slug %}" data-live-stamp="{{ live_stamp }}" data-live-every="{{ live_every }}">
+  {% csrf_token %}<input type="hidden" name="back" value="floor">
+  <section aria-labelledby="now">
+    <h2 id="now">Now</h2>
+    <ul class="todo">
+      {% for call in calls %}
+      <li class="is-call" id="call-{{ call.pk }}" data-alert="call-{{ call.pk }}" data-since="{{ call.created|date:'c' }}" data-late="3">
+        <p><strong>{{ call.sitting.table.label }}</strong> {{ call.get_kind_display }}<span data-wait></span></p>
+        <button name="do" value="answer:{{ call.pk }}">On my way<span class="unseen"> to {{ call.sitting.table.label }}</span></button>
+      </li>
+      {% endfor %}
+      {% for order in ready %}
+      <li id="order-{{ order.pk }}" data-alert="ready-{{ order.pk }}" data-since="{{ order.ready|date:'c' }}" data-late="{% if order.sitting_id %}4{% else %}30{% endif %}">
+        <p><strong>{{ order.place }}{% if order.name %} for {{ order.name }}{% endif %}</strong> Order {{ order.number }} is ready: {% for line in order.lines.all %}{{ line }}{% if not forloop.last %}, {% endif %}{% endfor %}<span data-wait></span></p>
+        <button name="do" value="done:{{ order.pk }}">{% if order.sitting_id %}Served{% else %}Collected, {{ order.total|money }} paid{% endif %}<span class="unseen"> order {{ order.number }}</span></button>
+      </li>
+      {% endfor %}
+      {% if not calls and not ready %}<li class="nothing">Nobody is waiting for you.</li>{% endif %}
+    </ul>
+  </section>
+  <section aria-labelledby="tables">
+    <h2 id="tables">Tables</h2>
+    <ul class="tables">
+      {% for row in rows %}
+      <li id="table-{{ row.table.pk }}"{% if row.visit %} class="is-open"{% endif %}>
+        <h3>{{ row.table.name }}</h3>
+        {% if row.visit %}
+        <p>Since {{ row.visit.opened|time:"H:i" }}<br><strong>{{ row.bill|money }}</strong></p>
+        <p class="quiet">{% for order in row.waiting %}{% if perms.dining.cancel_order and user.is_staff %}<a href="{% url 'admin:dining_order_change' order.pk %}" data-turbo="false">Order {{ order.number }}</a>{% else %}Order {{ order.number }}{% endif %}: {{ order.get_status_display|lower }}<br>{% endfor %}</p>
+        <a href="{{ row.table.get_absolute_url }}">Order for them<span class="unseen"> at {{ row.table.label }}</span></a>
+        {% if not row.waiting %}<button name="do" value="close:{{ row.table.pk }}" class="second">{% if row.bill %}Paid, close{% else %}Close{% endif %}<span class="unseen"> {{ row.table.label }}</span></button>{% endif %}
+        {% else %}
+        <p class="quiet">{{ row.table.seats }} seats</p>
+        <button name="do" value="open:{{ row.table.pk }}">Open<span class="unseen"> {{ row.table.label }}</span></button>
+        {% endif %}
+      </li>
+      {% empty %}<li class="nothing">No tables yet. Add them in Backroom.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% if pickups %}
+  <section aria-labelledby="pickups">
+    <h2 id="pickups">Pickup orders at the kitchen</h2>
+    <ul class="todo">{% for order in pickups %}<li><p><strong>{{ order.pickup_at|time:"H:i" }}</strong> Order {{ order.number }} for {{ order.name }}, {{ order.phone }}, {{ order.total|money }}. {{ order.get_status_display }}.</p></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  <p><a href="{% url 'cards' branch.slug %}">QR cards to print</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "dining/screen.html" %}{% load frontroom %}
+{% block title %}QR cards, {{ branch }}{% endblock %}
+{% block heading %}QR cards, {{ branch }}{% endblock %}
+{% block content %}
+<p class="on-screen">Print this page and put each card on its table. The cards lead to <strong>{{ host }}</strong>. If guests’ phones can’t open that address, open this page at the right one first.</p>
+<ul class="cards">{% for card in cards %}<li><p class="brand">{% site_name %}</p><h2>{{ card.table.label }}</h2><div class="code" role="img" aria-label="QR code of {{ card.table.label }}">{{ card.picture }}</div><p>Scan for the menu, to order and to call us.</p><p class="address">{{ card.address }}</p></li>{% endfor %}</ul>
+{% endblock %}
